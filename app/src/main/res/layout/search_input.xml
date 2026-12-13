@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/relativeLayoutSearchScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/white_bg_drawable"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/searchedWordsText"
+        android:layout_width="105dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/searchedWordsTextInput"
+        android:layout_alignParentStart="true"
+        android:paddingStart="3dp"
+        android:text="@string/string_search_words" />
+
+    <EditText
+        android:id="@+id/searchedWordsTextInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/search_button"
+        android:layout_toStartOf="@id/search_button"
+        android:layout_toEndOf="@id/searchedWordsText"
+        android:hint="@string/string_search_hint"
+        android:imeOptions="actionSearch"
+        android:inputType="text"
+        android:singleLine="true" />
+
+    <ImageButton
+        android:id="@+id/search_button"
+        android:layout_width="50dp"
+        android:layout_height="50dp"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="4dp"
+        android:background="?attr/selectableItemBackgroundBorderless"
+        android:contentDescription="@string/menu_search"
+        android:src="@drawable/ic_menu_search" />
+
+    <TextView
+        android:id="@+id/searchedTranslatorText"
+        android:layout_width="105dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerSearchedTranslator"
+        android:layout_alignStart="@id/searchedWordsText"
+        android:paddingStart="3dp"
+        android:text="@string/string_search_translator" />
+
+    <Spinner
+        android:id="@+id/spinnerSearchedTranslator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/searchedWordsTextInput"
+        android:layout_alignStart="@id/searchedWordsTextInput"
+        android:layout_marginTop="28dp" />
+
+    <TextView
+        android:id="@+id/searchedSuraText"
+        android:layout_width="105dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerSearchedSura"
+        android:layout_alignStart="@id/searchedWordsText"
+        android:paddingStart="3dp"
+        android:text="@string/string_search_sura" />
+
+    <Spinner
+        android:id="@+id/spinnerSearchedSura"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerSearchedTranslator"
+        android:layout_alignStart="@id/searchedWordsTextInput"
+        android:layout_marginTop="28dp" />
+
+    <TextView
+        android:id="@+id/SearchTypeText"
+        android:layout_width="105dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerSearchType"
+        android:layout_alignStart="@id/searchedWordsText"
+        android:paddingStart="3dp"
+        android:text="@string/string_search_type" />
+
+    <Spinner
+        android:id="@+id/spinnerSearchType"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerSearchedSura"
+        android:layout_alignStart="@id/searchedWordsTextInput"
+        android:layout_marginTop="28dp" />
+</RelativeLayout>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    android:installLocation="auto">
+
+    <application
+        android:allowBackup="true"
+        android:icon="@drawable/ic_launcher1"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.KuranMealleri">
+
+        <activity
+            android:name=".ui.SuraScreenActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".fragment.ReadVerseTabActivity"
+            android:exported="false"
+            android:label="@string/read_verses_screen"
+            android:theme="@style/Theme.KuranMealleri.NoActionBar" />
+
+        <activity
+            android:name=".fragment.CompareVerseTabActivity"
+            android:exported="false"
+            android:label="@string/compare_verses_screen"
+            android:theme="@style/Theme.KuranMealleri.NoActionBar" />
+
+        <activity
+            android:name=".ui.SetActiveTrsOnCmpScreenActivity"
+            android:exported="false"
+            android:label="@string/set_active_trs_for_cmp_screen" />
+
+        <activity
+            android:name=".ui.SetActiveTrOnReadScreenActivity"
+            android:exported="false"
+            android:label="@string/set_active_tr_for_read_screen" />
+
+        <activity
+            android:name=".ui.SearchScreenActivity"
+            android:exported="false"
+            android:label="@string/search_screen"
+            android:windowSoftInputMode="stateVisible|adjustResize" />
+
+        <activity
+            android:name=".ui.SearchResultScreenActivity"
+            android:exported="false"
+            android:label="@string/search_result_screen" />
+
+        <activity
+            android:name=".ui.IndexPhrasesActivity"
+            android:exported="false"
+            android:label="@string/index_screen" />
+
+        <activity
+            android:name=".ui.IndexVersesActivity"
+            android:exported="false"
+            android:label="@string/index_screen" />
+
+        <activity
+            android:name=".ui.AsmaulHusnaNamesActivity"
+            android:exported="false"
+            android:label="@string/asmaulhusna_screen" />
+
+        <activity
+            android:name=".ui.AsmaulHusnaVersesActivity"
+            android:exported="false"
+            android:label="@string/asmaulhusna_screen" />
+
+        <activity
+            android:name=".ui.BookmarksActivity"
+            android:exported="false"
+            android:label="@string/bookmark_screen" />
+
+        <activity
+            android:name=".ui.GotoScreenActivity"
+            android:exported="false"
+            android:label="@string/go_to_screen" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:label="@string/settings_screen"
+            android:theme="@style/Theme.KuranMealleri.Settings" />
+    </application>
+</manifest>

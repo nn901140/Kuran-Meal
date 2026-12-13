@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/relativeLayoutGotoScreen"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/white_bg_drawable"
+    android:padding="12dp">
+
+    <TextView
+        android:id="@+id/tv_gotoSuraOrder"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerGotoSuraOrders"
+        android:layout_marginStart="5dp"
+        android:paddingStart="3dp"
+        android:text="@string/string_goto_suraOrder" />
+
+    <Spinner
+        android:id="@+id/spinnerGotoSuraOrders"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_toEndOf="@id/tv_gotoSuraOrder" />
+
+    <TextView
+        android:id="@+id/tv_gotoSuraName"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerGotoSuraNames"
+        android:layout_marginStart="5dp"
+        android:paddingStart="3dp"
+        android:text="@string/string_goto_suraName" />
+
+    <Spinner
+        android:id="@+id/spinnerGotoSuraNames"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerGotoSuraOrders"
+        android:layout_alignStart="@id/spinnerGotoSuraOrders"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="28dp" />
+
+    <TextView
+        android:id="@+id/tv_ayahNumber"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerGotoAyahNumber"
+        android:layout_marginStart="5dp"
+        android:paddingStart="3dp"
+        android:text="@string/string_goto_verse" />
+
+    <Spinner
+        android:id="@+id/spinnerGotoAyahNumber"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerGotoSuraNames"
+        android:layout_alignStart="@id/spinnerGotoSuraOrders"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="28dp" />
+
+    <TextView
+        android:id="@+id/tv_readMode"
+        android:layout_width="110dp"
+        android:layout_height="wrap_content"
+        android:layout_alignBottom="@id/spinnerGotoReadMode"
+        android:layout_marginStart="5dp"
+        android:paddingStart="3dp"
+        android:text="@string/string_goto_readMode" />
+
+    <Spinner
+        android:id="@+id/spinnerGotoReadMode"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerGotoAyahNumber"
+        android:layout_alignStart="@id/spinnerGotoSuraOrders"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="28dp" />
+
+    <Button
+        android:id="@+id/show_verses_button"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/spinnerGotoReadMode"
+        android:layout_marginStart="5dp"
+        android:layout_marginTop="24dp"
+        android:text="@string/string_btn_go_to" />
+</RelativeLayout>

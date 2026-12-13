@@ -1,0 +1,177 @@
+package org.kuranmeal.app.ui.helper
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.view.Gravity
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.appcompat.widget.PopupMenu
+import androidx.lifecycle.LifecycleCoroutineScope
+import kotlinx.coroutines.launch
+import org.kuranmeal.app.R
+import org.kuranmeal.app.common.Constants
+import org.kuranmeal.app.data.AyahRow
+import org.kuranmeal.app.database.QuranDatabaseManager
+import org.kuranmeal.app.utils.QuranPageNavigation
+
+object VerseContextActions {
+
+    private const val ID_READ = 1
+    private const val ID_COMPARE = 2
+    private const val ID_BOOKMARK = 3
+    private const val ID_UNBOOKMARK = 4
+    private const val ID_COPY = 5
+    private const val ID_SHARE = 6
+    private const val ID_SET_LAST_READ = 7
+
+    fun showPopupMenu(
+        activity: Activity,
+        fallbackAnchor: View,
+        row: AyahRow,
+        rawX: Float,
+        rawY: Float,
+        scope: LifecycleCoroutineScope,
+        onBookmarkChanged: (() -> Unit)? = null
+    ) {
+        val decor = activity.window.decorView as? ViewGroup
+        var tempAnchor: View? = null
+        val anchorView = if (decor != null && rawX > 0f && rawY > 0f) {
+            val loc = IntArray(2)
+            decor.getLocationOnScreen(loc)
+            val localX = (rawX - loc[0]).toInt().coerceIn(0, (decor.width - 2).coerceAtLeast(0))
+            val localY = (rawY - loc[1]).toInt().coerceIn(0, (decor.height - 2).coerceAtLeast(0))
+            View(activity).apply {
+                val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.START).apply {
+                    leftMargin = localX
+                    topMargin = localY
+                }
+                decor.addView(this, lp)
+                tempAnchor = this
+            }
+        } else {
+            fallbackAnchor
+        }
+
+        val popup = PopupMenu(activity, anchorView)
+        val menu = popup.menu
+
+        when (row.viewMode) {
+            Constants.BASMALA_VIEW_MODE -> {
+                menu.add(0, ID_COPY, 1, R.string.context_menu_copy)
+                menu.add(0, ID_SHARE, 2, R.string.context_menu_share)
+            }
+            Constants.SEARCH_VIEW_MODE,
+            Constants.INDEX_VIEW_MODE,
+            Constants.ASMAULHUSNA_VIEW_MODE -> {
+                menu.add(0, ID_READ, 1, R.string.context_menu_read)
+                menu.add(0, ID_COMPARE, 2, R.string.context_menu_compare)
+                menu.add(0, ID_BOOKMARK, 3, R.string.context_menu_bookmark)
+                menu.add(0, ID_COPY, 4, R.string.context_menu_copy)
+                menu.add(0, ID_SHARE, 5, R.string.context_menu_share)
+            }
+            Constants.BOOKMARK_VIEW_MODE -> {
+                menu.add(0, ID_READ, 1, R.string.context_menu_read)
+                menu.add(0, ID_COMPARE, 2, R.string.context_menu_compare)
+                menu.add(0, ID_UNBOOKMARK, 3, R.string.context_menu_unbookmark)
+                menu.add(0, ID_COPY, 4, R.string.context_menu_copy)
+                menu.add(0, ID_SHARE, 5, R.string.context_menu_share)
+            }
+            else -> {
+                menu.add(0, ID_BOOKMARK, 1, R.string.context_menu_bookmark)
+                menu.add(0, ID_COPY, 2, R.string.context_menu_copy)
+                menu.add(0, ID_SHARE, 3, R.string.context_menu_share)
+                menu.add(0, ID_SET_LAST_READ, 4, R.string.context_menu_setlastreadpoint)
+            }
+        }
+
+        popup.setOnDismissListener {
+            tempAnchor?.let { decor?.removeView(it) }
+        }
+
+        popup.setOnMenuItemClickListener { item ->
+            when (item.itemId) {
+                ID_READ -> {
+                    QuranPageNavigation.openGotoReadPoint(
+                        activity, row.suraNo, row.verseNo, Constants.READ_VIEW_MODE
+                    )
+                    true
+                }
+                ID_COMPARE -> {
+                    QuranPageNavigation.openGotoReadPoint(
+                        activity, row.suraNo, row.verseNo, Constants.COMPARE_VIEW_MODE
+                    )
+                    true
+                }
+                ID_COPY -> {
+                    copyToClipboard(activity, formatVerseText(activity, row))
+                    Toast.makeText(activity, R.string.msg_copied, Toast.LENGTH_SHORT).show()
+                    true
+                }
+                ID_SHARE -> {
+                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/plain"
+                        putExtra(Intent.EXTRA_SUBJECT, "")
+                        putExtra(Intent.EXTRA_TEXT, formatVerseText(activity, row))
+                    }
+                    activity.startActivity(
+                        Intent.createChooser(shareIntent, activity.getString(R.string.context_menu_share))
+                    )
+                    true
+                }
+                ID_BOOKMARK -> {
+                    scope.launch {
+                        QuranDatabaseManager.insertBookmark(activity, row)
+                        Toast.makeText(activity, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
+                        onBookmarkChanged?.invoke()
+                    }
+                    true
+                }
+                ID_UNBOOKMARK -> {
+                    scope.launch {
+                        QuranDatabaseManager.removeBookmark(activity, row)
+                        Toast.makeText(activity, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
+                        onBookmarkChanged?.invoke()
+                    }
+                    true
+                }
+                ID_SET_LAST_READ -> {
+                    scope.launch {
+                        val info = QuranDatabaseManager.getInfoRow(activity)
+                        info.lastReadPointSura = row.suraNo
+                        info.lastReadPointVerse = row.verseNo
+                        info.lastReadPointViewMode = row.viewMode
+                        QuranDatabaseManager.updateInfoRow(activity, info)
+                        Toast.makeText(activity, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
+                    }
+                    true
+                }
+                else -> false
+            }
+        }
+        if (tempAnchor != null) {
+            anchorView.post {
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    popup.show()
+                }
+            }
+        } else {
+            popup.show()
+        }
+    }
+
+    private fun formatVerseText(context: Context, row: AyahRow): String {
+        val suraNames = context.resources.getStringArray(R.array.sura_names_tr)
+        val suraName = suraNames.getOrElse(row.suraNo - 1) { "" }
+        return "${row.text} ($suraName ${row.suraNo}:${row.verseNo}, ${row.translator})"
+    }
+
+    private fun copyToClipboard(context: Context, text: String) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText("Quran Ayah", text))
+    }
+}

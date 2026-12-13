@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuran Meal</string>
+    <string name="compare_verses_screen">Ayələrin müqayisəsi</string>
+    <string name="read_verses_screen">Surəni tam oxu</string>
+    <string name="go_to_screen">Ayəyə keç</string>
+    <string name="settings_screen">Parametrlər</string>
+    <string name="sura_screen">Quran tərcümələri</string>
+    <string name="search_screen">Geniş axtarış</string>
+    <string name="search_result_screen">Axtarış nəticələri</string>
+    <string name="index_screen">Mövzu göstəricisi</string>
+    <string name="asmaulhusna_screen">Allahın adları və sifətləri</string>
+    <string name="bookmark_screen">Seçilmiş ayələr</string>
+    <string name="help_screen">Yardım</string>
+    <string name="set_active_trs_for_cmp_screen">Tərcümələr</string>
+    <string name="set_active_tr_for_read_screen">Surəni oxumaq üçün tərcümə</string>
+
+    <string name="menu_settings">Parametrlər</string>
+    <string name="menu_goto_ayah">Ayəyə keç</string>
+    <string name="menu_goto_readpoint">Son oxunan yerə keç</string>
+    <string name="menu_help">Yardım</string>
+    <string name="menu_search">Geniş axtarış</string>
+    <string name="menu_bookmarks">Seçilmiş ayələr</string>
+    <string name="menu_index">Mövzu göstəricisi</string>
+    <string name="menu_asmaulhusna">Allahın adları və sifətləri</string>
+
+    <string name="context_menu_read">Surəni tam oxu</string>
+    <string name="context_menu_compare">Tərcümələri müqayisə et</string>
+    <string name="context_menu_copy">Kopyala</string>
+    <string name="context_menu_share">Paylaş</string>
+    <string name="context_menu_bookmark">Seçilmişlərə əlavə et</string>
+    <string name="context_menu_unbookmark">Seçilmişlərdən sil</string>
+    <string name="context_menu_setlastreadpoint">Son oxunan yeri qeyd et</string>
+
+    <string name="nav_menu_fastprevious">Sürətli geri (-10)</string>
+    <string name="nav_menu_fastnext">Sürətli irəli (+10)</string>
+    <string name="compare_tr_menu_reset">Sıfırla</string>
+
+    <string name="string_search_hint">Axtarılacaq söz(lər)…</string>
+    <string name="string_search_result">ayə tapıldı:</string>
+    <string name="string_esmaulhusna_result">ayədə qeyd olunur.</string>
+    <string name="string_database_construction">Məlumat bazaları hazırlanır…</string>
+    <string name="string_search_words">Söz(lər):</string>
+    <string name="string_search_translator">Tərcümə:</string>
+    <string name="string_search_sura">Surə:</string>
+    <string name="string_search_type">Axtarış növü:</string>
+    <string name="string_search_allSura">Bütün surələr</string>
+    <string name="string_search_allWords">Bütün sözlər</string>
+    <string name="string_search_anyWords">İstənilən söz</string>
+    <string name="string_search_exactWord">Dəqiq ifadə</string>
+
+    <string name="string_goto_suraOrder">Surənin sıra nömrəsi:</string>
+    <string name="string_goto_suraName">Surə:</string>
+    <string name="string_goto_verse">Ayə:</string>
+    <string name="string_goto_readMode">Oxu rejimi:</string>
+    <string name="string_ayahs">ayə</string>
+    <string name="string_ayah">ayə</string>
+    <string name="string_page">Səhifə</string>
+    <string name="string_makki">Məkkə</string>
+    <string name="string_madani">Mədinə</string>
+    <string name="string_btn_delete">Sil</string>
+    <string name="string_btn_cancel">Ləğv et</string>
+    <string name="string_btn_ok">Tamam</string>
+    <string name="string_btn_go_to">Ayəyə keç</string>
+
+    <string name="prefs_main_title">Parametrlər</string>
+    <string name="prefs_read_mode_whole_sura">Surəni tam oxu</string>
+    <string name="prefs_read_mode_compare">Tərcümələri müqayisə et</string>
+    <string name="prefs_read_mode_title">Oxu rejimi</string>
+    <string name="prefs_read_mode_summary">Tərcümələri necə oxumağı seçin (bütün surə və ya ayələr üzrə müqayisə)</string>
+    <string name="prefs_color_style_title">Rənglər</string>
+    <string name="prefs_color_style_summary">Fon və mətn rənglərini dəyişin.</string>
+    <string name="prefs_color_black_on_yellow">Sarı üzərində qara</string>
+    <string name="prefs_color_black_on_white">Ağ üzərində qara</string>
+    <string name="prefs_color_black_on_gray">Boz üzərində qara</string>
+    <string name="prefs_color_blue_on_gray">Boz üzərində mavi</string>
+    <string name="prefs_color_white_on_black">Qara üzərində ağ</string>
+    <string name="prefs_color_green_on_black">Qara üzərində yaşıl</string>
+    <string name="prefs_color_white_on_green">Yaşıl üzərində ağ</string>
+    <string name="prefs_sura_order_revelation">Nazil olma sırası</string>
+    <string name="prefs_sura_order_number">Müshaf sırası</string>
+    <string name="prefs_sura_order_alphabetical">Əlifba sırası</string>
+    <string name="prefs_sura_order_title">Surələrin sıralanması</string>
+    <string name="prefs_sura_order_summary">Surələrin sırasını seçin (nazil olma, Müshaf və ya əlifba sırası)</string>
+    <string name="prefs_translation_text_size_title">Ümumi mətn ölçüsü</string>
+    <string name="prefs_translation_text_size_summary">Tərcümələrin və surələr siyahısının şrift ölçüsünü dəyişin.</string>
+    <string name="prefs_arabic_text_size_title">Ərəb mətninin ölçüsü</string>
+    <string name="prefs_arabic_text_size_summary">Ərəb dilində olan mətnin şrift ölçüsünü dəyişin.</string>
+    <string name="prefs_active_translations_title">Müqayisə üçün tərcümələr</string>
+    <string name="prefs_active_translations_summary">Müqayisə rejimində göstəriləcək tərcümələri seçin.</string>
+    <string name="prefs_active_translations_for_read_title">Surəni oxumaq üçün tərcümə</string>
+    <string name="prefs_active_translations_for_read_summary">Surəni tam oxuma rejimində göstəriləcək tərcüməni seçin.</string>
+    <string name="prefs_app_language_title">İnterfeys dili</string>
+    <string name="prefs_app_language_summary">İnterfeys dilini seçin (Sistem / Türkçe / Русский / English / Azərbaycanca)</string>
+    <string name="prefs_lang_system">Sistem</string>
+    <string name="prefs_lang_tr">Türk dili</string>
+    <string name="prefs_lang_ru">Rus dili</string>
+    <string name="prefs_lang_en">İngilis dili</string>
+    <string name="prefs_lang_az">Azərbaycan dili</string>
+
+    <string name="msg_bookmarked">Seçilmişlərə əlavə edildi</string>
+    <string name="msg_unbookmarked">Seçilmişlərdən silindi</string>
+    <string name="msg_copied">Buferə kopyalandı</string>
+    <string name="msg_last_read_saved">Son oxunan yer yadda saxlanıldı</string>
+    <string name="msg_enter_search_word">Axtarış sözü daxil edin</string>
+    <string name="msg_no_active_translations">Müqayisə üçün ən azı bir tərcümə seçin</string>
+    <string name="msg_no_bookmarks">Hələ seçilmiş ayə yoxdur</string>
+    <string name="msg_searching">Axtarılır…</string>
+    <string name="msg_basmala">Bismillah</string>
+</resources>

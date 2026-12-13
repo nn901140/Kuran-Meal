@@ -1,0 +1,401 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="array_read_mode">
+        <item>@string/prefs_read_mode_compare</item>
+        <item>@string/prefs_read_mode_whole_sura</item>
+    </string-array>
+    <string-array name="array_sura_order">
+        <item>@string/prefs_sura_order_number</item>
+        <item>@string/prefs_sura_order_revelation</item>
+        <item>@string/prefs_sura_order_alphabetical</item>
+    </string-array>
+    <string-array name="array_color_style">
+        <item>@string/prefs_color_black_on_yellow</item>
+        <item>@string/prefs_color_black_on_white</item>
+        <item>@string/prefs_color_black_on_gray</item>
+        <item>@string/prefs_color_blue_on_gray</item>
+        <item>@string/prefs_color_white_on_black</item>
+        <item>@string/prefs_color_green_on_black</item>
+        <item>@string/prefs_color_white_on_green</item>
+    </string-array>
+    <string-array name="array_read_mode_values">
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string-array name="array_sura_order_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string-array name="array_color_style_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="array_app_language">
+        <item>@string/prefs_lang_system</item>
+        <item>@string/prefs_lang_tr</item>
+        <item>@string/prefs_lang_ru</item>
+        <item>@string/prefs_lang_en</item>
+        <item>@string/prefs_lang_az</item>
+    </string-array>
+    <string-array name="array_app_language_values">
+        <item>system</item>
+        <item>tr</item>
+        <item>ru</item>
+        <item>en</item>
+        <item>az</item>
+    </string-array>
+    <string-array name="sura_meanings">
+        <item>Açılış, Başlangıç</item>
+        <item>Sığır, İnek</item>
+        <item>İmran Ailesi</item>
+        <item>Kadınlar</item>
+        <item>Sofra, Ziyafet</item>
+        <item>Davarlar, Sığırlar, Ehli Hayvanlar</item>
+        <item>Yüksek Yerler, Yüksek Mevkiler</item>
+        <item>Ganimetler</item>
+        <item>Tövbe, Bağışlanma Dileği</item>
+        <item>Yunus</item>
+        <item>Hud</item>
+        <item>Yusuf</item>
+        <item>Gök Gürültüsü</item>
+        <item>İbrahim</item>
+        <item>Bir Yer Adı, Hicr Bölgesi</item>
+        <item>Bal Arısı</item>
+        <item>Gece Yürüyüşü</item>
+        <item>Mağara</item>
+        <item>Meryem</item>
+        <item>Ta-Ha harfleri</item>
+        <item>Peygamberler, Nebiler</item>
+        <item>Hac İbadeti</item>
+        <item>İnananlar, İman Edenler</item>
+        <item>Işık, Nur</item>
+        <item>Hak ile Batılı Ayıran</item>
+        <item>Şairler</item>
+        <item>Karınca</item>
+        <item>Kıssalar, İbretli Olaylar</item>
+        <item>Dişi Örümcek</item>
+        <item>Rumlar, Romalılar</item>
+        <item>Lokman</item>
+        <item>Secde, Boyun Eğme</item>
+        <item>Hizipler, Gruplar, Topluluklar</item>
+        <item>Sebâ ülkesi</item>
+        <item>Yaratan, Yoktan Var Eden</item>
+        <item>Ya-Sin harfleri</item>
+        <item>Saf Tutanlar, Sıra Sıra Dizilenler</item>
+        <item>Sad harfi</item>
+        <item>Zümreler, Gruplar</item>
+        <item>İman Eden(Bağışlayan)</item>
+        <item>Genişçe Ayrıntılı Açıklanmış</item>
+        <item>Danışma, İstişare</item>
+        <item>Mücevher, Gösteriş, Süsler</item>
+        <item>Duman</item>
+        <item>Dizüstü Çöken</item>
+        <item>Kum Yığınları-Tepeleri</item>
+        <item>Muhammed</item>
+        <item>Fetih, Başarı</item>
+        <item>Hücreler, Odalar</item>
+        <item>Kaf harfi</item>
+        <item>Tozutup Savuranlar</item>
+        <item>Dağ, Sina Dağı</item>
+        <item>Yıldız</item>
+        <item>Ay</item>
+        <item>Sonsuz Rahmet Sahibi, Merhametli</item>
+        <item>Vaka, Olay</item>
+        <item>Demir</item>
+        <item>Tartışan-Mücadeleci Kadın</item>
+        <item>Toplanma, Diriliş</item>
+        <item>İmtihan Edilen, Sorgulanan</item>
+        <item>Sıra, Dizi, Saf</item>
+        <item>Cuma Günü-Namazı, Biraraya Gelme</item>
+        <item>İkiyüzlüler</item>
+        <item>Aldanma</item>
+        <item>Boşanma</item>
+        <item>Haram Kılma, Yasaklamak</item>
+        <item>Hükümdarlık, Yönetim</item>
+        <item>Kalem</item>
+        <item>Hakikat, Mutlaka Gerçekleşecek Olan</item>
+        <item>Yükselme Yolları-Dereceleri</item>
+        <item>Nuh</item>
+        <item>Cinler</item>
+        <item>Örtüsüne Bürünen</item>
+        <item>Örtüsüne Bürünen, Gizlenen</item>
+        <item>Kıyamet, Diriliş</item>
+        <item>İnsanoğlu</item>
+        <item>Gönderilenler</item>
+        <item>Haber</item>
+        <item>Ruhları Çekip Alan Melekler</item>
+        <item>Yüzünü Ekşitti</item>
+        <item>Dürmek, Toplamak</item>
+        <item>Yarılma, Göğün Yarılması</item>
+        <item>Hilekarlar, Ölçüde Hile Yapanlar</item>
+        <item>Yarılma, Ayrılma, Kopma</item>
+        <item>Burçlar, Takımyıldızlar</item>
+        <item>Yıldız, Şiddetle Çarpan, Vuruşlu</item>
+        <item>En Yüce, Yüceler Yücesi</item>
+        <item>Bürüyen, Kaplayan, Kuşatan</item>
+        <item>Tan, Şafak Vakti</item>
+        <item>Belde, Şehir</item>
+        <item>Güneş</item>
+        <item>Gece</item>
+        <item>Kuşluk Vakti</item>
+        <item>Açılmak, Genişlemek, Ferahlık</item>
+        <item>İncir</item>
+        <item>Asılıp Tutunan, İnsan Hücresi, Embriyo</item>
+        <item>Kudret, Şeref, Kadir Gecesi</item>
+        <item>Apaçık Delil, Kanıt</item>
+        <item>Zelzele, Sarsıntı, Deprem</item>
+        <item>Nefes Nefese Koşanlar</item>
+        <item>Şiddetle Vuran-Çarpan</item>
+        <item>Çoklukla Övünmek, Çoğalma Yarışı</item>
+        <item>Çağ, İkindi Vakti, Zaman</item>
+        <item>Arkadan Çekiştiren, Dedikoducu, Alaycı</item>
+        <item>Fil</item>
+        <item>Kureyş Kabilesi</item>
+        <item>Kamu Hakkı, Zekât, Vergi</item>
+        <item>Bereket, Bol Hayır-Güzellik</item>
+        <item>Kafirler, İnkarcılar</item>
+        <item>Yardım</item>
+        <item>Kurusun, Kahrolsun</item>
+        <item>Samimiyet, İçtenlik, Allah’a Bağlılık</item>
+        <item>Sabah Aydınlığı, Yarılma, Açılma</item>
+        <item>İnsanlar</item>
+    </string-array>
+    <string-array name="sura_names_arabic">
+        <item>الفاتحة</item>
+        <item>البقرة</item>
+        <item>آل عمران</item>
+        <item>النساء</item>
+        <item>المائدة</item>
+        <item>اﻷنعام</item>
+        <item>اﻷعراف</item>
+        <item>اﻷنفال</item>
+        <item>التوبة</item>
+        <item>يونس</item>
+        <item>هود</item>
+        <item>يوسف</item>
+        <item>الرعد</item>
+        <item>إبراهيم</item>
+        <item>الحجر</item>
+        <item>النحل</item>
+        <item>اﻹسراء</item>
+        <item>الكهف</item>
+        <item>مريم</item>
+        <item>طه</item>
+        <item>اﻷنبياء</item>
+        <item>الحج</item>
+        <item>المؤمنون</item>
+        <item>النور</item>
+        <item>الفرقان</item>
+        <item>الشعراء</item>
+        <item>النمل</item>
+        <item>القصص</item>
+        <item>العنكبوت</item>
+        <item>الروم</item>
+        <item>لقمان</item>
+        <item>السجدة</item>
+        <item>اﻷحزاب</item>
+        <item>سبأ</item>
+        <item>فاطر</item>
+        <item>يس</item>
+        <item>الصافات</item>
+        <item>ص</item>
+        <item>الزمر</item>
+        <item>غافر</item>
+        <item>فصلت</item>
+        <item>الشورى</item>
+        <item>الزخرف</item>
+        <item>الدخان</item>
+        <item>الجاثية</item>
+        <item>اﻷحقاف</item>
+        <item>محمد</item>
+        <item>الفتح</item>
+        <item>الحجرات</item>
+        <item>ق</item>
+        <item>الذاريات</item>
+        <item>الطور</item>
+        <item>النجم</item>
+        <item>القمر</item>
+        <item>الرحمن</item>
+        <item>الواقعة</item>
+        <item>الحديد</item>
+        <item>المجادلة</item>
+        <item>الحشر</item>
+        <item>الممتحنة</item>
+        <item>الصف</item>
+        <item>الجمعة</item>
+        <item>المنافقون</item>
+        <item>التغابن</item>
+        <item>الطلاق</item>
+        <item>التحريم</item>
+        <item>الملك</item>
+        <item>القلم</item>
+        <item>الحاقة</item>
+        <item>المعارج</item>
+        <item>نوح</item>
+        <item>الجن</item>
+        <item>المزمل</item>
+        <item>المدثر</item>
+        <item>القيامة</item>
+        <item>اﻹنسان</item>
+        <item>المرسلات</item>
+        <item>النبأ</item>
+        <item>النازعات</item>
+        <item>عبس</item>
+        <item>التكوير</item>
+        <item>الانفطار</item>
+        <item>المطففين</item>
+        <item>الانشقاق</item>
+        <item>البروج</item>
+        <item>الطارق</item>
+        <item>اﻷعلى</item>
+        <item>الغاشية</item>
+        <item>الفجر</item>
+        <item>البلد</item>
+        <item>الشمس</item>
+        <item>الليل</item>
+        <item>الضحى</item>
+        <item>الشرح</item>
+        <item>التين</item>
+        <item>العلق</item>
+        <item>القدر</item>
+        <item>البينة</item>
+        <item>الزلزلة</item>
+        <item>العاديات</item>
+        <item>القارعة</item>
+        <item>التكاثر</item>
+        <item>العصر</item>
+        <item>الهمزة</item>
+        <item>الفيل</item>
+        <item>قريش</item>
+        <item>الماعون</item>
+        <item>الكوثر</item>
+        <item>الكافرون</item>
+        <item>النصر</item>
+        <item>المسد</item>
+        <item>اﻹخلاص</item>
+        <item>الفلق</item>
+        <item>الناس</item>
+    </string-array>
+    <string-array name="sura_names_tr">
+        <item>Fâtiha</item>
+        <item>Bakara</item>
+        <item>Âl-i İmrân</item>
+        <item>Nisâ</item>
+        <item>Mâide</item>
+        <item>En’âm</item>
+        <item>A’râf</item>
+        <item>Enfâl</item>
+        <item>Tevbe</item>
+        <item>Yûnus</item>
+        <item>Hûd</item>
+        <item>Yûsuf</item>
+        <item>Ra’d</item>
+        <item>İbrâhim</item>
+        <item>Hicr</item>
+        <item>Nahl</item>
+        <item>İsrâ</item>
+        <item>Kehf</item>
+        <item>Meryem</item>
+        <item>Tâ Hâ</item>
+        <item>Enbiyâ</item>
+        <item>Hac</item>
+        <item>Mü’minûn</item>
+        <item>Nûr</item>
+        <item>Furkân</item>
+        <item>Şuarâ</item>
+        <item>Neml</item>
+        <item>Kasas</item>
+        <item>Ankebût</item>
+        <item>Rûm</item>
+        <item>Lokmân</item>
+        <item>Secde</item>
+        <item>Ahzâb</item>
+        <item>Sebe’</item>
+        <item>Fâtır</item>
+        <item>Yâsîn</item>
+        <item>Sâffât</item>
+        <item>Sâd</item>
+        <item>Zümer</item>
+        <item>Mü’min(Ğâfir)</item>
+        <item>Fussilet</item>
+        <item>Şûrâ</item>
+        <item>Zuhruf</item>
+        <item>Duhân</item>
+        <item>Câsiye</item>
+        <item>Ahkaf</item>
+        <item>Muhammed</item>
+        <item>Fetih</item>
+        <item>Hucurât</item>
+        <item>Kâf</item>
+        <item>Zâriyât</item>
+        <item>Tûr</item>
+        <item>Necm</item>
+        <item>Kamer</item>
+        <item>Rahmân</item>
+        <item>Vâkı’a</item>
+        <item>Hadîd</item>
+        <item>Mücâdele</item>
+        <item>Haşr</item>
+        <item>Mümtehine</item>
+        <item>Saff</item>
+        <item>Cum’a</item>
+        <item>Münâfikûn</item>
+        <item>Teğâbun</item>
+        <item>Talâk</item>
+        <item>Tahrîm</item>
+        <item>Mülk</item>
+        <item>Kalem</item>
+        <item>Hâkka</item>
+        <item>Me’âric</item>
+        <item>Nûh</item>
+        <item>Cin</item>
+        <item>Müzzemmil</item>
+        <item>Müddessir</item>
+        <item>Kıyâme</item>
+        <item>İnsan</item>
+        <item>Mürselât</item>
+        <item>Nebe’</item>
+        <item>Nâzi’ât</item>
+        <item>Abese</item>
+        <item>Tekvîr</item>
+        <item>İnfitâr</item>
+        <item>Mutaffifîn</item>
+        <item>İnşikâk</item>
+        <item>Bürûc</item>
+        <item>Târık</item>
+        <item>A’lâ</item>
+        <item>Ğâşiye</item>
+        <item>Fecr</item>
+        <item>Beled</item>
+        <item>Şems</item>
+        <item>Leyl</item>
+        <item>Duhâ</item>
+        <item>İnşirâh</item>
+        <item>Tîn</item>
+        <item>Alâk</item>
+        <item>Kadir</item>
+        <item>Beyyine</item>
+        <item>Zilzâl</item>
+        <item>Âdiyât</item>
+        <item>Kâri’a</item>
+        <item>Tekâsür</item>
+        <item>Asr</item>
+        <item>Hümeze</item>
+        <item>Fîl</item>
+        <item>Kureyş</item>
+        <item>Mâ’ûn</item>
+        <item>Kevser</item>
+        <item>Kâfirûn</item>
+        <item>Nasr</item>
+        <item>Tebbet</item>
+        <item>İhlâs</item>
+        <item>Felâk</item>
+        <item>Nâs</item>
+    </string-array>
+</resources>

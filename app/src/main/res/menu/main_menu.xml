@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/search_menu_item"
+        android:title="@string/menu_search"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/goto_ayah_menu_item"
+        android:title="@string/menu_goto_ayah"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/bookmark_menu_item"
+        android:title="@string/menu_bookmarks"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/index_menu_item"
+        android:title="@string/menu_index"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/asmaulhusna_menu_item"
+        android:title="@string/menu_asmaulhusna"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/settings_menu_item"
+        android:title="@string/menu_settings"
+        app:showAsAction="never" />
+    <item
+        android:id="@+id/goto_lastreadpoint_menu_item"
+        android:title="@string/menu_goto_readpoint"
+        app:showAsAction="never" />
+</menu>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuran Meal</string>
+    <string name="compare_verses_screen">Сравнение аятов</string>
+    <string name="read_verses_screen">Чтение суры</string>
+    <string name="go_to_screen">Перейти к аяту</string>
+    <string name="settings_screen">Настройки</string>
+    <string name="sura_screen">Переводы Корана</string>
+    <string name="search_screen">Расширенный поиск</string>
+    <string name="search_result_screen">Результаты поиска</string>
+    <string name="index_screen">Тематический указатель</string>
+    <string name="asmaulhusna_screen">Имена и атрибуты Аллаха</string>
+    <string name="bookmark_screen">Избранные аяты</string>
+    <string name="help_screen">Помощь</string>
+    <string name="set_active_trs_for_cmp_screen">Переводы</string>
+    <string name="set_active_tr_for_read_screen">Перевод для чтения суры</string>
+
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_goto_ayah">Перейти к аяту</string>
+    <string name="menu_goto_readpoint">Где я остановился</string>
+    <string name="menu_help">Помощь</string>
+    <string name="menu_search">Расширенный поиск</string>
+    <string name="menu_bookmarks">Избранные аяты</string>
+    <string name="menu_index">Указатель тем</string>
+    <string name="menu_asmaulhusna">Имена и атрибуты Аллаха</string>
+
+    <string name="context_menu_read">Читать всю суру</string>
+    <string name="context_menu_compare">Сравнить переводы</string>
+    <string name="context_menu_copy">Копировать</string>
+    <string name="context_menu_share">Поделиться</string>
+    <string name="context_menu_bookmark">В избранное</string>
+    <string name="context_menu_unbookmark">Убрать из избранного</string>
+    <string name="context_menu_setlastreadpoint">Отметить место чтения</string>
+
+    <string name="nav_menu_fastprevious">Быстро назад (-10)</string>
+    <string name="nav_menu_fastnext">Быстро вперёд (+10)</string>
+    <string name="compare_tr_menu_reset">Сброс</string>
+
+    <string name="string_search_hint">Введите слово для поиска…</string>
+    <string name="string_search_result">аятах найдено:</string>
+    <string name="string_esmaulhusna_result">аятах упоминается.</string>
+    <string name="string_database_construction">Подготовка баз данных…</string>
+    <string name="string_search_words">Слово(а) :</string>
+    <string name="string_search_translator">Перевод :</string>
+    <string name="string_search_sura">Сура :</string>
+    <string name="string_search_type">Тип поиска :</string>
+    <string name="string_search_allSura">Все суры</string>
+    <string name="string_search_allWords">Все слова</string>
+    <string name="string_search_anyWords">Любое из слов</string>
+    <string name="string_search_exactWord">Точная фраза</string>
+
+    <string name="string_goto_suraOrder">Порядок сур :</string>
+    <string name="string_goto_suraName">Сура :</string>
+    <string name="string_goto_verse">Аят :</string>
+    <string name="string_goto_readMode">Режим чтения :</string>
+    <string name="string_ayahs">аятов</string>
+    <string name="string_ayah">аят</string>
+    <string name="string_page">Стр.</string>
+    <string name="string_makki">Мекканская</string>
+    <string name="string_madani">Мединская</string>
+    <string name="string_btn_delete">Удалить</string>
+    <string name="string_btn_cancel">Отмена</string>
+    <string name="string_btn_ok">ОК</string>
+    <string name="string_btn_go_to">Перейти к аяту</string>
+
+    <string name="prefs_main_title">Настройки</string>
+    <string name="prefs_read_mode_whole_sura">Чтение всей суры</string>
+    <string name="prefs_read_mode_compare">Сравнение переводов</string>
+    <string name="prefs_read_mode_title">Режим чтения</string>
+    <string name="prefs_read_mode_summary">Выберите способ чтения (вся сура целиком или сравнение по аятам)</string>
+    <string name="prefs_color_style_title">Цвета</string>
+    <string name="prefs_color_style_summary">Изменить цвета фона и текста.</string>
+    <string name="prefs_color_black_on_yellow">Чёрный на жёлтом</string>
+    <string name="prefs_color_black_on_white">Чёрный на белом</string>
+    <string name="prefs_color_black_on_gray">Чёрный на сером</string>
+    <string name="prefs_color_blue_on_gray">Синий на сером</string>
+    <string name="prefs_color_white_on_black">Белый на чёрном</string>
+    <string name="prefs_color_green_on_black">Зелёный на чёрном</string>
+    <string name="prefs_color_white_on_green">Белый на зелёном</string>
+    <string name="prefs_sura_order_revelation">Порядок ниспослания</string>
+    <string name="prefs_sura_order_number">Порядок Мусхафа</string>
+    <string name="prefs_sura_order_alphabetical">По алфавиту</string>
+    <string name="prefs_sura_order_title">Сортировка сур</string>
+    <string name="prefs_sura_order_summary">Выберите порядок списка сур (ниспослание, Мусхаф, алфавит)</string>
+    <string name="prefs_translation_text_size_title">Общий размер шрифта</string>
+    <string name="prefs_translation_text_size_summary">Размер текста переводов и списка сур.</string>
+    <string name="prefs_arabic_text_size_title">Размер арабского шрифта</string>
+    <string name="prefs_arabic_text_size_summary">Размер текста на арабском языке.</string>
+    <string name="prefs_active_translations_title">Переводы для сравнения</string>
+    <string name="prefs_active_translations_summary">Выберите переводы, отображаемые в режиме сравнения.</string>
+    <string name="prefs_active_translations_for_read_title">Перевод для чтения суры</string>
+    <string name="prefs_active_translations_for_read_summary">Выберите перевод для режима чтения всей суры.</string>
+    <string name="prefs_app_language_title">Язык интерфейса</string>
+    <string name="prefs_app_language_summary">Выберите язык интерфейса (Системный / Türkçe / Русский / English / Азербайджанский)</string>
+    <string name="prefs_lang_system">Системный</string>
+    <string name="prefs_lang_az">Азербайджанский</string>
+
+    <string name="msg_bookmarked">Добавлено в избранное</string>
+    <string name="msg_unbookmarked">Удалено из избранного</string>
+    <string name="msg_copied">Скопировано в буфер</string>
+    <string name="msg_last_read_saved">Место чтения сохранено</string>
+    <string name="msg_enter_search_word">Введите слово для поиска</string>
+    <string name="msg_no_active_translations">Выберите хотя бы один перевод в настройках</string>
+    <string name="msg_no_bookmarks">Список избранных аятов пуст</string>
+    <string name="msg_searching">Поиск…</string>
+    <string name="msg_basmala">Бисмиллях</string>
+</resources>
