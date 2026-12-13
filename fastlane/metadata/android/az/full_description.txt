@@ -1,0 +1,13 @@
+Kuran Meal Android üçün oflayn Quran oxu tətbiqidir. Ərəb mətnini oxuyun, ayələr üzrə tərcümələri müqayisə edin və ya seçilmiş tərcümədə surəni bütöv oxuyun.
+
+İmkanlar:
+- 114 surəyə baxın və onları Müshaf, nazil olma və ya əlifba sırasına görə sıralayın.
+- Seçilmiş tərcümələri ayə-ayə müqayisə edin.
+- Seçilmiş tərcümədə söz və ya ifadə axtarın; surə və axtarış növü ilə məhdudlaşdırın.
+- Ayələri seçilmişlərə, oxu yerini isə yaddaşa əlavə edin.
+- Mövzu göstəricisinə və Allahın adları və sifətlərinə baxın.
+- Mətn ölçüsünü və rəng mövzusunu dəyişin.
+
+Tərcümə bazaları tətbiqə daxildir; oxu və axtarış oflayn işləyir. Tətbiqdə reklam yoxdur.
+
+Tətbiqin mənbə kodu GPL-3.0-only lisenziyası ilə yayılır. Tərcümə bazaları və digər üçüncü tərəf materialları ayrıca lisenziya şərtlərinə malik ola bilər.

@@ -1,0 +1,1 @@
+Added Azerbaijani interface localization, sura numbers in advanced search, and a Reset action for translation selections.

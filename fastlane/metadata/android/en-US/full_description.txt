@@ -1,0 +1,13 @@
+Kuran Meal is an offline Quran reader for Android. Read the Arabic text, compare translations verse by verse, or read a complete sura in one selected translation.
+
+Features:
+- Browse all 114 suras and sort them by Mushaf order, revelation order, or alphabetically.
+- Compare selected translations verse by verse.
+- Search a selected translation by word or phrase, with optional sura and search-type filters.
+- Save favorite verses and your last reading position.
+- Browse the topic index and the Names and Attributes of Allah.
+- Adjust text size and choose a color theme.
+
+Translation databases are included in the app, so reading and search work offline. The app contains no ads.
+
+The application source code is licensed under GPL-3.0-only. Translation databases and other third-party materials may have separate licensing terms.
