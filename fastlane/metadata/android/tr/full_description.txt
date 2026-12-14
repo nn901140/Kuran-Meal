@@ -1,13 +1,3 @@
-Kuran Meal, Android için çevrimdışı bir Kur'an okuyucusudur. Arapça metni okuyun, mealleri ayet ayet karşılaştırın veya seçtiğiniz mealle bir sureyi baştan sona okuyun.
+Kuran Meal, Kur'an'ı okumaya ve 44+ çeviriyi ayet ayet karşılaştırmaya olanak tanır. Uygulamada arama, favoriler, okuma konumu için yer imi, konu fihristi ve Allah'ın isimleri bulunur. Arayüz dilleri Türkçe, Rusça ve İngilizcedir.
 
-Özellikler:
-- 114 sureyi Mushaf, iniş sırası veya alfabetik sıraya göre listeleyin.
-- Seçilen mealleri ayet ayet karşılaştırın.
-- Seçilen mealde kelime veya ifade arayın; sureye ve arama türüne göre filtreleyin.
-- Ayetleri favorilere, son okuma konumunu belleğe kaydedin.
-- Konu fihristini ve Allah'ın isim ve sıfatlarını inceleyin.
-- Yazı boyutunu ve renk temasını ayarlayın.
-
-Meal veritabanları uygulamada bulunur; okuma ve arama çevrimdışı çalışır. Uygulamada reklam yoktur.
-
-Uygulamanın kaynak kodu GPL-3.0-only lisansıyla yayımlanır. Meal veritabanları ve diğer üçüncü taraf içerikleri ayrı lisans koşullarına tabi olabilir.
+Uygulama, Mercan software tarafından 2015'te yayımlanan ve artık desteklenmeyen Kuran Mealleri (Kuran Çevirileri) uygulamasına dayanır (com.tr.android.mealkarsilastir). Çeviri veritabanları orijinal uygulamadan alınmıştır; lisansları belirtilmemiştir. Hak sahipleri Issues bölümünden bize ulaşabilir; itiraz edilen çeviriler kaldırılacaktır.
