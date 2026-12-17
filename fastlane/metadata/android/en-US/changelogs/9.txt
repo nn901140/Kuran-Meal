@@ -1,0 +1,3 @@
+- Added a "Translation order on reading screen" screen to reorder enabled translations via drag-and-drop.
+- Added an "Inactive" section for saved disabled translations with the option to reset them.
+- Added a reset option for custom translation order.

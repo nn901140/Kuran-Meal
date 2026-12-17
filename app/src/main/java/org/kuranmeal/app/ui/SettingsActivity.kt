@@ -1,5 +1,6 @@
 package org.kuranmeal.app.ui
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.ListPreference
@@ -47,6 +48,12 @@ class SettingsActivity : AppCompatActivity() {
                 ?.setOnPreferenceChangeListener { _, newValue ->
                     val lang = newValue as? String ?: "tr"
                     QuranSettings.applyAppLanguage(lang)
+                    true
+                }
+
+            findPreference<Preference>(getString(R.string.prefs_cmp_translation_order))
+                ?.setOnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), CmpTranslationOrderActivity::class.java))
                     true
                 }
         }

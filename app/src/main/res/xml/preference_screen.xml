@@ -72,4 +72,10 @@
         app:iconSpaceReserved="false"
         app:useSimpleSummaryProvider="true" />
 
+    <Preference
+        android:key="@string/prefs_cmp_translation_order"
+        android:summary="@string/prefs_cmp_translation_order_summary"
+        android:title="@string/prefs_cmp_translation_order_title"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>

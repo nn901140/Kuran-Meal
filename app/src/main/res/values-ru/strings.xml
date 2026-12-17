@@ -94,6 +94,20 @@
     <string name="prefs_app_language_summary">Выберите язык интерфейса (Системный / Türkçe / Русский / English / Азербайджанский)</string>
     <string name="prefs_lang_system">Системный</string>
     <string name="prefs_lang_az">Азербайджанский</string>
+    <string name="prefs_cmp_translation_order_title">Порядок переводов в экране чтения</string>
+    <string name="prefs_cmp_translation_order_summary">Перемещение и сортировка включённых переводов</string>
+    <string name="cmp_translation_order_screen">Порядок переводов</string>
+    <string name="cmp_order_section_active">Активные</string>
+    <string name="cmp_order_section_inactive">Неактивные</string>
+    <string name="cmp_order_active_empty">Нет активных переводов</string>
+    <string name="cmp_order_inactive_empty">Нет сохранённых выключенных переводов</string>
+    <string name="cmp_order_footer_hint">Включить переводы обратно можно в разделе «Переводы для сравнения».</string>
+    <string name="cmp_order_drag_handle_desc">Перетащить для изменения порядка</string>
+    <string name="cmp_order_remove_desc">Удалить сохранённую позицию</string>
+    <string name="cmp_order_reset_dialog_title">Сбросить порядок?</string>
+    <string name="cmp_order_reset_dialog_message">Все переводы вернутся к стандартному расположению по умолчанию.</string>
+    <string name="cmp_order_reset_dialog_confirm">Сбросить</string>
+    <string name="cmp_order_reset_dialog_cancel">Отмена</string>
 
     <string name="msg_bookmarked">Добавлено в избранное</string>
     <string name="msg_unbookmarked">Удалено из избранного</string>

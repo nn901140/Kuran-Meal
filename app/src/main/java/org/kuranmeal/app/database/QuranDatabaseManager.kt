@@ -3,7 +3,9 @@ package org.kuranmeal.app.database
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
+import android.util.Log
 import org.kuranmeal.app.common.Constants
+import org.kuranmeal.app.utils.QuranSettings
 import org.kuranmeal.app.data.AyahRow
 import org.kuranmeal.app.data.BookmarkDO
 import org.kuranmeal.app.data.InfoDO
@@ -11,6 +13,7 @@ import org.kuranmeal.app.data.PhraseDO
 import org.kuranmeal.app.data.TranslationDO
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -20,14 +23,18 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.zip.ZipInputStream
 
 object QuranDatabaseManager {
 
+    private const val TAG = "QuranDatabaseManager"
     private const val MEALS_ZIP_ASSET = "meals.zip"
+    private val WHITESPACE_REGEX = Regex("\\s+")
 
+    private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val initMutex = Mutex()
     private val fileExtractLocks = ConcurrentHashMap<String, Any>()
     private val dbPool = ConcurrentHashMap<String, SQLiteDatabase>()
@@ -36,7 +43,13 @@ object QuranDatabaseManager {
     private var initialized = false
 
     @Volatile
+    private var cachedInfo: InfoDO? = null
+
+    @Volatile
     private var cachedTranslations: List<TranslationDO>? = null
+
+    @Volatile
+    private var cachedTranslationsById: Map<Int, TranslationDO>? = null
 
     @Volatile
     private var cachedIndex: List<PhraseDO>? = null
@@ -82,13 +95,16 @@ object QuranDatabaseManager {
                                 FileOutputStream(tmpFile).use { output ->
                                     while (true) {
                                         val read = zis.read(buffer)
-                                        if (read <= 0) break
+                                        if (read < 0) break
                                         output.write(buffer, 0, read)
                                     }
                                     output.flush()
                                 }
                                 deleteDbFiles(dbDir, entryName)
-                                tmpFile.renameTo(target)
+                                if (!tmpFile.renameTo(target)) {
+                                    tmpFile.delete()
+                                    throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+                                }
                                 ensureVerseIndex(context, entryName)
                             }
                         }
@@ -165,14 +181,17 @@ object QuranDatabaseManager {
                 val buffer = ByteArray(32 * 1024)
                 while (true) {
                     val read = input.read(buffer)
-                    if (read <= 0) break
+                    if (read < 0) break
                     output.write(buffer, 0, read)
                 }
                 output.flush()
             }
         }
         deleteDbFiles(dbDir, assetName)
-        tmpFile.renameTo(target)
+        if (!tmpFile.renameTo(target)) {
+            tmpFile.delete()
+            throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+        }
     }
 
     private fun ensureVerseIndex(context: Context, dbName: String) {
@@ -232,7 +251,9 @@ object QuranDatabaseManager {
                     oldTranslations.forEach { unloadTranslationDb(appCtx, it.dbFileName, deleteFile = true) }
 
                     copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = true)
+                    cachedInfo = null
                     cachedTranslations = null
+                    cachedTranslationsById = null
                     cachedIndex = null
                     cachedAsmaulHusna = null
                     info = getInfoRowSync(appCtx).copy(
@@ -245,7 +266,8 @@ object QuranDatabaseManager {
                 val allTr = getAllTranslationsSync(appCtx)
                 val primaryDb = allTr.firstOrNull { it.id == info.activeTranslationForRead }?.dbFileName
                 if (primaryDb != null) {
-                    extractBatchFromZip(appCtx, dbDir, setOf(primaryDb))
+                    runCatching { extractBatchFromZip(appCtx, dbDir, setOf(primaryDb)) }
+                        .onFailure { e -> Log.e(TAG, "Failed to extract primary DB: $primaryDb", e) }
                 }
 
                 initialized = true
@@ -255,8 +277,9 @@ object QuranDatabaseManager {
                     .map { it.dbFileName }
                     .toSet()
                 if (bgDbs.isNotEmpty()) {
-                    CoroutineScope(Dispatchers.IO).launch {
+                    applicationScope.launch {
                         runCatching { extractBatchFromZip(appCtx, dbDir, bgDbs) }
+                            .onFailure { e -> Log.e(TAG, "Failed to extract background DBs", e) }
                     }
                 }
             }
@@ -284,6 +307,7 @@ object QuranDatabaseManager {
     }
 
     private fun getInfoRowSync(context: Context): InfoDO {
+        cachedInfo?.let { return it }
         val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
         db.query(
             Constants.TABLE_INFO,
@@ -297,13 +321,15 @@ object QuranDatabaseManager {
             null, null, null, null, null
         ).use { c ->
             if (c.moveToFirst()) {
-                return InfoDO(
+                val info = InfoDO(
                     lastReadPointVerse = c.getInt(0),
                     lastReadPointSura = c.getInt(1),
                     lastReadPointViewMode = c.getInt(2),
                     firstDbCheck = c.getInt(3),
                     activeTranslationForRead = c.getInt(4)
                 )
+                cachedInfo = info
+                return info
             }
         }
         return InfoDO()
@@ -324,6 +350,7 @@ object QuranDatabaseManager {
             put(Constants.COL_ACTIVE_TRANSLATION_FOR_READ, row.activeTranslationForRead)
         }
         db.update(Constants.TABLE_INFO, values, null, null)
+        cachedInfo = row
     }
 
     suspend fun updateActiveTranslationForRead(context: Context, translatorId: Int) =
@@ -335,6 +362,7 @@ object QuranDatabaseManager {
                 put(Constants.COL_ACTIVE_TRANSLATION_FOR_READ, translatorId)
             }
             db.update(Constants.TABLE_INFO, values, null, null)
+            cachedInfo = prevInfo.copy(activeTranslationForRead = translatorId)
 
             if (prevInfo.activeTranslationForRead != translatorId) {
                 val all = getAllTranslationsSync(context)
@@ -348,7 +376,10 @@ object QuranDatabaseManager {
     suspend fun getAllTranslations(context: Context, forceReload: Boolean = false): List<TranslationDO> =
         withContext(Dispatchers.IO) {
             ensureInitialized(context)
-            if (forceReload) cachedTranslations = null
+            if (forceReload) {
+                cachedTranslations = null
+                cachedTranslationsById = null
+            }
             getAllTranslationsSync(context)
         }
 
@@ -382,11 +413,17 @@ object QuranDatabaseManager {
             }
         }
         cachedTranslations = result
+        cachedTranslationsById = result.associateBy { it.id }
         return result
     }
 
     suspend fun getTranslationById(context: Context, id: Int): TranslationDO? =
-        getAllTranslations(context).firstOrNull { it.id == id }
+        withContext(Dispatchers.IO) {
+            ensureInitialized(context)
+            cachedTranslationsById?.let { return@withContext it[id] }
+            getAllTranslationsSync(context)
+            cachedTranslationsById?.get(id)
+        }
 
     suspend fun updateActiveTranslations(context: Context, translations: List<TranslationDO>) =
         withContext(Dispatchers.IO) {
@@ -411,6 +448,7 @@ object QuranDatabaseManager {
                 db.endTransaction()
             }
             cachedTranslations = null
+            cachedTranslationsById = null
 
             val newlyActive = translations.filter { it.isActive }.map { it.dbFileName }.toSet()
             if (newlyActive.isNotEmpty()) {
@@ -527,7 +565,10 @@ object QuranDatabaseManager {
         ayahNumber: Int
     ): List<AyahRow> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
-        val activeTranslations = getAllTranslationsSync(context).filter { it.isActive }
+        val activeTranslations = QuranSettings.sortTranslations(
+            context,
+            getAllTranslationsSync(context).filter { it.isActive }
+        )
         extractBatchFromZip(context, getDatabaseDir(context), activeTranslations.map { it.dbFileName }.toSet())
 
         val isBasmala = ayahNumber == 0
@@ -607,6 +648,7 @@ object QuranDatabaseManager {
         viewMode: Int
     ): List<AyahRow> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
+        val db = openDb(context, tr.dbFileName, readOnly = true)
         val result = mutableListOf<AyahRow>()
         val groups = versesSpec.split(",").map { it.trim() }.filter { it.isNotEmpty() }
         for (group in groups) {
@@ -624,18 +666,28 @@ object QuranDatabaseManager {
                 single to single
             }
             val suraName = suraNames.getOrElse(sura - 1) { "" }
-            for (ayah in begin..end) {
-                val text = querySingleVerse(context, tr, sura, ayah)
-                result.add(
-                    buildAyahRow(
-                        tr = tr,
-                        suraNo = sura,
-                        verseNo = ayah,
-                        title = "$sura:$ayah $suraName",
-                        text = text,
-                        viewMode = viewMode
+            db.query(
+                Constants.TABLE_VERSES,
+                arrayOf(Constants.COL_AYAH, Constants.COL_TEXT),
+                "${Constants.COL_SURA} = ? AND ${Constants.COL_AYAH} BETWEEN ? AND ?",
+                arrayOf(sura.toString(), begin.toString(), end.toString()),
+                null, null,
+                "${Constants.COL_AYAH} ASC"
+            ).use { c ->
+                while (c.moveToNext()) {
+                    val ayah = c.getInt(0)
+                    val text = c.getString(1) ?: ""
+                    result.add(
+                        buildAyahRow(
+                            tr = tr,
+                            suraNo = sura,
+                            verseNo = ayah,
+                            title = "$sura:$ayah $suraName",
+                            text = text,
+                            viewMode = viewMode
+                        )
                     )
-                )
+                }
             }
         }
         result
@@ -658,30 +710,24 @@ object QuranDatabaseManager {
         val isTranslit = tr.dbFileName == Constants.TURKISH_TRANSLITERATION_DB_NAME
         val searchCol = if (isTranslit) Constants.COL_TEXT_TRANSLITERATION else Constants.COL_TEXT
 
-        val words = trimmed.split(Regex("\\s+")).filter { it.isNotEmpty() }
-        val selectionBuilder = StringBuilder()
-        val args = mutableListOf<String>()
-
-        if (suraNumber > 0) {
-            selectionBuilder.append("${Constants.COL_SURA} = ?")
-            args.add(suraNumber.toString())
-        }
-
         val locale = Locale.getDefault()
         val loweredQuery = trimmed.lowercase(locale)
-        val loweredWords = words.map { it.lowercase(locale) }
+        val loweredWords = trimmed.split(WHITESPACE_REGEX)
+            .filter { it.isNotEmpty() }
+            .map { it.lowercase(locale) }
 
-        val cursor = db.query(
-            Constants.TABLE_VERSES,
-            arrayOf(Constants.COL_SURA, Constants.COL_AYAH, Constants.COL_TEXT, searchCol),
-            if (selectionBuilder.isNotEmpty()) selectionBuilder.toString() else null,
-            if (args.isNotEmpty()) args.toTypedArray() else null,
-            null, null,
-            "${Constants.COL_SURA} ASC, ${Constants.COL_AYAH} ASC"
-        )
+        val selection = if (suraNumber > 0) "${Constants.COL_SURA} = ?" else null
+        val selectionArgs = if (suraNumber > 0) arrayOf(suraNumber.toString()) else null
 
         val result = mutableListOf<AyahRow>()
-        cursor.use { c ->
+        db.query(
+            Constants.TABLE_VERSES,
+            arrayOf(Constants.COL_SURA, Constants.COL_AYAH, Constants.COL_TEXT, searchCol),
+            selection,
+            selectionArgs,
+            null, null,
+            "${Constants.COL_SURA} ASC, ${Constants.COL_AYAH} ASC"
+        ).use { c ->
             while (c.moveToNext()) {
                 val sura = c.getInt(0)
                 val ayah = c.getInt(1)

@@ -105,6 +105,21 @@
     <string name="prefs_lang_ru">Русский</string>
     <string name="prefs_lang_en">English</string>
     <string name="prefs_lang_az">Azərbaycan dili</string>
+    <string name="prefs_cmp_translation_order" translatable="false">prefs_cmp_translation_order</string>
+    <string name="prefs_cmp_translation_order_title">Okuma ekranında meal sırası</string>
+    <string name="prefs_cmp_translation_order_summary">Etkin mealleri taşıma ve sıralama</string>
+    <string name="cmp_translation_order_screen">Meal Sırası</string>
+    <string name="cmp_order_section_active">Etkin</string>
+    <string name="cmp_order_section_inactive">Etkin Değil</string>
+    <string name="cmp_order_active_empty">Seçili etkin meal yok</string>
+    <string name="cmp_order_inactive_empty">Kaydedilmiş devre dışı meal yok</string>
+    <string name="cmp_order_footer_hint">Mealleri «Karşılaştırılacak Mealler» bölümünden tekrar etkinleştirebilirsiniz.</string>
+    <string name="cmp_order_drag_handle_desc">Sırayı değiştirmek için sürükleyin</string>
+    <string name="cmp_order_remove_desc">Kayıtlı sırayı sıfırla</string>
+    <string name="cmp_order_reset_dialog_title">Sırayı sıfırla?</string>
+    <string name="cmp_order_reset_dialog_message">Tüm mealler varsayılan sıralamaya dönecektir.</string>
+    <string name="cmp_order_reset_dialog_confirm">Sıfırla</string>
+    <string name="cmp_order_reset_dialog_cancel">İptal</string>
 
     <string name="msg_bookmarked">Favorilere eklendi</string>
     <string name="msg_unbookmarked">Favorilerden çıkarıldı</string>

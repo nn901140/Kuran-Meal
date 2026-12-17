@@ -97,6 +97,20 @@
     <string name="prefs_lang_ru">Rus dili</string>
     <string name="prefs_lang_en">İngilis dili</string>
     <string name="prefs_lang_az">Azərbaycan dili</string>
+    <string name="prefs_cmp_translation_order_title">Oxu ekranında tərcümə sırası</string>
+    <string name="prefs_cmp_translation_order_summary">Aktiv tərcümələrin yerini dəyişmə və sıralama</string>
+    <string name="cmp_translation_order_screen">Tərcümə Sırası</string>
+    <string name="cmp_order_section_active">Aktiv</string>
+    <string name="cmp_order_section_inactive">Qeyri-aktiv</string>
+    <string name="cmp_order_active_empty">Aktiv tərcümə seçilməyib</string>
+    <string name="cmp_order_inactive_empty">Yadda saxlanılmış söndürülmüş tərcümə yoxdur</string>
+    <string name="cmp_order_footer_hint">Tərcümələri «Müqayisə üçün tərcümələr» bölməsindən yenidən aktivləşdirə bilərsiniz.</string>
+    <string name="cmp_order_drag_handle_desc">Sıranı dəyişmək üçün sürüşdürün</string>
+    <string name="cmp_order_remove_desc">Yadda saxlanılmış sıranı sil</string>
+    <string name="cmp_order_reset_dialog_title">Sıranı sıfırla?</string>
+    <string name="cmp_order_reset_dialog_message">Bütün tərcümələr standart sıraya qayıdacaq.</string>
+    <string name="cmp_order_reset_dialog_confirm">Sıfırla</string>
+    <string name="cmp_order_reset_dialog_cancel">Ləğv et</string>
 
     <string name="msg_bookmarked">Seçilmişlərə əlavə edildi</string>
     <string name="msg_unbookmarked">Seçilmişlərdən silindi</string>

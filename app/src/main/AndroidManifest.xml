@@ -87,5 +87,11 @@
             android:exported="false"
             android:label="@string/settings_screen"
             android:theme="@style/Theme.KuranMealleri.Settings" />
+
+        <activity
+            android:name=".ui.CmpTranslationOrderActivity"
+            android:exported="false"
+            android:label="@string/cmp_translation_order_screen"
+            android:theme="@style/Theme.KuranMealleri.Settings" />
     </application>
 </manifest>

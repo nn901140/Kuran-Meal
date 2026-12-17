@@ -1,0 +1,3 @@
+- Etkin çevirileri sürükle-bırak yöntemiyle sıralamak için "Okuma ekranında çeviri sırası" ekranı eklendi.
+- Kaydedilmiş ancak devre dışı bırakılmış çeviriler için sıfırlama seçeneği sunan "Pasif" bölümü eklendi.
+- Özel çeviri sırasını sıfırlama seçeneği eklendi.

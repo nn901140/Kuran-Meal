@@ -7,8 +7,11 @@ import androidx.core.os.LocaleListCompat
 import androidx.preference.PreferenceManager
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
+import org.kuranmeal.app.data.TranslationDO
 
 object QuranSettings {
+
+    private const val KEY_CMP_TRANSLATION_ORDER = "cmp_translation_order_ids"
 
     private fun prefs(context: Context) =
         PreferenceManager.getDefaultSharedPreferences(context.applicationContext)
@@ -95,5 +98,37 @@ object QuranSettings {
         if (AppCompatDelegate.getApplicationLocales() != locales) {
             AppCompatDelegate.setApplicationLocales(locales)
         }
+    }
+
+    fun getCmpTranslationOrder(context: Context): List<Int> {
+        val raw = prefs(context).getString(KEY_CMP_TRANSLATION_ORDER, null).orEmpty()
+        if (raw.isBlank()) return emptyList()
+        return raw.split(",").mapNotNull { it.trim().toIntOrNull() }
+    }
+
+    fun setCmpTranslationOrder(context: Context, orderedIds: List<Int>) {
+        prefs(context).edit()
+            .putString(KEY_CMP_TRANSLATION_ORDER, orderedIds.joinToString(","))
+            .apply()
+    }
+
+    fun sortTranslations(context: Context, list: List<TranslationDO>): List<TranslationDO> {
+        val order = getCmpTranslationOrder(context)
+        if (order.isEmpty()) return list
+        val posMap = order.withIndex().associate { it.value to it.index }
+        // Переводы из сохранённого порядка идут первыми в нужном порядке;
+        // остальные (например, новые) остаются в конце в исходном порядке.
+        return list.sortedBy { posMap[it.id] ?: Int.MAX_VALUE }
+    }
+
+    fun removeCmpTranslationOrderId(context: Context, id: Int) {
+        val updated = getCmpTranslationOrder(context).filter { it != id }
+        setCmpTranslationOrder(context, updated)
+    }
+
+    fun clearCmpTranslationOrder(context: Context) {
+        prefs(context).edit()
+            .remove(KEY_CMP_TRANSLATION_ORDER)
+            .apply()
     }
 }

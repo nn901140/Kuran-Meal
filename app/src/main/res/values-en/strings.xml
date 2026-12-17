@@ -94,6 +94,20 @@
     <string name="prefs_app_language_summary">Select interface language (System / Türkçe / Русский / English / Azerbaijani)</string>
     <string name="prefs_lang_system">System Default</string>
     <string name="prefs_lang_az">Azerbaijani</string>
+    <string name="prefs_cmp_translation_order_title">Translation order on reading screen</string>
+    <string name="prefs_cmp_translation_order_summary">Reorder and sort enabled translations</string>
+    <string name="cmp_translation_order_screen">Translation Order</string>
+    <string name="cmp_order_section_active">Active</string>
+    <string name="cmp_order_section_inactive">Inactive</string>
+    <string name="cmp_order_active_empty">No active translations selected</string>
+    <string name="cmp_order_inactive_empty">No saved disabled translations</string>
+    <string name="cmp_order_footer_hint">You can re-enable translations in "Translations to Compare".</string>
+    <string name="cmp_order_drag_handle_desc">Drag to reorder</string>
+    <string name="cmp_order_remove_desc">Remove saved order</string>
+    <string name="cmp_order_reset_dialog_title">Reset order?</string>
+    <string name="cmp_order_reset_dialog_message">All translations will return to their default order.</string>
+    <string name="cmp_order_reset_dialog_confirm">Reset</string>
+    <string name="cmp_order_reset_dialog_cancel">Cancel</string>
 
     <string name="msg_bookmarked">Added to favorites</string>
     <string name="msg_unbookmarked">Removed from favorites</string>

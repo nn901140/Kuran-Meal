@@ -1,0 +1,3 @@
+- Aktiv tərcümələri sürüşdürüb buraxmaqla (drag-and-drop) sıralamaq üçün «Oxu ekranında tərcümələrin sırası» ekranı əlavə edildi.
+- Yadda saxlanılmış, lakin söndürülmüş tərcümələr üçün onları sıfırlamaq imkanı ilə «Qeyri-aktiv» bölməsi əlavə edildi.
+- Fərdi tərcümə sırasının sıfırlanması funksiyası əlavə edildi.
