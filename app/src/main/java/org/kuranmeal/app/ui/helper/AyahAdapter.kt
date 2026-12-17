@@ -182,26 +182,35 @@ class AyahAdapter(
             delimiter: String
         ) {
             val ctx = container.context
+            val density = ctx.resources.displayMetrics.density
             val tokens = rawText.split(delimiter)
-            val horizontalPad = (24 * ctx.resources.displayMetrics.density).toInt()
+            val horizontalPad = (16 * density).toInt()
             val maxWidth = (screenWidthPx - horizontalPad).coerceAtLeast(300)
+            val marginH = (2 * density).toInt()
+            val marginV = (3 * density).toInt()
 
             var widthSoFar = 0
             val currentRowPairs = mutableListOf<LinearLayout>()
 
-            fun flushRow() {
+            fun flushRow(isLastRow: Boolean) {
                 if (currentRowPairs.isEmpty()) return
+                val shouldJustify = !isLastRow && currentRowPairs.size > 2
                 val rowLayout = LinearLayout(ctx).apply {
                     layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        gravity = Gravity.END
-                    }
+                    )
                     orientation = LinearLayout.HORIZONTAL
+                    gravity = if (shouldJustify) Gravity.CENTER_VERTICAL else Gravity.END
                 }
-                for (j in currentRowPairs.indices.reversed()) {
-                    rowLayout.addView(currentRowPairs[j])
+                val reversed = currentRowPairs.reversed()
+                for (j in reversed.indices) {
+                    rowLayout.addView(reversed[j])
+                    if (shouldJustify && j < reversed.lastIndex) {
+                        rowLayout.addView(View(ctx).apply {
+                            layoutParams = LinearLayout.LayoutParams(0, 1, 1f)
+                        })
+                    }
                 }
                 container.addView(rowLayout)
                 currentRowPairs.clear()
@@ -219,7 +228,7 @@ class AyahAdapter(
                         LinearLayout.LayoutParams.WRAP_CONTENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply {
-                        setMargins(7, 5, 7, 5)
+                        setMargins(marginH, marginV, marginH, marginV)
                     }
                 }
 
@@ -234,7 +243,7 @@ class AyahAdapter(
 
                 val tvMeaning = TextView(ctx).apply {
                     text = meaningWord
-                    setTextSize(TypedValue.COMPLEX_UNIT_SP, (textSize - 2f).coerceAtLeast(10f))
+                    setTextSize(TypedValue.COMPLEX_UNIT_SP, (textSize - 2.5f).coerceAtLeast(10f))
                     gravity = Gravity.CENTER
                     isSingleLine = true
                     setTextColor(textColor)
@@ -247,16 +256,16 @@ class AyahAdapter(
                     View.MeasureSpec.UNSPECIFIED
                 )
 
-                val itemWidth = pairLayout.measuredWidth + 28
+                val itemWidth = pairLayout.measuredWidth + marginH * 2
                 if (widthSoFar + itemWidth > maxWidth && currentRowPairs.isNotEmpty()) {
-                    flushRow()
-                    widthSoFar = pairLayout.measuredWidth + 14
+                    flushRow(isLastRow = false)
+                    widthSoFar = itemWidth
                 } else {
                     widthSoFar += itemWidth
                 }
                 currentRowPairs.add(pairLayout)
             }
-            flushRow()
+            flushRow(isLastRow = true)
         }
     }
 }
