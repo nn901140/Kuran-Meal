@@ -36,23 +36,23 @@
     <string name="nav_menu_fastnext">Fast Next (+10)</string>
     <string name="compare_tr_menu_reset">Reset</string>
 
-    <string name="string_search_hint">Enter word(s) to search…</string>
+    <string name="string_search_hint">Enter word(s)…</string>
     <string name="string_search_result">verses found:</string>
     <string name="string_esmaulhusna_result">verses found.</string>
     <string name="string_database_construction">Preparing databases…</string>
-    <string name="string_search_words">Word(s) :</string>
-    <string name="string_search_translator">Translation :</string>
-    <string name="string_search_sura">Sura :</string>
-    <string name="string_search_type">Search Type :</string>
+    <string name="string_search_words">Word(s):</string>
+    <string name="string_search_translator">Translation:</string>
+    <string name="string_search_sura">Sura:</string>
+    <string name="string_search_type">Search Type:</string>
     <string name="string_search_allSura">All Suras</string>
     <string name="string_search_allWords">All words</string>
     <string name="string_search_anyWords">Any word</string>
     <string name="string_search_exactWord">Exact phrase</string>
 
-    <string name="string_goto_suraOrder">Sura Order :</string>
-    <string name="string_goto_suraName">Sura :</string>
-    <string name="string_goto_verse">Ayah :</string>
-    <string name="string_goto_readMode">Read Mode :</string>
+    <string name="string_goto_suraOrder">Sura Order:</string>
+    <string name="string_goto_suraName">Sura:</string>
+    <string name="string_goto_verse">Ayah:</string>
+    <string name="string_goto_readMode">Read Mode:</string>
     <string name="string_ayahs">verses</string>
     <string name="string_ayah">verse</string>
     <string name="string_page">Page</string>

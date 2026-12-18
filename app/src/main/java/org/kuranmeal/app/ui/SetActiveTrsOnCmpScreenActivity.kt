@@ -24,7 +24,11 @@ class SetActiveTrsOnCmpScreenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = SetActiveTrsOnCmpScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root)
+        EdgeToEdgeHelper.applySystemBarInsets(
+            this,
+            binding.root,
+            scrollTarget = binding.translationCheckboxListView
+        )
         supportActionBar?.show()
 
         lifecycleScope.launch {

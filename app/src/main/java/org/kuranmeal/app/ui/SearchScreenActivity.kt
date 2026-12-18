@@ -25,7 +25,7 @@ class SearchScreenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = SearchInputBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root)
+        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root, applyIme = true)
         supportActionBar?.show()
 
         if (QuranInfo.suraNames == null) {

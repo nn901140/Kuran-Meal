@@ -40,19 +40,19 @@
     <string name="string_search_result">ayette bulundu.</string>
     <string name="string_esmaulhusna_result">ayette yer almaktadır.</string>
     <string name="string_database_construction">Veriler oluşturuluyor…</string>
-    <string name="string_search_words">Kelime(ler) :</string>
-    <string name="string_search_translator">Meal :</string>
-    <string name="string_search_sura">Sure :</string>
-    <string name="string_search_type">Arama Türü :</string>
+    <string name="string_search_words">Kelime(ler):</string>
+    <string name="string_search_translator">Meal:</string>
+    <string name="string_search_sura">Sure:</string>
+    <string name="string_search_type">Arama Türü:</string>
     <string name="string_search_allSura">Bütün Sureler</string>
     <string name="string_search_allWords">Kelimelerin hepsi</string>
     <string name="string_search_anyWords">Kelimelerden herhangi biri</string>
     <string name="string_search_exactWord">Yazıldığı gibi</string>
 
-    <string name="string_goto_suraOrder">Sure Sırası :</string>
-    <string name="string_goto_suraName">Sure :</string>
-    <string name="string_goto_verse">Ayet :</string>
-    <string name="string_goto_readMode">Okuma Modu :</string>
+    <string name="string_goto_suraOrder">Sure Sırası:</string>
+    <string name="string_goto_suraName">Sure:</string>
+    <string name="string_goto_verse">Ayet:</string>
+    <string name="string_goto_readMode">Okuma Modu:</string>
     <string name="string_ayahs">ayet</string>
     <string name="string_ayah">ayet</string>
     <string name="string_page">Sayfa</string>

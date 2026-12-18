@@ -2,6 +2,7 @@ package org.kuranmeal.app.ui
 
 import android.content.Intent
 import android.os.Bundle
+import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.preference.ListPreference
 import androidx.preference.Preference
@@ -18,7 +19,7 @@ class SettingsActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val binding = ActivitySettingsBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root)
+        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root, applyBottom = false)
 
         if (savedInstanceState == null) {
             supportFragmentManager
@@ -56,6 +57,12 @@ class SettingsActivity : AppCompatActivity() {
                     startActivity(Intent(requireContext(), CmpTranslationOrderActivity::class.java))
                     true
                 }
+        }
+
+        override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+            super.onViewCreated(view, savedInstanceState)
+            listView.clipToPadding = false
+            EdgeToEdgeHelper.applyBottomPaddingOnly(listView)
         }
     }
 }

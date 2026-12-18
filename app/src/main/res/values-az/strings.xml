@@ -36,7 +36,7 @@
     <string name="nav_menu_fastnext">Sürətli irəli (+10)</string>
     <string name="compare_tr_menu_reset">Sıfırla</string>
 
-    <string name="string_search_hint">Axtarılacaq söz(lər)…</string>
+    <string name="string_search_hint">Axtarılacaq söz…</string>
     <string name="string_search_result">ayə tapıldı:</string>
     <string name="string_esmaulhusna_result">ayədə qeyd olunur.</string>
     <string name="string_database_construction">Məlumat bazaları hazırlanır…</string>

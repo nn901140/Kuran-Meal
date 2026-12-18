@@ -36,23 +36,23 @@
     <string name="nav_menu_fastnext">Быстро вперёд (+10)</string>
     <string name="compare_tr_menu_reset">Сброс</string>
 
-    <string name="string_search_hint">Введите слово для поиска…</string>
+    <string name="string_search_hint">Слово для поиска…</string>
     <string name="string_search_result">аятах найдено:</string>
     <string name="string_esmaulhusna_result">аятах упоминается.</string>
     <string name="string_database_construction">Подготовка баз данных…</string>
-    <string name="string_search_words">Слово(а) :</string>
-    <string name="string_search_translator">Перевод :</string>
-    <string name="string_search_sura">Сура :</string>
-    <string name="string_search_type">Тип поиска :</string>
+    <string name="string_search_words">Слово(а):</string>
+    <string name="string_search_translator">Перевод:</string>
+    <string name="string_search_sura">Сура:</string>
+    <string name="string_search_type">Тип поиска:</string>
     <string name="string_search_allSura">Все суры</string>
     <string name="string_search_allWords">Все слова</string>
     <string name="string_search_anyWords">Любое из слов</string>
     <string name="string_search_exactWord">Точная фраза</string>
 
-    <string name="string_goto_suraOrder">Порядок сур :</string>
-    <string name="string_goto_suraName">Сура :</string>
-    <string name="string_goto_verse">Аят :</string>
-    <string name="string_goto_readMode">Режим чтения :</string>
+    <string name="string_goto_suraOrder">Порядок сур:</string>
+    <string name="string_goto_suraName">Сура:</string>
+    <string name="string_goto_verse">Аят:</string>
+    <string name="string_goto_readMode">Режим чтения:</string>
     <string name="string_ayahs">аятов</string>
     <string name="string_ayah">аят</string>
     <string name="string_page">Стр.</string>

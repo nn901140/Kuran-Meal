@@ -22,7 +22,11 @@ class SetActiveTrOnReadScreenActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = SetActiveTrOnReadScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root)
+        EdgeToEdgeHelper.applySystemBarInsets(
+            this,
+            binding.root,
+            scrollTarget = binding.translationForReadRadioListView
+        )
         supportActionBar?.show()
 
         lifecycleScope.launch {
