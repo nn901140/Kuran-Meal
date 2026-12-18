@@ -18,7 +18,7 @@
   - Настройки (`Ayarlar`) с выбором переводов, цветовых тем, раздельным размером шрифта для переводов и арабского текста, а также переключателем языка интерфейса (**Системный / Türkçe / Русский / English**).
 
 ## Оптимизации и исправления
-1. **Хранилище и Android 8–16 (API 26–35+)**:
+1. **Хранилище и Android 8–17 (API 26–37)**:
    - Работа с базами в `context.filesDir` (`kuranmeal/databases`) без разрешений `READ/WRITE_EXTERNAL_STORAGE`.
    - Адаптация Edge-to-Edge (`EdgeToEdgeHelper`) с аккуратной подложкой статус-бара и панели навигации.
 2. **Оптимизация SQLite (`QuranDatabaseManager`)**:
@@ -34,7 +34,7 @@
 ```bash
 ./gradlew assembleDebug
 ```
-Требования: **JDK 17** и **Android SDK** (`compileSdk = 35`, `minSdk = 26`, `targetSdk = 35`).
+Требования: **JDK 17** и **Android SDK** (`compileSdk = 37`, `minSdk = 26`, `targetSdk = 37`).
 
 ## Лицензия
 
