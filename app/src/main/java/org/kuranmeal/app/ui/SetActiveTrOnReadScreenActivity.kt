@@ -8,8 +8,6 @@ import org.kuranmeal.app.data.TranslationDO
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.SetActiveTrOnReadScreenBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class SetActiveTrOnReadScreenActivity : AppCompatActivity() {
@@ -71,11 +69,9 @@ class SetActiveTrOnReadScreenActivity : AppCompatActivity() {
 
     private fun saveSettings() {
         if (translationsList.isEmpty()) return
-        CoroutineScope(Dispatchers.IO).launch {
-            QuranDatabaseManager.updateActiveTranslationForRead(
-                applicationContext,
-                selectedTranslatorId
-            )
-        }
+        QuranDatabaseManager.updateActiveTranslationForReadAsync(
+            applicationContext,
+            selectedTranslatorId
+        )
     }
 }

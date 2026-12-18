@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import org.kuranmeal.app.data.AyahRow
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.ReadTabFragmentBinding
 import org.kuranmeal.app.ui.helper.AyahAdapter
@@ -51,6 +52,9 @@ class ReadVerseFragment : Fragment() {
             )
         }
         binding.readVersesTabView.adapter = adapter
+        (activity as? ReadVerseTabActivity)?.let {
+            binding.readVersesTabView.setRecycledViewPool(it.sharedViewPool)
+        }
         EdgeToEdgeHelper.applyBottomPaddingOnly(binding.readVersesTabView)
         ListStyleHelper.setupStyledRecyclerView(
             requireContext(),
@@ -61,6 +65,14 @@ class ReadVerseFragment : Fragment() {
     }
 
     private fun loadSura() {
+        val cached = QuranDatabaseManager.getCachedWholeSura(
+            suraNumber,
+            QuranInfo.activeTranslationForRead
+        )
+        if (cached != null) {
+            bindSuraRows(cached)
+            return
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             val ctx = requireContext()
             val tr = QuranDatabaseManager.getTranslationById(ctx, QuranInfo.activeTranslationForRead)
@@ -69,19 +81,22 @@ class ReadVerseFragment : Fragment() {
 
             val rows = QuranDatabaseManager.loadWholeSura(ctx, tr, suraNumber)
             if (_binding == null) return@launch
+            bindSuraRows(rows)
+        }
+    }
 
-            adapter.submitList(rows)
+    private fun bindSuraRows(rows: List<AyahRow>) {
+        adapter.submitList(rows)
 
-            if (QuranInfo.lastReadPointSelected && suraNumber == QuranInfo.suraNumber) {
-                var pos = QuranInfo.ayahNumber
-                if (!QuranInfo.hasBasmalaAyah(suraNumber)) pos -= 1
-                if (QuranInfo.gotoBasmalaAyah) {
-                    pos -= 1
-                    QuranInfo.gotoBasmalaAyah = false
-                }
-                binding.readVersesTabView.scrollToPosition(pos.coerceIn(0, (rows.size - 1).coerceAtLeast(0)))
-                QuranInfo.lastReadPointSelected = false
+        if (QuranInfo.lastReadPointSelected && suraNumber == QuranInfo.suraNumber) {
+            var pos = QuranInfo.ayahNumber
+            if (!QuranInfo.hasBasmalaAyah(suraNumber)) pos -= 1
+            if (QuranInfo.gotoBasmalaAyah) {
+                pos -= 1
+                QuranInfo.gotoBasmalaAyah = false
             }
+            binding.readVersesTabView.scrollToPosition(pos.coerceIn(0, (rows.size - 1).coerceAtLeast(0)))
+            QuranInfo.lastReadPointSelected = false
         }
     }
 

@@ -52,6 +52,9 @@ class CompareVerseFragment : Fragment() {
             )
         }
         binding.compareVersesTabView.adapter = adapter
+        (activity as? CompareVerseTabActivity)?.let {
+            binding.compareVersesTabView.setRecycledViewPool(it.sharedViewPool)
+        }
         EdgeToEdgeHelper.applyBottomPaddingOnly(binding.compareVersesTabView)
         ListStyleHelper.setupStyledRecyclerView(
             requireContext(),
@@ -62,6 +65,15 @@ class CompareVerseFragment : Fragment() {
     }
 
     private fun loadComparison() {
+        val cached = QuranDatabaseManager.getCachedComparison(
+            requireContext(),
+            suraNumber,
+            ayahNumber
+        )
+        if (cached != null) {
+            adapter.submitList(cached)
+            return
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             val rows = QuranDatabaseManager.loadComparisonForVerse(
                 requireContext(),

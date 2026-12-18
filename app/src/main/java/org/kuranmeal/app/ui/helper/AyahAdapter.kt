@@ -70,20 +70,19 @@ class AyahAdapter(
 
     fun submitList(newItems: List<AyahRow>) {
         val old = items
-        val list = ArrayList(newItems)
         val newStyle = recyclerContext?.let { readStyle(it) }
         val styleChanged = newStyle == null || newStyle != style
         style = newStyle
-        pruneTranslitCache(list)
-        items = list
+        pruneTranslitCache(newItems)
+        items = newItems
 
         when {
-            old.isEmpty() && list.isEmpty() -> Unit
-            old.isEmpty() -> notifyItemRangeInserted(0, list.size)
-            list.isEmpty() -> notifyItemRangeRemoved(0, old.size)
+            old.isEmpty() && newItems.isEmpty() -> Unit
+            old.isEmpty() -> notifyItemRangeInserted(0, newItems.size)
+            newItems.isEmpty() -> notifyItemRangeRemoved(0, old.size)
             // Настройки поменялись — все строки надо перерисовать.
             styleChanged -> notifyDataSetChanged()
-            else -> DiffUtil.calculateDiff(DiffCallback(old, list), false).dispatchUpdatesTo(this)
+            else -> DiffUtil.calculateDiff(DiffCallback(old, newItems), false).dispatchUpdatesTo(this)
         }
     }
 
@@ -293,7 +292,7 @@ class AyahAdapter(
                 binding.tvTranslationText.visibility = View.GONE
                 binding.wordByWordContainer.visibility = View.VISIBLE
                 val delimiter = if (row.isEnglishWordByWord) "\n" else "@"
-                renderWordByWord(row.text, st, delimiter)
+                renderWordByWord(row, st, delimiter)
             } else {
                 binding.wordByWordContainer.visibility = View.GONE
                 binding.tvTranslationText.visibility = View.VISIBLE
@@ -395,9 +394,9 @@ class AyahAdapter(
             currentRowPairs.clear()
         }
 
-        private fun renderWordByWord(rawText: String, st: Style, delimiter: String) {
+        private fun renderWordByWord(row: AyahRow, st: Style, delimiter: String) {
             val ctx = binding.root.context
-            val tokens = rawText.split(delimiter)
+            val tokens = row.wordByWordTokens ?: row.text.split(delimiter)
             val meaningSize = (st.textSize - 2.5f).coerceAtLeast(10f)
 
             currentRowPairs.clear()

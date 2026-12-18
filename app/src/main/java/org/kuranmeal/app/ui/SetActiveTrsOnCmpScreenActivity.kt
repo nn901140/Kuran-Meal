@@ -11,8 +11,6 @@ import org.kuranmeal.app.data.TranslationDO
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.SetActiveTrsOnCmpScreenBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class SetActiveTrsOnCmpScreenActivity : AppCompatActivity() {
@@ -84,11 +82,9 @@ class SetActiveTrsOnCmpScreenActivity : AppCompatActivity() {
         translationsList.forEachIndexed { index, tr ->
             tr.isActive = listView.isItemChecked(index)
         }
-        CoroutineScope(Dispatchers.IO).launch {
-            QuranDatabaseManager.updateActiveTranslations(
-                applicationContext,
-                translationsList.map { it.copy() }
-            )
-        }
+        QuranDatabaseManager.updateActiveTranslationsAsync(
+            applicationContext,
+            translationsList.map { it.copy() }
+        )
     }
 }

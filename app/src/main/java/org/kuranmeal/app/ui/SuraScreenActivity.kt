@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import org.kuranmeal.app.R
+import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.SuraRow
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.SuraScreenBinding
@@ -25,6 +26,7 @@ class SuraScreenActivity : AppCompatActivity() {
     private lateinit var adapter: SuraAdapter
     private var lastScrollPosition = 0
     private var dbReady = false
+    private var isOpeningSura = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         QuranSettings.applyAppLanguage(QuranSettings.getAppLanguage(this))
@@ -43,12 +45,42 @@ class SuraScreenActivity : AppCompatActivity() {
         }
 
         adapter = SuraAdapter { position, _ ->
-            if (!dbReady) return@SuraAdapter
+            if (!dbReady || isOpeningSura) return@SuraAdapter
             val suraOrder = QuranSettings.getSuraOrder(applicationContext)
             val suraNo = QuranInfo.resolveSuraNumber(position + 1, suraOrder)
             val readMode = QuranSettings.getReadMode(applicationContext)
             QuranInfo.gotoBasmalaAyah = true
-            QuranPageNavigation.openGotoReadPoint(this, suraNo, 1, readMode)
+
+            val isCompare = readMode == Constants.COMPARE_VIEW_MODE
+            val targetAyah = if (QuranInfo.hasBasmalaAyah(suraNo)) 0 else 1
+            val isCached = if (isCompare) {
+                QuranDatabaseManager.getCachedComparison(this, suraNo, targetAyah) != null
+            } else {
+                val trId = QuranDatabaseManager.getCachedInfoRow()?.activeTranslationForRead
+                trId != null && QuranDatabaseManager.getCachedWholeSura(suraNo, trId) != null
+            }
+            if (isCached) {
+                QuranPageNavigation.openGotoReadPoint(this, suraNo, 1, readMode)
+                return@SuraAdapter
+            }
+
+            isOpeningSura = true
+            lifecycleScope.launch {
+                try {
+                    if (isCompare) {
+                        QuranDatabaseManager.loadComparisonForVerse(
+                            this@SuraScreenActivity,
+                            suraNo,
+                            targetAyah
+                        )
+                    } else {
+                        QuranDatabaseManager.prewarmWholeSura(this@SuraScreenActivity, suraNo)
+                    }
+                    QuranPageNavigation.openGotoReadPoint(this@SuraScreenActivity, suraNo, 1, readMode)
+                } finally {
+                    isOpeningSura = false
+                }
+            }
         }
         binding.suraRecyclerView.adapter = adapter
 

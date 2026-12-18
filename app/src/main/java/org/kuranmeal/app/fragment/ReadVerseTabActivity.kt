@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentStatePagerAdapter
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.database.QuranDatabaseManager
@@ -20,6 +21,9 @@ import kotlinx.coroutines.launch
 class ReadVerseTabActivity : AppCompatActivity() {
 
     private lateinit var binding: ReadTabMainBinding
+    val sharedViewPool = RecyclerView.RecycledViewPool().apply {
+        setMaxRecycledViews(0, 20)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,10 +35,25 @@ class ReadVerseTabActivity : AppCompatActivity() {
             QuranInfo.suraNames = resources.getStringArray(R.array.sura_names_tr)
         }
 
-        lifecycleScope.launch {
-            val info = QuranDatabaseManager.getInfoRow(this@ReadVerseTabActivity)
-            QuranInfo.activeTranslationForRead = info.activeTranslationForRead
+        val cachedInfo = QuranDatabaseManager.getCachedInfoRow()
+        if (cachedInfo != null &&
+            QuranDatabaseManager.getCachedWholeSura(
+                QuranInfo.suraNumber,
+                cachedInfo.activeTranslationForRead
+            ) != null
+        ) {
+            QuranInfo.activeTranslationForRead = cachedInfo.activeTranslationForRead
             setupPager()
+        } else {
+            lifecycleScope.launch {
+                val info = QuranDatabaseManager.getInfoRow(this@ReadVerseTabActivity)
+                QuranInfo.activeTranslationForRead = info.activeTranslationForRead
+                QuranDatabaseManager.prewarmWholeSura(
+                    this@ReadVerseTabActivity,
+                    QuranInfo.suraNumber
+                )
+                setupPager()
+            }
         }
     }
 

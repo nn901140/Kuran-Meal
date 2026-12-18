@@ -1,11 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <drawable name="orange_bg_drawable">#ffb800</drawable>
-    <drawable name="black_drawable">#000000</drawable>
-    <drawable name="white_drawable">#ffffff</drawable>
-    <drawable name="gray_drawable">#e5e5e5</drawable>
-    <drawable name="green_drawable">#003903</drawable>
-    <drawable name="yellow_drawable">#eaeaaa</drawable>
     <drawable name="orange_tab_bg_drawable">#facc2e</drawable>
     <drawable name="lightgray_tab_bg_drawable">#a4a4a4</drawable>
     <drawable name="gray_tab_bg_drawable">#424242</drawable>

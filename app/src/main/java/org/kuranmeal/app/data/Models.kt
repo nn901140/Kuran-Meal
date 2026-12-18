@@ -13,7 +13,8 @@ data class AyahRow(
     val translatorId: Int = 0,
     val translator: String = "",
     val language: String = "",
-    val searchWord: String = ""
+    val searchWord: String = "",
+    val wordByWordTokens: List<String>? = null
 )
 
 data class BookmarkDO(
@@ -61,10 +62,3 @@ data class TranslationDO(
     val translationTitle: String
         get() = "$language - $translator"
 }
-
-data class VerseDO(
-    val suraNo: Int = 1,
-    val verseNo: Int = 1,
-    val title: String = "",
-    val text: String = ""
-)

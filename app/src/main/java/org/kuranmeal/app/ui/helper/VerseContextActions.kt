@@ -126,29 +126,32 @@ object VerseContextActions {
                     true
                 }
                 ID_BOOKMARK -> {
+                    val appCtx = activity.applicationContext
                     scope.launch {
-                        QuranDatabaseManager.insertBookmark(activity, row)
-                        Toast.makeText(activity, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
+                        QuranDatabaseManager.insertBookmark(appCtx, row)
+                        Toast.makeText(appCtx, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
                         onBookmarkChanged?.invoke()
                     }
                     true
                 }
                 ID_UNBOOKMARK -> {
+                    val appCtx = activity.applicationContext
                     scope.launch {
-                        QuranDatabaseManager.removeBookmark(activity, row)
-                        Toast.makeText(activity, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
+                        QuranDatabaseManager.removeBookmark(appCtx, row)
+                        Toast.makeText(appCtx, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
                         onBookmarkChanged?.invoke()
                     }
                     true
                 }
                 ID_SET_LAST_READ -> {
+                    val appCtx = activity.applicationContext
                     scope.launch {
-                        val info = QuranDatabaseManager.getInfoRow(activity)
+                        val info = QuranDatabaseManager.getInfoRow(appCtx)
                         info.lastReadPointSura = row.suraNo
                         info.lastReadPointVerse = row.verseNo
                         info.lastReadPointViewMode = row.viewMode
-                        QuranDatabaseManager.updateInfoRow(activity, info)
-                        Toast.makeText(activity, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
+                        QuranDatabaseManager.updateInfoRow(appCtx, info)
+                        Toast.makeText(appCtx, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
                     }
                     true
                 }

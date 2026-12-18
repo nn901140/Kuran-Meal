@@ -9,8 +9,12 @@ import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentStatePagerAdapter
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
+import kotlinx.coroutines.launch
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
+import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.CompareTabMainBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranInfo
@@ -19,6 +23,9 @@ import org.kuranmeal.app.utils.QuranSettings
 class CompareVerseTabActivity : AppCompatActivity() {
 
     private lateinit var binding: CompareTabMainBinding
+    val sharedViewPool = RecyclerView.RecycledViewPool().apply {
+        setMaxRecycledViews(0, 20)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -30,7 +37,31 @@ class CompareVerseTabActivity : AppCompatActivity() {
             QuranInfo.suraNames = resources.getStringArray(R.array.sura_names_tr)
         }
 
-        setupPager()
+        val suraNumber = QuranInfo.suraNumber
+        val hasBasmala = QuranInfo.hasBasmalaAyah(suraNumber)
+        val totalAyahs = QuranInfo.getNumAyahs(suraNumber)
+        val pageCount = if (hasBasmala) totalAyahs + 1 else totalAyahs
+        var initialPos = QuranInfo.ayahNumber
+        if (!hasBasmala) initialPos -= 1
+        if (QuranInfo.gotoBasmalaAyah) {
+            initialPos -= 1
+            QuranInfo.gotoBasmalaAyah = false
+        }
+        initialPos = initialPos.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
+        val initialAyah = if (hasBasmala) initialPos else initialPos + 1
+
+        if (QuranDatabaseManager.getCachedComparison(this, suraNumber, initialAyah) != null) {
+            setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
+        } else {
+            lifecycleScope.launch {
+                QuranDatabaseManager.loadComparisonForVerse(
+                    this@CompareVerseTabActivity,
+                    suraNumber,
+                    initialAyah
+                )
+                setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
+            }
+        }
     }
 
     override fun onResume() {
@@ -63,11 +94,13 @@ class CompareVerseTabActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupPager() {
-        val suraNumber = QuranInfo.suraNumber
-        val hasBasmala = QuranInfo.hasBasmalaAyah(suraNumber)
-        val totalAyahs = QuranInfo.getNumAyahs(suraNumber)
-        val pageCount = if (hasBasmala) totalAyahs + 1 else totalAyahs
+    private fun setupPager(
+        suraNumber: Int,
+        hasBasmala: Boolean,
+        totalAyahs: Int,
+        pageCount: Int,
+        initialPos: Int
+    ) {
         val suraName = (QuranInfo.suraNames ?: resources.getStringArray(R.array.sura_names_tr))
             .getOrElse(suraNumber - 1) { "" }
 
@@ -88,16 +121,7 @@ class CompareVerseTabActivity : AppCompatActivity() {
             }
         }
 
-        var initialPos = QuranInfo.ayahNumber
-        if (!hasBasmala) initialPos -= 1
-        if (QuranInfo.gotoBasmalaAyah) {
-            initialPos -= 1
-            QuranInfo.gotoBasmalaAyah = false
-        }
-        binding.comparePager.setCurrentItem(
-            initialPos.coerceIn(0, (pageCount - 1).coerceAtLeast(0)),
-            false
-        )
+        binding.comparePager.setCurrentItem(initialPos, false)
         applyTabStripStyle()
     }
 
