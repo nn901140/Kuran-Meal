@@ -47,8 +47,10 @@ object VerseContextActions {
             val localY = (rawY - loc[1]).toInt().coerceIn(0, (decor.height - 2).coerceAtLeast(0))
             View(activity).apply {
                 val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.START).apply {
-                    leftMargin = localX
-                    topMargin = localY
+                    // Decor padding already shifts children. Margins are inside that
+                    // padding, so subtract it or the menu anchor lands too low/right.
+                    leftMargin = (localX - decor.paddingLeft).coerceAtLeast(0)
+                    topMargin = (localY - decor.paddingTop).coerceAtLeast(0)
                 }
                 decor.addView(this, lp)
                 tempAnchor = this

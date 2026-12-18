@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.preference.Preference
 import org.kuranmeal.app.R
+import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.utils.QuranSettings
 
@@ -53,7 +54,7 @@ open class FontSizeSeekBarPreference @JvmOverloads constructor(
         container.addView(valueText)
         container.addView(seekBar)
 
-        AlertDialog.Builder(context)
+        val dialog = AlertDialog.Builder(context)
             .setTitle(title)
             .setView(container)
             .setPositiveButton(R.string.string_btn_ok) { _, _ ->
@@ -61,6 +62,8 @@ open class FontSizeSeekBarPreference @JvmOverloads constructor(
                 callChangeListener(current)
             }
             .setNegativeButton(R.string.string_btn_cancel, null)
-            .show()
+            .create()
+        EdgeToEdgeHelper.applyDialogInsets(dialog)
+        dialog.show()
     }
 }

@@ -4,6 +4,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -63,6 +66,27 @@ class SettingsActivity : AppCompatActivity() {
             super.onViewCreated(view, savedInstanceState)
             listView.clipToPadding = false
             EdgeToEdgeHelper.applyBottomPaddingOnly(listView)
+        }
+
+        override fun onDisplayPreferenceDialog(preference: Preference) {
+            super.onDisplayPreferenceDialog(preference)
+            val anchor = view ?: return
+            anchor.post {
+                val shown = parentFragmentManager.findFragmentByTag(
+                    "androidx.preference.PreferenceFragment.DIALOG"
+                ) as? DialogFragment ?: return@post
+                val existing = shown.dialog
+                if (existing != null) {
+                    EdgeToEdgeHelper.applyDialogInsets(existing)
+                    return@post
+                }
+                shown.lifecycle.addObserver(object : DefaultLifecycleObserver {
+                    override fun onStart(owner: LifecycleOwner) {
+                        shown.dialog?.let { EdgeToEdgeHelper.applyDialogInsets(it) }
+                        owner.lifecycle.removeObserver(this)
+                    }
+                })
+            }
         }
     }
 }

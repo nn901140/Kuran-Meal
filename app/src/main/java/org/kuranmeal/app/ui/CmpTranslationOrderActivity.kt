@@ -90,7 +90,7 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
     }
 
     private fun showResetConfirmationDialog() {
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.cmp_order_reset_dialog_title)
             .setMessage(R.string.cmp_order_reset_dialog_message)
             .setPositiveButton(R.string.cmp_order_reset_dialog_confirm) { _, _ ->
@@ -98,7 +98,9 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
                 loadTranslations()
             }
             .setNegativeButton(R.string.cmp_order_reset_dialog_cancel, null)
-            .show()
+            .create()
+        EdgeToEdgeHelper.applyDialogInsets(dialog)
+        dialog.show()
     }
 
     private fun setupRecyclerViews() {
