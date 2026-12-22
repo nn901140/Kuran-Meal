@@ -11,14 +11,12 @@
     <string name="index_screen">Fihrist</string>
     <string name="asmaulhusna_screen">"Allah'ın İsim ve Sıfatları"</string>
     <string name="bookmark_screen">Favori Ayetler</string>
-    <string name="help_screen">Yardım</string>
     <string name="set_active_trs_for_cmp_screen">Çeviriler</string>
     <string name="set_active_tr_for_read_screen">Tüm Sure Okuma Meali</string>
 
     <string name="menu_settings">Ayarlar</string>
     <string name="menu_goto_ayah">Ayete Git</string>
     <string name="menu_goto_readpoint">Kaldığım Yere Git</string>
-    <string name="menu_help">Yardım</string>
     <string name="menu_search">Gelişmiş Arama</string>
     <string name="menu_bookmarks">Favori Ayetler</string>
     <string name="menu_index">Fihrist</string>
@@ -36,34 +34,22 @@
     <string name="nav_menu_fastnext">Hızlı İleri</string>
     <string name="compare_tr_menu_reset">Sıfırla</string>
 
-    <string name="string_search_hint">Aranacak kelime…</string>
-    <string name="string_search_result">ayette bulundu.</string>
-    <string name="string_esmaulhusna_result">ayette yer almaktadır.</string>
+    <string name="string_search_result">%1$d sonuç bulundu: “%2$s”</string>
+    <string name="string_esmaulhusna_result">%1$d ilgili ayet</string>
+    <string name="msg_data_load_failed">Veriler yüklenemedi.</string>
     <string name="string_database_construction">Veriler oluşturuluyor…</string>
-    <string name="string_search_words">Kelime(ler):</string>
-    <string name="string_search_translator">Meal:</string>
-    <string name="string_search_sura">Sure:</string>
-    <string name="string_search_type">Arama Türü:</string>
     <string name="string_search_allSura">Bütün Sureler</string>
     <string name="string_search_allWords">Kelimelerin hepsi</string>
     <string name="string_search_anyWords">Kelimelerden herhangi biri</string>
     <string name="string_search_exactWord">Yazıldığı gibi</string>
 
-    <string name="string_goto_suraOrder">Sure Sırası:</string>
-    <string name="string_goto_suraName">Sure:</string>
-    <string name="string_goto_verse">Ayet:</string>
-    <string name="string_goto_readMode">Okuma Modu:</string>
     <string name="string_ayahs">ayet</string>
-    <string name="string_ayah">ayet</string>
     <string name="string_page">Sayfa</string>
     <string name="string_makki">Mekki</string>
     <string name="string_madani">Medeni</string>
-    <string name="string_btn_delete">Sil</string>
     <string name="string_btn_cancel">İptal</string>
     <string name="string_btn_ok">Tamam</string>
-    <string name="string_btn_go_to">Ayete Git</string>
 
-    <string name="prefs_main_title">Ayarlar</string>
     <string name="prefs_read_mode">readMode</string>
     <string name="prefs_read_mode_whole_sura">Tüm Sure Oku</string>
     <string name="prefs_read_mode_compare">Meal Karşılaştır</string>
@@ -86,11 +72,8 @@
     <string name="prefs_sura_order_title">Sûre Sıralaması</string>
     <string name="prefs_sura_order_summary">Sûrelerin sıralamasını seçiniz (İniş, Mushaf veya Alfabetik)</string>
     <string name="prefs_translation_text_size">translationTextSize</string>
-    <string name="prefs_translation_text_size_title">Genel yazı büyüklüğü</string>
     <string name="prefs_translation_text_size_summary">Meallerin ve sure ekranının yazı büyüklüğünü değiştiriniz.</string>
     <string name="prefs_arabic_text_size">arabicTextSize</string>
-    <string name="prefs_arabic_text_size_title">Arapça yazı büyüklüğü</string>
-    <string name="prefs_arabic_text_size_summary">Arapça yazı büyüklüğünü değiştiriniz.</string>
     <string name="prefs_active_translations">activeTranslations</string>
     <string name="prefs_active_translations_title">Karşılaştırılacak Mealler</string>
     <string name="prefs_active_translations_summary">Karşılaştırma modunda gösterilecek mealleri seçiniz.</string>
@@ -102,9 +85,9 @@
     <string name="prefs_app_language_summary">Arayüz dilini seçiniz (Sistem / Türkçe / Русский / English / Azərbaycanca)</string>
     <string name="prefs_lang_system">Sistem Dili</string>
     <string name="prefs_lang_tr">Türkçe</string>
-    <string name="prefs_lang_ru">Русский</string>
-    <string name="prefs_lang_en">English</string>
-    <string name="prefs_lang_az">Azərbaycan dili</string>
+    <string name="prefs_lang_ru">Rusça</string>
+    <string name="prefs_lang_en">İngilizce</string>
+    <string name="prefs_lang_az">Azerbaycanca</string>
     <string name="prefs_cmp_translation_order" translatable="false">prefs_cmp_translation_order</string>
     <string name="prefs_cmp_translation_order_title">Okuma ekranında meal sırası</string>
     <string name="prefs_cmp_translation_order_summary">Etkin mealleri taşıma ve sıralama</string>
@@ -126,8 +109,30 @@
     <string name="msg_copied">Panoya kopyalandı</string>
     <string name="msg_last_read_saved">Kaldığınız yer kaydedildi</string>
     <string name="msg_enter_search_word">Aranacak kelimeyi giriniz</string>
-    <string name="msg_no_active_translations">Karşılaştırma için en az bir meal seçiniz</string>
     <string name="msg_no_bookmarks">Henüz favori ayet eklenmemiş</string>
     <string name="msg_searching">Aranıyor…</string>
-    <string name="msg_basmala">Besmele</string>
+
+    <string name="dialog_tab_colors">Renkler</string>
+    <string name="dialog_tab_other">Diğer</string>
+    <string name="ui_theme_light">Açık</string>
+    <string name="ui_theme_dark">Koyu</string>
+    <string name="context_menu_theme_title">Bağlam menüsü rengi</string>
+
+    <string name="prefs_font_size_title">Yazı tipi boyutu</string>
+    <string name="dialog_tab_general">Genel</string>
+    <string name="dialog_tab_arabic">Arapça</string>
+    <string name="font_adaptive_title">Uyarlanabilir</string>
+    <string name="font_adaptive_subtitle">Ekran boyutuna göre</string>
+
+    <string name="search_hint_word_or_ayah">Aranacak kelime…</string>
+    <string name="search_voice_cd">Sesli arama</string>
+    <string name="search_corrected_query">Şu sonuçlar gösteriliyor: %1$s</string>
+    <string name="search_footer_hint">Ayetlerde aramak için sorgu girin</string>
+    <string name="search_btn">Ara</string>
+    <string name="goto_quick_hint">2:255, Bakara, Yasin…</string>
+    <string name="goto_quick_help">Sayıları rakamla veya yazıyla, istediğiniz sırada girin:\n5:6 veya 5 6\nsure 5 ayet 6 / 5 sure 6 ayet\nayet 6 sure 5 / 6 ayet 5 sure\nbeş altı = sure 5, ayet 6\nsure beş ayet altı / ayet altı sure beş\nyirmi beş ayet altı</string>
+    <string name="goto_open_ayah_btn">Ayeti aç</string>
+    <string name="msg_verse_not_found">Sure veya ayet bulunamadı</string>
+    <string name="dialog_colors_scope_note">Ana ekran ve okuma ekranı</string>
+    <string name="ui_theme_section_title">Arama ve ayete gitme</string>
 </resources>

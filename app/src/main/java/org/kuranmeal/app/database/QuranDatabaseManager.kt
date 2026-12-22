@@ -1,6 +1,5 @@
 package org.kuranmeal.app.database
 
-import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.util.Log
@@ -24,26 +23,25 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.io.FileOutputStream
-import java.io.IOException
+import java.text.Collator
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
-import java.util.zip.ZipInputStream
 
 object QuranDatabaseManager {
 
     private const val TAG = "QuranDatabaseManager"
-    private const val MEALS_ZIP_ASSET = "meals.zip"
+    private const val INDEX_TOPIC_TRANSLATIONS_ASSET = "thematic_index_titles.json"
     private val WHITESPACE_REGEX = Regex("\\s+")
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val initMutex = Mutex()
     private val settingsMutex = Mutex()
+    private val pendingSettingsLock = Any()
     @Volatile
     private var pendingSettingsJob: Job? = null
-    private val fileExtractLocks = ConcurrentHashMap<String, Any>()
+    private val activeDbUses = ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
+    private val pendingUnloads = ConcurrentHashMap.newKeySet<String>()
     private val dbPool = ConcurrentHashMap<String, SQLiteDatabase>()
-    private val verifiedDbs = ConcurrentHashMap.newKeySet<String>()
 
     private data class ComparisonCacheKey(
         val sura: Int,
@@ -59,6 +57,7 @@ object QuranDatabaseManager {
     )
 
     private val wholeSuraCache = LruCache<WholeSuraCacheKey, List<AyahRow>>(16)
+    private val wordVocabCache = LruCache<Int, TranslationWordIndex>(4)
 
     @Volatile
     private var initialized = false
@@ -74,95 +73,28 @@ object QuranDatabaseManager {
 
     @Volatile
     private var cachedIndex: List<PhraseDO>? = null
+    private val localizedIndexCache = ConcurrentHashMap<String, List<PhraseDO>>()
 
     @Volatile
     private var cachedAsmaulHusna: List<PhraseDO>? = null
 
-    private fun getDatabaseDir(context: Context): File {
-        val dir = File(context.applicationContext.filesDir, "kuranmeal/databases")
-        if (!dir.exists()) {
-            dir.mkdirs()
-        }
-        return dir
-    }
-
-    private fun deleteDbFiles(dbDir: File, dbName: String) {
-        listOf("", "-wal", "-shm", "-journal").forEach { suffix ->
-            val f = File(dbDir, "$dbName$suffix")
-            if (f.exists()) f.delete()
-        }
-    }
-
-    private fun extractBatchFromZip(context: Context, dbDir: File, dbNames: Set<String>) {
-        val missing = mutableSetOf<String>()
-        for (name in dbNames) {
-            if (verifiedDbs.contains(name)) continue
-            val target = File(dbDir, name)
-            if (target.exists() && target.length() > 0L) {
-                ensureVerseIndex(context, name)
-                verifiedDbs.add(name)
-            } else {
-                missing.add(name)
-            }
-        }
-
-        if (missing.isEmpty()) return
-
-        context.assets.open(MEALS_ZIP_ASSET).use { rawStream ->
-            ZipInputStream(rawStream.buffered(64 * 1024)).use { zis ->
-                val buffer = ByteArray(64 * 1024)
-                while (missing.isNotEmpty()) {
-                    val entry = zis.nextEntry ?: break
-                    val entryName = entry.name.substringAfterLast('/')
-                    if (!entry.isDirectory && missing.contains(entryName)) {
-                        val lock = fileExtractLocks.getOrPut(entryName) { Any() }
-                        synchronized(lock) {
-                            val target = File(dbDir, entryName)
-                            if (!target.exists() || target.length() == 0L) {
-                                val tmpFile = File(dbDir, "$entryName.tmp")
-                                FileOutputStream(tmpFile).use { output ->
-                                    while (true) {
-                                        val read = zis.read(buffer)
-                                        if (read < 0) break
-                                        output.write(buffer, 0, read)
-                                    }
-                                    output.flush()
-                                }
-                                deleteDbFiles(dbDir, entryName)
-                                if (!tmpFile.renameTo(target)) {
-                                    tmpFile.delete()
-                                    throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
-                                }
-                                ensureVerseIndex(context, entryName)
-                                verifiedDbs.add(entryName)
-                            }
-                        }
-                        missing.remove(entryName)
-                    }
-                    zis.closeEntry()
-                }
+    private inline fun <T> withDbInUse(dbName: String, block: () -> T): T {
+        val counter = activeDbUses.getOrPut(dbName) { java.util.concurrent.atomic.AtomicInteger(0) }
+        counter.incrementAndGet()
+        return try {
+            block()
+        } finally {
+            val remaining = counter.decrementAndGet()
+            if (remaining <= 0 && pendingUnloads.remove(dbName)) {
+                closeAndOptionallyDelete(lastAppContext, dbName, deleteFile = true)
             }
         }
     }
 
-    private fun prepareTranslationDb(context: Context, dbName: String) {
-        if (verifiedDbs.contains(dbName)) return
-        val dbDir = getDatabaseDir(context)
-        val target = File(dbDir, dbName)
-        if (target.exists() && target.length() > 0L) {
-            ensureVerseIndex(context, dbName)
-            verifiedDbs.add(dbName)
-            return
-        }
-        extractBatchFromZip(context, dbDir, setOf(dbName))
-        if (!target.exists() || target.length() == 0L) {
-            throw IllegalStateException("Database '$dbName' not found inside $MEALS_ZIP_ASSET")
-        }
-        verifiedDbs.add(dbName)
-    }
+    @Volatile
+    private var lastAppContext: Context? = null
 
-    fun unloadTranslationDb(context: Context, dbName: String, deleteFile: Boolean = true) {
-        verifiedDbs.remove(dbName)
+    private fun closeAndOptionallyDelete(context: Context?, dbName: String, deleteFile: Boolean) {
         synchronized(dbPool) {
             listOf("$dbName:true", "$dbName:false").forEach { key ->
                 dbPool.remove(key)?.let { db ->
@@ -175,12 +107,21 @@ object QuranDatabaseManager {
                 }
             }
         }
-        if (deleteFile) {
-            val lock = fileExtractLocks.getOrPut(dbName) { Any() }
-            synchronized(lock) {
-                deleteDbFiles(getDatabaseDir(context), dbName)
+        TranslationDatabaseFiles.onDatabaseClosed(context, dbName, deleteFile)
+    }
+
+    fun unloadTranslationDb(context: Context, dbName: String, deleteFile: Boolean = true) {
+        val appCtx = context.applicationContext
+        lastAppContext = appCtx
+        val inUse = activeDbUses[dbName]?.get() ?: 0
+        if (inUse > 0) {
+            if (deleteFile) {
+                pendingUnloads.add(dbName)
             }
+            return
         }
+        pendingUnloads.remove(dbName)
+        closeAndOptionallyDelete(appCtx, dbName, deleteFile)
     }
 
     private fun openDb(context: Context, dbName: String, readOnly: Boolean): SQLiteDatabase {
@@ -190,14 +131,14 @@ object QuranDatabaseManager {
         }
 
         if (dbName != Constants.INFO_DB_NAME && dbName != Constants.BOOKMARK_DB_NAME) {
-            prepareTranslationDb(context, dbName)
+            TranslationDatabaseFiles.prepareTranslationDb(context, dbName)
         }
 
         synchronized(dbPool) {
             dbPool[key]?.let { existing ->
                 if (existing.isOpen) return existing
             }
-            val dbFile = File(getDatabaseDir(context), dbName)
+            val dbFile = File(TranslationDatabaseFiles.getDatabaseDir(context), dbName)
             val flags = if (readOnly) {
                 SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
             } else {
@@ -209,77 +150,16 @@ object QuranDatabaseManager {
         }
     }
 
-    private fun copyAssetIfMissing(context: Context, dbDir: File, assetName: String, overwrite: Boolean) {
-        val target = File(dbDir, assetName)
-        if (target.exists() && !overwrite && target.length() > 0L) return
-        val tmpFile = File(dbDir, "$assetName.tmp")
-        context.assets.open(assetName).use { input ->
-            FileOutputStream(tmpFile).use { output ->
-                val buffer = ByteArray(32 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
-                }
-                output.flush()
-            }
-        }
-        deleteDbFiles(dbDir, assetName)
-        if (!tmpFile.renameTo(target)) {
-            tmpFile.delete()
-            throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
-        }
-    }
-
-    private fun ensureVerseIndex(context: Context, dbName: String) {
-        val dbFile = File(getDatabaseDir(context), dbName)
-        if (!dbFile.exists()) return
-        var hasPkOrIndex = false
-        val roDb = SQLiteDatabase.openDatabase(
-            dbFile.absolutePath,
-            null,
-            SQLiteDatabase.OPEN_READONLY or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-        )
-        try {
-            roDb.rawQuery("PRAGMA index_list(verses)", null).use { c ->
-                if (c.count > 0) hasPkOrIndex = true
-            }
-            if (!hasPkOrIndex) {
-                roDb.rawQuery("PRAGMA table_info(verses)", null).use { c ->
-                    while (c.moveToNext()) {
-                        if (c.getInt(5) > 0) {
-                            hasPkOrIndex = true
-                            break
-                        }
-                    }
-                }
-            }
-        } finally {
-            roDb.close()
-        }
-        if (!hasPkOrIndex) {
-            val rwDb = SQLiteDatabase.openDatabase(
-                dbFile.absolutePath,
-                null,
-                SQLiteDatabase.OPEN_READWRITE or SQLiteDatabase.NO_LOCALIZED_COLLATORS
-            )
-            try {
-                rwDb.execSQL("CREATE INDEX IF NOT EXISTS idx_verses_sura_ayah ON verses(sura, ayah)")
-            } finally {
-                rwDb.close()
-            }
-        }
-    }
-
     suspend fun ensureInitialized(context: Context) {
-        if (initialized) return
         val appCtx = context.applicationContext
+        lastAppContext = appCtx
+        if (initialized) return
         initMutex.withLock {
             if (initialized) return
             withContext(Dispatchers.IO) {
-                val dbDir = getDatabaseDir(appCtx)
-                copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = false)
-                copyAssetIfMissing(appCtx, dbDir, Constants.BOOKMARK_DB_NAME, overwrite = false)
+                val dbDir = TranslationDatabaseFiles.getDatabaseDir(appCtx)
+                TranslationDatabaseFiles.copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = false)
+                TranslationDatabaseFiles.copyAssetIfMissing(appCtx, dbDir, Constants.BOOKMARK_DB_NAME, overwrite = false)
 
                 var info = getInfoRowSync(appCtx)
                 if (info.firstDbCheck != Constants.DB_FILE_VERSION) {
@@ -287,15 +167,16 @@ object QuranDatabaseManager {
                     closeInfoPoolEntry()
                     oldTranslations.forEach { unloadTranslationDb(appCtx, it.dbFileName, deleteFile = true) }
 
-                    copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = true)
+                    TranslationDatabaseFiles.copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = true)
                     cachedInfo = null
                     cachedTranslations = null
                     cachedTranslationsById = null
                     cachedIndex = null
+                    localizedIndexCache.clear()
                     cachedAsmaulHusna = null
                     comparisonCache.evictAll()
                     wholeSuraCache.evictAll()
-                    verifiedDbs.clear()
+                    TranslationDatabaseFiles.clearPersistedIndexes(appCtx)
                     info = getInfoRowSync(appCtx).copy(
                         firstDbCheck = Constants.DB_FILE_VERSION,
                         activeTranslationForRead = Constants.ACTIVE_TR_FOR_READ
@@ -304,23 +185,17 @@ object QuranDatabaseManager {
                 }
 
                 val allTr = getAllTranslationsSync(appCtx)
-                val primaryDb = allTr.firstOrNull { it.id == info.activeTranslationForRead }?.dbFileName
-                if (primaryDb != null) {
-                    runCatching { extractBatchFromZip(appCtx, dbDir, setOf(primaryDb)) }
-                        .onFailure { e -> Log.e(TAG, "Failed to extract primary DB: $primaryDb", e) }
-                }
-
                 initialized = true
 
-                val bgDbs = allTr
-                    .filter { it.isActive && it.dbFileName != primaryDb }
-                    .map { it.dbFileName }
-                    .toSet()
-                val activeTrs = allTr.filter { it.isActive }
                 val primaryTr = allTr.firstOrNull { it.id == info.activeTranslationForRead }
+                val activeTrs = allTr.filter { it.isActive }
+                val bgDbs = buildSet {
+                    primaryTr?.dbFileName?.let { add(it) }
+                    activeTrs.forEach { add(it.dbFileName) }
+                }
                 applicationScope.launch {
                     if (bgDbs.isNotEmpty()) {
-                        runCatching { extractBatchFromZip(appCtx, dbDir, bgDbs) }
+                        runCatching { TranslationDatabaseFiles.extractBatchFromZip(appCtx, bgDbs) }
                             .onFailure { e -> Log.e(TAG, "Failed to extract background DBs", e) }
                     }
                     // Pre-open SQLite connections for all active translations + primary read DB
@@ -388,59 +263,42 @@ object QuranDatabaseManager {
     private fun getInfoRowSync(context: Context): InfoDO {
         cachedInfo?.let { return it }
         val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-        db.query(
-            Constants.TABLE_INFO,
-            arrayOf(
-                Constants.COL_READ_POINT_VERSE,
-                Constants.COL_READ_POINT_SURA,
-                Constants.COL_READ_POINT_VIEW_MODE,
-                Constants.COL_FIRST_DB_CHECK,
-                Constants.COL_ACTIVE_TRANSLATION_FOR_READ
-            ),
-            null, null, null, null, null
-        ).use { c ->
-            if (c.moveToFirst()) {
-                val info = InfoDO(
-                    lastReadPointVerse = c.getInt(0),
-                    lastReadPointSura = c.getInt(1),
-                    lastReadPointViewMode = c.getInt(2),
-                    firstDbCheck = c.getInt(3),
-                    activeTranslationForRead = c.getInt(4)
-                )
-                cachedInfo = info
-                return info
-            }
-        }
-        return InfoDO()
+        return QuranSettingsQueries.readInfo(db).also { cachedInfo = it }
     }
 
     suspend fun updateInfoRow(context: Context, row: InfoDO) = withContext(Dispatchers.IO) {
+        pendingSettingsJob?.join()
         ensureInitialized(context)
-        updateInfoRowSync(context, row)
+        settingsMutex.withLock {
+            val current = getInfoRowSync(context)
+            val merged = current.copy(
+                lastReadPointSura = row.lastReadPointSura,
+                lastReadPointVerse = row.lastReadPointVerse,
+                lastReadPointViewMode = row.lastReadPointViewMode,
+                firstDbCheck = row.firstDbCheck,
+                activeTranslationForRead = current.activeTranslationForRead
+            )
+            updateInfoRowSync(context, merged)
+        }
     }
 
     private fun updateInfoRowSync(context: Context, row: InfoDO) {
         val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-        val values = ContentValues().apply {
-            put(Constants.COL_READ_POINT_SURA, row.lastReadPointSura)
-            put(Constants.COL_READ_POINT_VERSE, row.lastReadPointVerse)
-            put(Constants.COL_READ_POINT_VIEW_MODE, row.lastReadPointViewMode)
-            put(Constants.COL_FIRST_DB_CHECK, row.firstDbCheck)
-            put(Constants.COL_ACTIVE_TRANSLATION_FOR_READ, row.activeTranslationForRead)
-        }
-        db.update(Constants.TABLE_INFO, values, null, null)
-        cachedInfo = row
+        QuranSettingsQueries.writeInfo(db, row)
+        cachedInfo = row.copy()
     }
 
     fun updateActiveTranslationForReadAsync(context: Context, translatorId: Int) {
         val appCtx = context.applicationContext
+        lastAppContext = appCtx
         cachedInfo = cachedInfo?.copy(activeTranslationForRead = translatorId)
-        org.kuranmeal.app.utils.QuranInfo.activeTranslationForRead = translatorId
-        val prevJob = pendingSettingsJob
-        pendingSettingsJob = applicationScope.launch {
-            prevJob?.join()
-            settingsMutex.withLock {
-                updateActiveTranslationForRead(appCtx, translatorId)
+        synchronized(pendingSettingsLock) {
+            val prevJob = pendingSettingsJob
+            pendingSettingsJob = applicationScope.launch {
+                prevJob?.join()
+                settingsMutex.withLock {
+                    updateActiveTranslationForRead(appCtx, translatorId)
+                }
             }
         }
     }
@@ -450,10 +308,7 @@ object QuranDatabaseManager {
             ensureInitialized(context)
             val prevInfo = getInfoRowSync(context)
             val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-            val values = ContentValues().apply {
-                put(Constants.COL_ACTIVE_TRANSLATION_FOR_READ, translatorId)
-            }
-            db.update(Constants.TABLE_INFO, values, null, null)
+            QuranSettingsQueries.writeActiveTranslation(db, translatorId)
             cachedInfo = prevInfo.copy(activeTranslationForRead = translatorId)
 
             if (prevInfo.activeTranslationForRead != translatorId) {
@@ -479,32 +334,7 @@ object QuranDatabaseManager {
     private fun getAllTranslationsSync(context: Context): List<TranslationDO> {
         cachedTranslations?.let { return it }
         val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-        val result = mutableListOf<TranslationDO>()
-        db.query(
-            Constants.TABLE_PROPERTIES,
-            arrayOf(
-                Constants.COL_ID,
-                Constants.COL_TRANSLATOR,
-                Constants.COL_DB_FILE_NAME,
-                Constants.COL_IS_ACTIVE,
-                Constants.COL_LANGUAGE
-            ),
-            "${Constants.COL_ID} > 0",
-            null, null, null,
-            "${Constants.COL_ID} ASC"
-        ).use { c ->
-            while (c.moveToNext()) {
-                result.add(
-                    TranslationDO(
-                        id = c.getInt(0),
-                        translator = c.getString(1),
-                        dbFileName = c.getString(2),
-                        isActive = c.getInt(3) == 1,
-                        language = c.getString(4)
-                    )
-                )
-            }
-        }
+        val result = QuranMetadataQueries.readTranslations(db)
         cachedTranslations = result
         cachedTranslationsById = result.associateBy { it.id }
         return result
@@ -521,14 +351,18 @@ object QuranDatabaseManager {
 
     fun updateActiveTranslationsAsync(context: Context, translations: List<TranslationDO>) {
         val appCtx = context.applicationContext
-        cachedTranslations = translations
-        cachedTranslationsById = translations.associateBy { it.id }
+        lastAppContext = appCtx
+        val snapshot = translations.map { it.copy() }
+        cachedTranslations = snapshot
+        cachedTranslationsById = snapshot.associateBy { it.id }
         comparisonCache.evictAll()
-        val prevJob = pendingSettingsJob
-        pendingSettingsJob = applicationScope.launch {
-            prevJob?.join()
-            settingsMutex.withLock {
-                updateActiveTranslations(appCtx, translations)
+        synchronized(pendingSettingsLock) {
+            val prevJob = pendingSettingsJob
+            pendingSettingsJob = applicationScope.launch {
+                prevJob?.join()
+                settingsMutex.withLock {
+                    updateActiveTranslations(appCtx, snapshot)
+                }
             }
         }
     }
@@ -538,30 +372,14 @@ object QuranDatabaseManager {
             ensureInitialized(context)
             val info = getInfoRowSync(context)
             val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-            db.beginTransaction()
-            try {
-                for (tr in translations) {
-                    val values = ContentValues().apply {
-                        put(Constants.COL_IS_ACTIVE, if (tr.isActive) 1 else 0)
-                    }
-                    db.update(
-                        Constants.TABLE_PROPERTIES,
-                        values,
-                        "${Constants.COL_ID} = ?",
-                        arrayOf(tr.id.toString())
-                    )
-                }
-                db.setTransactionSuccessful()
-            } finally {
-                db.endTransaction()
-            }
+            QuranSettingsQueries.writeTranslationActivation(db, translations)
             cachedTranslations = null
             cachedTranslationsById = null
             comparisonCache.evictAll()
 
             val newlyActive = translations.filter { it.isActive }.map { it.dbFileName }.toSet()
             if (newlyActive.isNotEmpty()) {
-                extractBatchFromZip(context, getDatabaseDir(context), newlyActive)
+                TranslationDatabaseFiles.extractBatchFromZip(context, newlyActive)
             }
             for (tr in translations) {
                 if (!tr.isActive && tr.id != info.activeTranslationForRead) {
@@ -572,55 +390,52 @@ object QuranDatabaseManager {
 
     suspend fun getIndex(context: Context): List<PhraseDO> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
-        cachedIndex?.let { return@withContext it }
-        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-        val result = mutableListOf<PhraseDO>()
-        db.query(
-            Constants.TABLE_INDEX,
-            arrayOf(Constants.COL_ID, Constants.COL_PHRASE, Constants.COL_VERSES, Constants.COL_LEVEL),
-            null, null, null, null, null
-        ).use { c ->
-            while (c.moveToNext()) {
-                val raw = c.getString(1) ?: ""
-                val parts = raw.split(":", limit = 2)
-                result.add(
-                    PhraseDO(
-                        id = c.getInt(0),
-                        phrase = parts[0],
-                        description = if (parts.size > 1) parts[1] else "",
-                        verses = c.getString(2) ?: "",
-                        level = c.getInt(3)
-                    )
-                )
-            }
+        val source = cachedIndex ?: run {
+            val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
+            QuranMetadataQueries.readIndex(db).also { cachedIndex = it }
         }
-        cachedIndex = result
-        result
+        localizeIndexTopics(context, source)
+    }
+
+    private fun localizeIndexTopics(context: Context, topics: List<PhraseDO>): List<PhraseDO> {
+        val language = context.resources.configuration.locales[0].language.lowercase(Locale.ROOT)
+        if (language !in setOf("ru", "az", "en")) return topics
+
+        localizedIndexCache[language]?.let { return it }
+
+        val root = context.assets.open(INDEX_TOPIC_TRANSLATIONS_ASSET).bufferedReader().use {
+            org.json.JSONObject(it.readText())
+        }
+        val translatedTitles = root.optJSONObject(language) ?: return topics
+        val localized = topics.map { topic ->
+            val title = translatedTitles.optString(topic.id.toString(), topic.phrase)
+            topic.copy(phrase = title)
+        }
+        val collator = Collator.getInstance(Locale.forLanguageTag(language))
+        return localized
+            .sortedWith { first, second -> collator.compare(first.phrase, second.phrase) }
+            .also { localizedIndexCache[language] = it }
     }
 
     suspend fun getAsmaulHusna(context: Context): List<PhraseDO> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         cachedAsmaulHusna?.let { return@withContext it }
         val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
-        val result = mutableListOf<PhraseDO>()
-        db.query(
-            Constants.TABLE_ASMAULHUSNA,
-            arrayOf(Constants.COL_ID, Constants.COL_NAME, Constants.COL_DESCRIPTION, Constants.COL_VERSES),
-            null, null, null, null, null
-        ).use { c ->
-            while (c.moveToNext()) {
-                result.add(
-                    PhraseDO(
-                        id = c.getInt(0),
-                        phrase = c.getString(1) ?: "",
-                        description = c.getString(2) ?: "",
-                        verses = c.getString(3) ?: ""
-                    )
-                )
-            }
-        }
+        val result = QuranMetadataQueries.readAsmaulHusna(db)
         cachedAsmaulHusna = result
         result
+    }
+
+    fun resolveLocaleForLanguage(language: String): Locale {
+        val norm = language.trim().lowercase(Locale.ROOT)
+        return when {
+            norm.startsWith("türk") || norm.startsWith("turk") || norm == "tr" -> Locale.forLanguageTag("tr")
+            norm.startsWith("azər") || norm.startsWith("azer") || norm == "az" -> Locale.forLanguageTag("az")
+            norm.startsWith("рус") || norm.startsWith("rus") || norm == "ru" -> Locale.forLanguageTag("ru")
+            norm.startsWith("eng") || norm.startsWith("ing") || norm == "en" -> Locale.ENGLISH
+            norm.startsWith("arab") || norm.startsWith("араб") || norm.startsWith("arap") || norm == "ar" -> Locale.forLanguageTag("ar")
+            else -> Locale.ROOT
+        }
     }
 
     private fun querySingleVerse(
@@ -628,7 +443,7 @@ object QuranDatabaseManager {
         tr: TranslationDO,
         sura: Int,
         ayah: Int
-    ): String {
+    ): String = withDbInUse(tr.dbFileName) {
         val db = openDb(context, tr.dbFileName, readOnly = true)
         db.query(
             Constants.TABLE_VERSES,
@@ -638,10 +453,10 @@ object QuranDatabaseManager {
             null, null, null
         ).use { c ->
             if (c.moveToFirst()) {
-                return c.getString(0) ?: ""
+                return@withDbInUse c.getString(0) ?: ""
             }
         }
-        return ""
+        ""
     }
 
     private fun buildAyahRow(
@@ -712,10 +527,10 @@ object QuranDatabaseManager {
 
         val unverifiedDbs = activeTranslations
             .map { it.dbFileName }
-            .filterNot { verifiedDbs.contains(it) }
+            .filterNot { TranslationDatabaseFiles.isVerified(it) }
             .toSet()
         if (unverifiedDbs.isNotEmpty()) {
-            extractBatchFromZip(context, getDatabaseDir(context), unverifiedDbs)
+            TranslationDatabaseFiles.extractBatchFromZip(context, unverifiedDbs)
         }
 
         val isBasmala = ayahNumber == 0
@@ -778,25 +593,16 @@ object QuranDatabaseManager {
                 )
             )
         }
-        val db = openDb(context, tr.dbFileName, readOnly = true)
-        db.query(
-            Constants.TABLE_VERSES,
-            arrayOf(Constants.COL_AYAH, Constants.COL_TEXT),
-            "${Constants.COL_SURA} = ?",
-            arrayOf(suraNumber.toString()),
-            null, null,
-            "${Constants.COL_AYAH} ASC"
-        ).use { c ->
-            while (c.moveToNext()) {
-                val ayah = c.getInt(0)
-                val text = c.getString(1) ?: ""
+        withDbInUse(tr.dbFileName) {
+            val db = openDb(context, tr.dbFileName, readOnly = true)
+            QuranVerseQueries.readSura(db, suraNumber).forEach { verse ->
                 rows.add(
                     buildAyahRow(
                         tr = tr,
                         suraNo = suraNumber,
-                        verseNo = ayah,
-                        title = "$suraNumber:$ayah",
-                        text = text,
+                        verseNo = verse.ayah,
+                        title = "$suraNumber:${verse.ayah}",
+                        text = verse.text,
                         viewMode = Constants.READ_VIEW_MODE
                     )
                 )
@@ -814,42 +620,33 @@ object QuranDatabaseManager {
         viewMode: Int
     ): List<AyahRow> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
-        val db = openDb(context, tr.dbFileName, readOnly = true)
         val result = mutableListOf<AyahRow>()
         val groups = versesSpec.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        for (group in groups) {
-            val parts = group.split(":")
-            if (parts.size < 2) continue
-            val sura = parts[0].trim().toIntOrNull() ?: continue
-            val rangePart = parts[1].trim()
-            val (begin, end) = if (rangePart.contains("-")) {
-                val bounds = rangePart.split("-")
-                val b = bounds.getOrNull(0)?.trim()?.toIntOrNull() ?: continue
-                val e = bounds.getOrNull(1)?.trim()?.toIntOrNull() ?: b
-                b to e
-            } else {
-                val single = rangePart.toIntOrNull() ?: continue
-                single to single
-            }
-            val suraName = suraNames.getOrElse(sura - 1) { "" }
-            db.query(
-                Constants.TABLE_VERSES,
-                arrayOf(Constants.COL_AYAH, Constants.COL_TEXT),
-                "${Constants.COL_SURA} = ? AND ${Constants.COL_AYAH} BETWEEN ? AND ?",
-                arrayOf(sura.toString(), begin.toString(), end.toString()),
-                null, null,
-                "${Constants.COL_AYAH} ASC"
-            ).use { c ->
-                while (c.moveToNext()) {
-                    val ayah = c.getInt(0)
-                    val text = c.getString(1) ?: ""
+        withDbInUse(tr.dbFileName) {
+            val db = openDb(context, tr.dbFileName, readOnly = true)
+            for (group in groups) {
+                val parts = group.split(":")
+                if (parts.size < 2) continue
+                val sura = parts[0].trim().toIntOrNull() ?: continue
+                val rangePart = parts[1].trim()
+                val (begin, end) = if (rangePart.contains("-")) {
+                    val bounds = rangePart.split("-")
+                    val b = bounds.getOrNull(0)?.trim()?.toIntOrNull() ?: continue
+                    val e = bounds.getOrNull(1)?.trim()?.toIntOrNull() ?: b
+                    b to e
+                } else {
+                    val single = rangePart.toIntOrNull() ?: continue
+                    single to single
+                }
+                val suraName = suraNames.getOrElse(sura - 1) { "" }
+                QuranVerseQueries.readRange(db, sura, begin, end).forEach { verse ->
                     result.add(
                         buildAyahRow(
                             tr = tr,
                             suraNo = sura,
-                            verseNo = ayah,
-                            title = "$sura:$ayah $suraName",
-                            text = text,
+                            verseNo = verse.ayah,
+                            title = "$sura:${verse.ayah} $suraName",
+                            text = verse.text,
                             viewMode = viewMode
                         )
                     )
@@ -872,53 +669,21 @@ object QuranDatabaseManager {
         if (trimmed.isEmpty()) return@withContext emptyList()
 
         val info = getInfoRowSync(context)
-        val db = openDb(context, tr.dbFileName, readOnly = true)
-        val isTranslit = tr.dbFileName == Constants.TURKISH_TRANSLITERATION_DB_NAME
-        val searchCol = if (isTranslit) Constants.COL_TEXT_TRANSLITERATION else Constants.COL_TEXT
-
-        val locale = Locale.getDefault()
-        val loweredQuery = trimmed.lowercase(locale)
-        val loweredWords = trimmed.split(WHITESPACE_REGEX)
-            .filter { it.isNotEmpty() }
-            .map { it.lowercase(locale) }
-
-        val selection = if (suraNumber > 0) "${Constants.COL_SURA} = ?" else null
-        val selectionArgs = if (suraNumber > 0) arrayOf(suraNumber.toString()) else null
-
-        val result = mutableListOf<AyahRow>()
-        db.query(
-            Constants.TABLE_VERSES,
-            arrayOf(Constants.COL_SURA, Constants.COL_AYAH, Constants.COL_TEXT, searchCol),
-            selection,
-            selectionArgs,
-            null, null,
-            "${Constants.COL_SURA} ASC, ${Constants.COL_AYAH} ASC"
-        ).use { c ->
-            while (c.moveToNext()) {
-                val sura = c.getInt(0)
-                val ayah = c.getInt(1)
-                val displayText = c.getString(2) ?: ""
-                val targetText = (c.getString(3) ?: displayText).lowercase(locale)
-                val matches = when (searchType) {
-                    Constants.SearchTypes.EXACT_PHRASE -> targetText.contains(loweredQuery)
-                    Constants.SearchTypes.ANY_WORDS -> loweredWords.any { targetText.contains(it) }
-                    Constants.SearchTypes.ALL_WORDS -> loweredWords.all { targetText.contains(it) }
-                }
-                if (matches) {
-                    val suraName = suraNames.getOrElse(sura - 1) { "" }
-                    result.add(
-                        buildAyahRow(
-                            tr = tr,
-                            suraNo = sura,
-                            verseNo = ayah,
-                            title = "$sura:$ayah $suraName",
-                            text = displayText,
-                            viewMode = Constants.SEARCH_VIEW_MODE,
-                            searchWord = trimmed
-                        )
+        val result = withDbInUse(tr.dbFileName) {
+            val db = openDb(context, tr.dbFileName, readOnly = true)
+            TranslationSearchQuery.findMatches(db, tr, trimmed, suraNumber, searchType)
+                .map { match ->
+                    val suraName = suraNames.getOrElse(match.sura - 1) { "" }
+                    buildAyahRow(
+                        tr = tr,
+                        suraNo = match.sura,
+                        verseNo = match.ayah,
+                        title = "${match.sura}:${match.ayah} $suraName",
+                        text = match.text,
+                        viewMode = Constants.SEARCH_VIEW_MODE,
+                        searchWord = trimmed
                     )
                 }
-            }
         }
 
         if (!tr.isActive && tr.id != info.activeTranslationForRead) {
@@ -928,68 +693,49 @@ object QuranDatabaseManager {
         result
     }
 
+    suspend fun autoCorrectSearchQuery(
+        context: Context,
+        tr: TranslationDO,
+        rawQuery: String
+    ): String = withContext(Dispatchers.IO) {
+        ensureInitialized(context)
+        if (rawQuery.isBlank()) return@withContext rawQuery
+        val locale = resolveLocaleForLanguage(tr.language)
+        val index = getOrBuildWordIndex(context, tr, locale)
+        TranslationAutoCorrector.correctQuery(rawQuery, locale, index)
+    }
+
+    private fun getOrBuildWordIndex(context: Context, tr: TranslationDO, locale: Locale): TranslationWordIndex {
+        val cacheKey = tr.id
+        wordVocabCache.get(cacheKey)?.let { return it }
+
+        val words = withDbInUse(tr.dbFileName) {
+            val db = openDb(context, tr.dbFileName, readOnly = true)
+            val searchColumn = if (tr.dbFileName == Constants.TURKISH_TRANSLITERATION_DB_NAME) {
+                Constants.COL_TEXT_TRANSLITERATION
+            } else {
+                Constants.COL_TEXT
+            }
+            QuranVerseQueries.readVocabulary(db, locale, searchColumn)
+        }
+        wordVocabCache.put(cacheKey, words)
+        return words
+    }
+
     suspend fun getBookmarks(context: Context): List<BookmarkDO> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
-        val db = openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false)
-        val list = mutableListOf<BookmarkDO>()
-        db.query(
-            Constants.TABLE_BOOKMARK,
-            arrayOf(
-                Constants.COL_SURA,
-                Constants.COL_AYAH,
-                Constants.COL_TEXT,
-                Constants.COL_TRANSLATOR_ID,
-                Constants.COL_TRANSLATOR,
-                Constants.COL_LANGUAGE
-            ),
-            null, null, null, null, null
-        ).use { c ->
-            while (c.moveToNext()) {
-                list.add(
-                    BookmarkDO(
-                        suraNo = c.getInt(0),
-                        verseNo = c.getInt(1),
-                        text = c.getString(2) ?: "",
-                        translatorId = c.getInt(3),
-                        translator = c.getString(4) ?: "",
-                        language = c.getString(5) ?: ""
-                    )
-                )
-            }
-        }
-        list
+        BookmarkQueries.readAll(openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false))
     }
 
     suspend fun insertBookmark(context: Context, row: AyahRow) = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         val db = openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false)
-        val alreadyExists = db.query(
-            Constants.TABLE_BOOKMARK,
-            arrayOf(Constants.COL_SURA),
-            "${Constants.COL_AYAH} = ? AND ${Constants.COL_SURA} = ? AND ${Constants.COL_TRANSLATOR_ID} = ?",
-            arrayOf(row.verseNo.toString(), row.suraNo.toString(), row.translatorId.toString()),
-            null, null, null
-        ).use { it.moveToFirst() }
-        if (!alreadyExists) {
-            val values = ContentValues().apply {
-                put(Constants.COL_AYAH, row.verseNo)
-                put(Constants.COL_SURA, row.suraNo)
-                put(Constants.COL_TEXT, row.text)
-                put(Constants.COL_TRANSLATOR_ID, row.translatorId)
-                put(Constants.COL_TRANSLATOR, row.translator)
-                put(Constants.COL_LANGUAGE, row.language)
-            }
-            db.insert(Constants.TABLE_BOOKMARK, null, values)
-        }
+        BookmarkQueries.insertIfMissing(db, row)
     }
 
     suspend fun removeBookmark(context: Context, row: AyahRow) = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         val db = openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false)
-        db.delete(
-            Constants.TABLE_BOOKMARK,
-            "${Constants.COL_AYAH} = ? AND ${Constants.COL_SURA} = ? AND ${Constants.COL_TRANSLATOR_ID} = ?",
-            arrayOf(row.verseNo.toString(), row.suraNo.toString(), row.translatorId.toString())
-        )
+        BookmarkQueries.remove(db, row)
     }
 }

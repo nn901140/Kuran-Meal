@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ui_bg">#121212</color>
+    <color name="ui_surface">#1E1E1E</color>
+    <color name="ui_text_primary">#F2F2F2</color>
+    <color name="ui_text_secondary">#A0A0A0</color>
+    <color name="ui_border">#3A3A3A</color>
+    <color name="ui_info_bg">#1B1F1E</color>
+    <color name="ui_chip_bg">#163F3B</color>
+    <color name="ui_button_bg">#3A3A3A</color>
+    <color name="ui_dialog_bg">#1E1E1E</color>
+    <color name="ui_dialog_divider">#333333</color>
+</resources>

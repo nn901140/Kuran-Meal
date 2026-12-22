@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
+import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.AyahRow
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.ReadTabFragmentBinding
@@ -22,11 +23,22 @@ class ReadVerseFragment : Fragment() {
     private val binding get() = _binding!!
 
     private var suraNumber: Int = 1
+    private var translatorId: Int = Constants.ACTIVE_TR_FOR_READ
+    private var targetAyah: Int = 1
+    private var gotoBasmala: Boolean = false
+    private var scrollToTarget: Boolean = false
     private lateinit var adapter: AyahAdapter
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         suraNumber = arguments?.getInt(ARG_SURA, 1) ?: 1
+        translatorId = arguments?.getInt(ARG_TRANSLATOR_ID, Constants.ACTIVE_TR_FOR_READ)
+            ?: Constants.ACTIVE_TR_FOR_READ
+        targetAyah = arguments?.getInt(ARG_TARGET_AYAH, 1) ?: 1
+        gotoBasmala = arguments?.getBoolean(ARG_GOTO_BASMALA, false) ?: false
+        scrollToTarget = savedInstanceState?.getBoolean(STATE_SCROLL_TO_TARGET)
+            ?: arguments?.getBoolean(ARG_SCROLL_TO_TARGET, false)
+            ?: false
     }
 
     override fun onCreateView(
@@ -67,7 +79,7 @@ class ReadVerseFragment : Fragment() {
     private fun loadSura() {
         val cached = QuranDatabaseManager.getCachedWholeSura(
             suraNumber,
-            QuranInfo.activeTranslationForRead
+            translatorId
         )
         if (cached != null) {
             bindSuraRows(cached)
@@ -75,7 +87,7 @@ class ReadVerseFragment : Fragment() {
         }
         viewLifecycleOwner.lifecycleScope.launch {
             val ctx = requireContext()
-            val tr = QuranDatabaseManager.getTranslationById(ctx, QuranInfo.activeTranslationForRead)
+            val tr = QuranDatabaseManager.getTranslationById(ctx, translatorId)
                 ?: QuranDatabaseManager.getAllTranslations(ctx).firstOrNull()
                 ?: return@launch
 
@@ -88,16 +100,20 @@ class ReadVerseFragment : Fragment() {
     private fun bindSuraRows(rows: List<AyahRow>) {
         adapter.submitList(rows)
 
-        if (QuranInfo.lastReadPointSelected && suraNumber == QuranInfo.suraNumber) {
-            var pos = QuranInfo.ayahNumber
-            if (!QuranInfo.hasBasmalaAyah(suraNumber)) pos -= 1
-            if (QuranInfo.gotoBasmalaAyah) {
-                pos -= 1
-                QuranInfo.gotoBasmalaAyah = false
-            }
-            binding.readVersesTabView.scrollToPosition(pos.coerceIn(0, (rows.size - 1).coerceAtLeast(0)))
-            QuranInfo.lastReadPointSelected = false
+        if (scrollToTarget) {
+            var position = targetAyah
+            if (!QuranInfo.hasBasmalaAyah(suraNumber)) position--
+            if (gotoBasmala) position--
+            binding.readVersesTabView.scrollToPosition(
+                position.coerceIn(0, (rows.size - 1).coerceAtLeast(0))
+            )
+            scrollToTarget = false
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putBoolean(STATE_SCROLL_TO_TARGET, scrollToTarget)
+        super.onSaveInstanceState(outState)
     }
 
     override fun onDestroyView() {
@@ -107,12 +123,25 @@ class ReadVerseFragment : Fragment() {
 
     companion object {
         private const val ARG_SURA = "arg_sura"
+        private const val ARG_TRANSLATOR_ID = "arg_translator_id"
+        private const val ARG_TARGET_AYAH = "arg_target_ayah"
+        private const val ARG_GOTO_BASMALA = "arg_goto_basmala"
+        private const val ARG_SCROLL_TO_TARGET = "arg_scroll_to_target"
+        private const val STATE_SCROLL_TO_TARGET = "state_scroll_to_target"
 
-        fun newInstance(suraNumber: Int): ReadVerseFragment {
-            return ReadVerseFragment().apply {
-                arguments = Bundle().apply {
-                    putInt(ARG_SURA, suraNumber)
-                }
+        fun newInstance(
+            suraNumber: Int,
+            translatorId: Int,
+            targetAyah: Int,
+            gotoBasmala: Boolean,
+            scrollToTarget: Boolean
+        ): ReadVerseFragment = ReadVerseFragment().apply {
+            arguments = Bundle().apply {
+                putInt(ARG_SURA, suraNumber)
+                putInt(ARG_TRANSLATOR_ID, translatorId)
+                putInt(ARG_TARGET_AYAH, targetAyah)
+                putBoolean(ARG_GOTO_BASMALA, gotoBasmala)
+                putBoolean(ARG_SCROLL_TO_TARGET, scrollToTarget)
             }
         }
     }

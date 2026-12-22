@@ -1,7 +1,6 @@
 package org.kuranmeal.app.utils
 
 import org.kuranmeal.app.common.Constants
-import org.kuranmeal.app.data.PhraseDO
 
 object QuranInfo {
     private val SURA_NUM_AYAHS = intArrayOf(
@@ -79,28 +78,13 @@ object QuranInfo {
         true, true, true, true
     )
 
-    var suraNames: Array<String>? = null
-    var suraNumber: Int = 1
-    var ayahNumber: Int = 1
-    var lastReadPointSelected: Boolean = false
-    var activeTranslationForRead: Int = 3
-    var gotoBasmalaAyah: Boolean = false
-
-    var selectedIndexPhrase: PhraseDO? = null
-    var selectedAsmaulHusna: PhraseDO? = null
-
-    var searchedSura: Int = 0
-    var searchedTranslatorId: Int = 0
-    var searchedWord: String = ""
-    var searchType: Constants.SearchTypes = Constants.SearchTypes.EXACT_PHRASE
-
     fun getNumAyahs(sura: Int): Int = SURA_NUM_AYAHS[sura.coerceIn(1, 114)]
     fun getSuraPageStart(sura: Int): Int = SURA_PAGE_START[sura.coerceIn(1, 114)]
     fun getSuraIsMakki(zeroBasedIndex: Int): Boolean = SURA_IS_MAKKI[zeroBasedIndex.coerceIn(0, 113)]
     fun getSuraRevelationOrder(position: Int): Int = SURA_REV_ORDER[position.coerceIn(1, 114)]
     fun getSuraAlphabeticOrder(position: Int): Int = SURA_ALPHABETIC_ORDER[position.coerceIn(1, 114)]
 
-    fun hasBasmalaAyah(sura: Int = suraNumber): Boolean = sura != 1 && sura != 9
+    fun hasBasmalaAyah(sura: Int): Boolean = sura != 1 && sura != 9
 
     fun resolveSuraNumber(positionOneBased: Int, suraOrder: Int): Int = when (suraOrder) {
         Constants.REVELATION_ORDER -> getSuraRevelationOrder(positionOneBased)
@@ -108,3 +92,4 @@ object QuranInfo {
         else -> positionOneBased
     }
 }
+

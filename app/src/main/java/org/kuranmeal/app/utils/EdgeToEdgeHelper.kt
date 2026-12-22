@@ -13,8 +13,6 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
-import java.util.Collections
-import java.util.WeakHashMap
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -25,22 +23,15 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import org.kuranmeal.app.R
+import java.util.Collections
+import java.util.WeakHashMap
 
 object EdgeToEdgeHelper {
 
     private val dialogInsetsApplied =
         Collections.newSetFromMap(WeakHashMap<View, Boolean>())
 
-    /**
-     * Pads the activity decor by system bars and the display cutout, and paints
-     * those strips on the decor background.
-     *
-     * [rootView], [applyTop], [applyBottom], and [scrollTarget] stay so existing
-     * call sites compile. Those views are not padded again: a second application
-     * double-pads the action bar and lists. [applyIme] adds keyboard padding on
-     * the decor without painting the keyboard as a system bar.
-     */
-    @Suppress("UNUSED_PARAMETER")
+    @Suppress("UNUSED_PARAMETER", "DEPRECATION")
     fun applySystemBarInsets(
         activity: AppCompatActivity,
         rootView: View,
@@ -51,15 +42,31 @@ object EdgeToEdgeHelper {
     ) {
         val statusColor = ContextCompat.getColor(activity, R.color.status_bar_dark)
         val navColor = Color.BLACK
+        val window = activity.window
+
+        if (Build.VERSION.SDK_INT < 35) {
+            // On Android 8–14 (API 26–34), keep standard non-overlapping system bars so
+            // ActionBar, PagerTabStrip, and IME adjustResize never collide with decor padding.
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+            window.statusBarColor = statusColor
+            window.navigationBarColor = navColor
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                window.isStatusBarContrastEnforced = false
+                window.isNavigationBarContrastEnforced = false
+            }
+            WindowCompat.getInsetsController(window, window.decorView).apply {
+                isAppearanceLightStatusBars = false
+                isAppearanceLightNavigationBars = false
+            }
+            return
+        }
+
         activity.enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(statusColor),
             navigationBarStyle = SystemBarStyle.dark(navColor)
         )
-        val window = activity.window
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            window.isStatusBarContrastEnforced = false
-            window.isNavigationBarContrastEnforced = false
-        }
+        window.isStatusBarContrastEnforced = false
+        window.isNavigationBarContrastEnforced = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = false
             isAppearanceLightNavigationBars = false
@@ -72,9 +79,12 @@ object EdgeToEdgeHelper {
             navColor = navColor
         )
         decor.background = bars
-        (decor as? ViewGroup)?.clipToPadding = true
 
-        ViewCompat.setOnApplyWindowInsetsListener(decor) { view, windowInsets ->
+        val insetTarget = decor.findViewById<View>(androidx.appcompat.R.id.action_bar_root)
+            ?: decor.findViewById<View>(android.R.id.content)
+            ?: rootView
+
+        ViewCompat.setOnApplyWindowInsetsListener(insetTarget) { view, windowInsets ->
             val status = windowInsets.getInsets(
                 WindowInsetsCompat.Type.statusBars() or WindowInsetsCompat.Type.captionBar()
             )
@@ -90,9 +100,9 @@ object EdgeToEdgeHelper {
             }
             bars.update(status, navigation, cutout)
             val left = barsInsets.left
-            val top = barsInsets.top
+            val top = if (applyTop) barsInsets.top else 0
             val right = barsInsets.right
-            val bottom = maxOf(barsInsets.bottom, imeBottom)
+            val bottom = if (applyBottom) maxOf(barsInsets.bottom, imeBottom) else imeBottom
             if (view.paddingLeft != left ||
                 view.paddingTop != top ||
                 view.paddingRight != right ||
@@ -100,20 +110,13 @@ object EdgeToEdgeHelper {
             ) {
                 view.setPadding(left, top, right, bottom)
             }
-            // The decor owns bar, cutout, and (when requested) IME padding.
-            // Consuming stops AppCompat's action bar and list children from
-            // applying the same insets a second time. Dialogs use their own window.
             WindowInsetsCompat.CONSUMED
         }
-        requestApplyInsetsWhenAttached(decor)
+        requestApplyInsetsWhenAttached(insetTarget)
     }
 
-    /**
-     * Safety net for lists that used to pad themselves. If the decor already
-     * reserved the navigation/cutout inset, this keeps the list's original
-     * padding so the inset is not applied twice.
-     */
     fun applyBottomPaddingOnly(targetView: View) {
+        if (Build.VERSION.SDK_INT < 35) return
         val initialBottom = targetView.paddingBottom
         if (targetView is ViewGroup) {
             targetView.clipToPadding = false
@@ -126,10 +129,10 @@ object EdgeToEdgeHelper {
                 WindowInsetsCompat.Type.navigationBars() or WindowInsetsCompat.Type.displayCutout()
             )?.bottom ?: 0
             val bottomInset = maxOf(bars.bottom, rootBottom)
-            val decorAlreadyPadded = view.rootView !== view &&
-                view.rootView.paddingBottom >= bottomInset &&
-                bottomInset > 0
-            val newBottom = if (decorAlreadyPadded || bottomInset == 0) {
+            val insetRoot = view.rootView.findViewById<View>(androidx.appcompat.R.id.action_bar_root)
+                ?: view.rootView
+            val alreadyPadded = insetRoot.paddingBottom >= bottomInset && bottomInset > 0
+            val newBottom = if (alreadyPadded || bottomInset == 0) {
                 initialBottom
             } else {
                 initialBottom + bottomInset
@@ -143,6 +146,7 @@ object EdgeToEdgeHelper {
     }
 
     fun applyDialogInsets(dialog: Dialog) {
+        if (Build.VERSION.SDK_INT < 35) return
         val decor = dialog.window?.decorView ?: return
         if (!dialogInsetsApplied.add(decor)) return
         val alreadyApplied = ViewCompat.getRootWindowInsets(decor)?.getInsets(
@@ -203,12 +207,6 @@ object EdgeToEdgeHelper {
         }
     }
 
-    /**
-     * Content color fills the window. Status-bar / caption strips use
-     * [statusColor]. Navigation-bar and display-cutout strips use [navColor].
-     * The center is never replaced with the bar color, so screens that do not
-     * set their own background keep the theme window background.
-     */
     private class BarsDrawable(
         contentColor: Int,
         private val statusColor: Int,

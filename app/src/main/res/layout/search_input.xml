@@ -2,127 +2,123 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/white_bg_drawable"
-    android:clipToPadding="false"
+    android:background="@color/ui_bg"
     android:fillViewport="true">
 
-    <TableLayout
-        android:id="@+id/relativeLayoutSearchScreen"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="16dp"
-        android:shrinkColumns="1"
-        android:stretchColumns="1">
+        android:orientation="vertical"
+        android:padding="16dp">
 
-        <TableRow
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical">
+            android:background="@drawable/bg_input_box"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="4dp">
 
-            <TextView
-                android:id="@+id/searchedWordsText"
-                android:layout_width="wrap_content"
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_search_24" />
+
+            <EditText
+                android:id="@+id/searchedWordsTextInput"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:paddingEnd="12dp"
-                android:text="@string/string_search_words"
-                android:textSize="14sp" />
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search_hint_word_or_ayah"
+                android:imeOptions="actionSearch"
+                android:importantForAutofill="no"
+                android:inputType="text"
+                android:minHeight="44dp"
+                android:paddingHorizontal="10dp"
+                android:singleLine="true"
+                android:textColor="@color/ui_text_primary"
+                android:textColorHint="@color/ui_text_secondary"
+                android:textSize="16sp" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
+            <ImageButton
+                android:id="@+id/btnVoiceSearch"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/search_voice_cd"
+                android:src="@drawable/ic_mic_24" />
+        </LinearLayout>
 
-                <EditText
-                    android:id="@+id/searchedWordsTextInput"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:hint="@string/string_search_hint"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:minHeight="48dp"
-                    android:singleLine="true"
-                    android:textSize="15sp" />
-
-                <ImageButton
-                    android:id="@+id/search_button"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="?attr/selectableItemBackgroundBorderless"
-                    android:contentDescription="@string/menu_search"
-                    android:src="@drawable/ic_menu_search" />
-            </LinearLayout>
-        </TableRow>
-
-        <TableRow
+        <TextView
+            android:id="@+id/spinnerSearchedTranslator"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical">
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_spinner_box"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="36dp"
+            android:singleLine="true"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/searchedTranslatorText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:paddingEnd="12dp"
-                android:text="@string/string_search_translator"
-                android:textSize="14sp" />
-
-            <Spinner
-                android:id="@+id/spinnerSearchedTranslator"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:minHeight="48dp" />
-        </TableRow>
-
-        <TableRow
+        <TextView
+            android:id="@+id/spinnerSearchedSura"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical">
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_spinner_box"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="36dp"
+            android:singleLine="true"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/searchedSuraText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:paddingEnd="12dp"
-                android:text="@string/string_search_sura"
-                android:textSize="14sp" />
-
-            <Spinner
-                android:id="@+id/spinnerSearchedSura"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:minHeight="48dp" />
-        </TableRow>
-
-        <TableRow
+        <TextView
+            android:id="@+id/spinnerSearchType"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center_vertical">
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_spinner_box"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:minHeight="48dp"
+            android:paddingStart="14dp"
+            android:paddingEnd="36dp"
+            android:singleLine="true"
+            android:textColor="@color/ui_text_primary"
+            android:textSize="14sp" />
 
-            <TextView
-                android:id="@+id/SearchTypeText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:paddingEnd="12dp"
-                android:text="@string/string_search_type"
-                android:textSize="14sp" />
+        <Button
+            android:id="@+id/searchButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/bg_action_button"
+            android:text="@string/search_btn"
+            android:textAllCaps="true"
+            android:textColor="@color/white_color"
+            android:textStyle="bold" />
 
-            <Spinner
-                android:id="@+id/spinnerSearchType"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center_vertical"
-                android:minHeight="48dp" />
-        </TableRow>
-    </TableLayout>
+        <TextView
+            android:id="@+id/tvSearchHintFooter"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/search_footer_hint"
+            android:textColor="@color/ui_text_secondary"
+            android:textSize="13sp" />
+    </LinearLayout>
 </ScrollView>

@@ -11,14 +11,12 @@
     <string name="index_screen">Mövzu göstəricisi</string>
     <string name="asmaulhusna_screen">Allahın adları və sifətləri</string>
     <string name="bookmark_screen">Seçilmiş ayələr</string>
-    <string name="help_screen">Yardım</string>
     <string name="set_active_trs_for_cmp_screen">Tərcümələr</string>
     <string name="set_active_tr_for_read_screen">Surəni oxumaq üçün tərcümə</string>
 
     <string name="menu_settings">Parametrlər</string>
     <string name="menu_goto_ayah">Ayəyə keç</string>
     <string name="menu_goto_readpoint">Son oxunan yerə keç</string>
-    <string name="menu_help">Yardım</string>
     <string name="menu_search">Geniş axtarış</string>
     <string name="menu_bookmarks">Seçilmiş ayələr</string>
     <string name="menu_index">Mövzu göstəricisi</string>
@@ -36,34 +34,22 @@
     <string name="nav_menu_fastnext">Sürətli irəli (+10)</string>
     <string name="compare_tr_menu_reset">Sıfırla</string>
 
-    <string name="string_search_hint">Axtarılacaq söz…</string>
-    <string name="string_search_result">ayə tapıldı:</string>
-    <string name="string_esmaulhusna_result">ayədə qeyd olunur.</string>
+    <string name="string_search_result">%1$d nəticə tapıldı: “%2$s”</string>
+    <string name="string_esmaulhusna_result">%1$d əlaqəli ayə</string>
+    <string name="msg_data_load_failed">Məlumatları yükləmək mümkün olmadı.</string>
     <string name="string_database_construction">Məlumat bazaları hazırlanır…</string>
-    <string name="string_search_words">Söz(lər):</string>
-    <string name="string_search_translator">Tərcümə:</string>
-    <string name="string_search_sura">Surə:</string>
-    <string name="string_search_type">Axtarış növü:</string>
     <string name="string_search_allSura">Bütün surələr</string>
     <string name="string_search_allWords">Bütün sözlər</string>
     <string name="string_search_anyWords">İstənilən söz</string>
     <string name="string_search_exactWord">Dəqiq ifadə</string>
 
-    <string name="string_goto_suraOrder">Surənin sıra nömrəsi:</string>
-    <string name="string_goto_suraName">Surə:</string>
-    <string name="string_goto_verse">Ayə:</string>
-    <string name="string_goto_readMode">Oxu rejimi:</string>
     <string name="string_ayahs">ayə</string>
-    <string name="string_ayah">ayə</string>
     <string name="string_page">Səhifə</string>
     <string name="string_makki">Məkkə</string>
     <string name="string_madani">Mədinə</string>
-    <string name="string_btn_delete">Sil</string>
     <string name="string_btn_cancel">Ləğv et</string>
     <string name="string_btn_ok">Tamam</string>
-    <string name="string_btn_go_to">Ayəyə keç</string>
 
-    <string name="prefs_main_title">Parametrlər</string>
     <string name="prefs_read_mode_whole_sura">Surəni tam oxu</string>
     <string name="prefs_read_mode_compare">Tərcümələri müqayisə et</string>
     <string name="prefs_read_mode_title">Oxu rejimi</string>
@@ -82,10 +68,7 @@
     <string name="prefs_sura_order_alphabetical">Əlifba sırası</string>
     <string name="prefs_sura_order_title">Surələrin sıralanması</string>
     <string name="prefs_sura_order_summary">Surələrin sırasını seçin (nazil olma, Müshaf və ya əlifba sırası)</string>
-    <string name="prefs_translation_text_size_title">Ümumi mətn ölçüsü</string>
     <string name="prefs_translation_text_size_summary">Tərcümələrin və surələr siyahısının şrift ölçüsünü dəyişin.</string>
-    <string name="prefs_arabic_text_size_title">Ərəb mətninin ölçüsü</string>
-    <string name="prefs_arabic_text_size_summary">Ərəb dilində olan mətnin şrift ölçüsünü dəyişin.</string>
     <string name="prefs_active_translations_title">Müqayisə üçün tərcümələr</string>
     <string name="prefs_active_translations_summary">Müqayisə rejimində göstəriləcək tərcümələri seçin.</string>
     <string name="prefs_active_translations_for_read_title">Surəni oxumaq üçün tərcümə</string>
@@ -117,8 +100,30 @@
     <string name="msg_copied">Buferə kopyalandı</string>
     <string name="msg_last_read_saved">Son oxunan yer yadda saxlanıldı</string>
     <string name="msg_enter_search_word">Axtarış sözü daxil edin</string>
-    <string name="msg_no_active_translations">Müqayisə üçün ən azı bir tərcümə seçin</string>
     <string name="msg_no_bookmarks">Hələ seçilmiş ayə yoxdur</string>
     <string name="msg_searching">Axtarılır…</string>
-    <string name="msg_basmala">Bismillah</string>
+
+    <string name="dialog_tab_colors">Rənglər</string>
+    <string name="dialog_tab_other">Digər</string>
+    <string name="ui_theme_light">Açıq</string>
+    <string name="ui_theme_dark">Tünd</string>
+    <string name="context_menu_theme_title">Kontekst menyusunun rəngi</string>
+
+    <string name="prefs_font_size_title">Şrift ölçüsü</string>
+    <string name="dialog_tab_general">Ümumi</string>
+    <string name="dialog_tab_arabic">Ərəb</string>
+    <string name="font_adaptive_title">Adaptiv</string>
+    <string name="font_adaptive_subtitle">Ekran ölçüsünə uyğun</string>
+
+    <string name="search_hint_word_or_ayah">Axtarılacaq sözü daxil edin…</string>
+    <string name="search_voice_cd">Səsli axtarış</string>
+    <string name="search_corrected_query">Nəticələr göstərilir: %1$s</string>
+    <string name="search_footer_hint">Ayələrdə axtarmaq üçün sorğu daxil edin</string>
+    <string name="search_btn">Axtar</string>
+    <string name="goto_quick_hint">2:255, Bəqərə, Yasin…</string>
+    <string name="goto_quick_help">Rəqəmləri sözlə və ya rəqəmlə, istənilən ardıcıllıqda yazın:\n5:6 və ya 5 6\nsurə 5 ayə 6 / 5 surə 6 ayə\nayə 6 surə 5 / 6 ayə 5 surə\nbeş altı = surə 5, ayə 6\nsurə beş ayə altı / ayə altı surə beş\notuz beş ayə altı</string>
+    <string name="goto_open_ayah_btn">Ayəni aç</string>
+    <string name="msg_verse_not_found">Surə və ya ayə tapılmadı</string>
+    <string name="dialog_colors_scope_note">Əsas ekran və oxuma ekranı</string>
+    <string name="ui_theme_section_title">Axtarış və ayəyə keçid</string>
 </resources>

@@ -3,7 +3,6 @@
 package org.kuranmeal.app.fragment
 
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Menu
 import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
@@ -18,11 +17,15 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.CompareTabMainBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranInfo
-import org.kuranmeal.app.utils.QuranSettings
+import org.kuranmeal.app.utils.QuranPageNavigation
+import org.kuranmeal.app.ui.helper.PagerTitleStyleHelper
 
 class CompareVerseTabActivity : AppCompatActivity() {
 
     private lateinit var binding: CompareTabMainBinding
+    private var currentSuraNumber: Int = 1
+    private var currentInitialAyah: Int = 1
+    private var currentGotoBasmala: Boolean = false
     val sharedViewPool = RecyclerView.RecycledViewPool().apply {
         setMaxRecycledViews(0, 20)
     }
@@ -33,22 +36,27 @@ class CompareVerseTabActivity : AppCompatActivity() {
         setContentView(binding.root)
         EdgeToEdgeHelper.applySystemBarInsets(this, binding.root, applyBottom = false)
 
-        if (QuranInfo.suraNames == null) {
-            QuranInfo.suraNames = resources.getStringArray(R.array.sura_names_tr)
-        }
+        currentSuraNumber = savedInstanceState?.getInt(STATE_SURA)
+            ?: intent.getIntExtra(QuranPageNavigation.EXTRA_SURA, 1)
+        currentSuraNumber = currentSuraNumber.coerceIn(1, Constants.SURAS_COUNT)
+        currentInitialAyah = savedInstanceState?.getInt(STATE_AYAH)
+            ?: intent.getIntExtra(QuranPageNavigation.EXTRA_AYAH, 1)
+        currentGotoBasmala = savedInstanceState?.getBoolean(STATE_GOTO_BASMALA, false)
+            ?: intent.getBooleanExtra(QuranPageNavigation.EXTRA_GOTO_BASMALA, false)
 
-        val suraNumber = QuranInfo.suraNumber
+        val suraNumber = currentSuraNumber
         val hasBasmala = QuranInfo.hasBasmalaAyah(suraNumber)
         val totalAyahs = QuranInfo.getNumAyahs(suraNumber)
         val pageCount = if (hasBasmala) totalAyahs + 1 else totalAyahs
-        var initialPos = QuranInfo.ayahNumber
+        var initialPos = currentInitialAyah
         if (!hasBasmala) initialPos -= 1
-        if (QuranInfo.gotoBasmalaAyah) {
+        if (currentGotoBasmala) {
             initialPos -= 1
-            QuranInfo.gotoBasmalaAyah = false
+            currentGotoBasmala = false
         }
         initialPos = initialPos.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         val initialAyah = if (hasBasmala) initialPos else initialPos + 1
+        currentInitialAyah = initialAyah.coerceAtLeast(1)
 
         if (QuranDatabaseManager.getCachedComparison(this, suraNumber, initialAyah) != null) {
             setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
@@ -64,9 +72,25 @@ class CompareVerseTabActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        val hasBasmala = QuranInfo.hasBasmalaAyah(currentSuraNumber)
+        val currentPos = binding.comparePager.currentItem
+        val ayah = if (hasBasmala) currentPos else currentPos + 1
+        outState.putInt(STATE_SURA, currentSuraNumber)
+        outState.putInt(STATE_AYAH, ayah.coerceAtLeast(0))
+        outState.putBoolean(STATE_GOTO_BASMALA, false)
+    }
+
+    companion object {
+        private const val STATE_SURA = "state_sura"
+        private const val STATE_AYAH = "state_ayah"
+        private const val STATE_GOTO_BASMALA = "state_goto_basmala"
+    }
+
     override fun onResume() {
         super.onResume()
-        applyTabStripStyle()
+        PagerTitleStyleHelper.apply(this, binding.comparePagerTitleStrip)
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -101,7 +125,7 @@ class CompareVerseTabActivity : AppCompatActivity() {
         pageCount: Int,
         initialPos: Int
     ) {
-        val suraName = (QuranInfo.suraNames ?: resources.getStringArray(R.array.sura_names_tr))
+        val suraName = resources.getStringArray(R.array.sura_names_tr)
             .getOrElse(suraNumber - 1) { "" }
 
         binding.comparePager.adapter = object : FragmentStatePagerAdapter(
@@ -122,19 +146,6 @@ class CompareVerseTabActivity : AppCompatActivity() {
         }
 
         binding.comparePager.setCurrentItem(initialPos, false)
-        applyTabStripStyle()
-    }
-
-    private fun applyTabStripStyle() {
-        val tabBg = QuranSettings.getTabBackgroundDrawable(this)
-        val textColor = QuranSettings.getTextColor(this)
-        val textSize = (QuranSettings.getTranslationTextSize(this) - 3).toFloat()
-
-        binding.comparePagerTitleStrip.apply {
-            setBackgroundResource(tabBg)
-            setTextColor(textColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, textSize)
-            tabIndicatorColor = textColor
-        }
+        PagerTitleStyleHelper.apply(this, binding.comparePagerTitleStrip)
     }
 }

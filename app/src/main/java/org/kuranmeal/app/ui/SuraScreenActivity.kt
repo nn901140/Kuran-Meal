@@ -25,12 +25,23 @@ class SuraScreenActivity : AppCompatActivity() {
     private lateinit var binding: SuraScreenBinding
     private lateinit var adapter: SuraAdapter
     private var lastScrollPosition = 0
+    private var displayedListSettings: SuraListSettings? = null
     private var dbReady = false
+    private var popupUsesDarkTheme = false
+
+    private data class SuraListSettings(
+        val order: Int,
+        val colorStyle: Int,
+        val textSize: Int
+    )
     private var isOpeningSura = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         QuranSettings.applyAppLanguage(QuranSettings.getAppLanguage(this))
+        popupUsesDarkTheme = QuranSettings.getContextMenuTheme(this) == "dark"
+        setTheme(QuranSettings.getMainMenuPopupTheme(this))
         super.onCreate(savedInstanceState)
+        lastScrollPosition = savedInstanceState?.getInt(STATE_LAST_SCROLL_POSITION) ?: 0
         binding = SuraScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
         EdgeToEdgeHelper.applySystemBarInsets(
@@ -49,7 +60,6 @@ class SuraScreenActivity : AppCompatActivity() {
             val suraOrder = QuranSettings.getSuraOrder(applicationContext)
             val suraNo = QuranInfo.resolveSuraNumber(position + 1, suraOrder)
             val readMode = QuranSettings.getReadMode(applicationContext)
-            QuranInfo.gotoBasmalaAyah = true
 
             val isCompare = readMode == Constants.COMPARE_VIEW_MODE
             val targetAyah = if (QuranInfo.hasBasmalaAyah(suraNo)) 0 else 1
@@ -60,7 +70,7 @@ class SuraScreenActivity : AppCompatActivity() {
                 trId != null && QuranDatabaseManager.getCachedWholeSura(suraNo, trId) != null
             }
             if (isCached) {
-                QuranPageNavigation.openGotoReadPoint(this, suraNo, 1, readMode)
+                QuranPageNavigation.openGotoReadPoint(this, suraNo, 1, readMode, gotoBasmala = true)
                 return@SuraAdapter
             }
 
@@ -76,7 +86,9 @@ class SuraScreenActivity : AppCompatActivity() {
                     } else {
                         QuranDatabaseManager.prewarmWholeSura(this@SuraScreenActivity, suraNo)
                     }
-                    QuranPageNavigation.openGotoReadPoint(this@SuraScreenActivity, suraNo, 1, readMode)
+                    QuranPageNavigation.openGotoReadPoint(
+                        this@SuraScreenActivity, suraNo, 1, readMode, gotoBasmala = true
+                    )
                 } finally {
                     isOpeningSura = false
                 }
@@ -105,10 +117,32 @@ class SuraScreenActivity : AppCompatActivity() {
         }
     }
 
+    override fun onSaveInstanceState(outState: Bundle) {
+        val lm = binding.suraRecyclerView.layoutManager as? LinearLayoutManager
+        outState.putInt(
+            STATE_LAST_SCROLL_POSITION,
+            lm?.findFirstVisibleItemPosition()?.coerceAtLeast(0) ?: lastScrollPosition
+        )
+        super.onSaveInstanceState(outState)
+    }
+
     override fun onResume() {
         super.onResume()
+        val currentDarkTheme = QuranSettings.getContextMenuTheme(this) == "dark"
+        if (currentDarkTheme != popupUsesDarkTheme) {
+            popupUsesDarkTheme = currentDarkTheme
+            recreate()
+            return
+        }
         if (dbReady) {
-            showSuraList()
+            val currentSettings = readSuraListSettings()
+            val previousSettings = displayedListSettings
+            if (currentSettings != previousSettings) {
+                showSuraList(
+                    disableAnimations = previousSettings != null &&
+                        currentSettings.order != previousSettings.order
+                )
+            }
         }
     }
 
@@ -160,15 +194,19 @@ class SuraScreenActivity : AppCompatActivity() {
         }
     }
 
-    private fun showSuraList() {
+    private fun readSuraListSettings() = SuraListSettings(
+        order = QuranSettings.getSuraOrder(applicationContext),
+        colorStyle = QuranSettings.getColorStyle(applicationContext),
+        textSize = QuranSettings.getTranslationTextSize(applicationContext)
+    )
+
+    private fun showSuraList(disableAnimations: Boolean = false) {
+        val listSettings = readSuraListSettings()
         val suraNames = resources.getStringArray(R.array.sura_names_tr)
-        QuranInfo.suraNames = suraNames
         val suraMeanings = resources.getStringArray(R.array.sura_meanings)
         val suraArabicNames = resources.getStringArray(R.array.sura_names_arabic)
-        val suraOrder = QuranSettings.getSuraOrder(applicationContext)
-
         val suraList = (1..114).map { idx ->
-            val suraNo = QuranInfo.resolveSuraNumber(idx, suraOrder)
+            val suraNo = QuranInfo.resolveSuraNumber(idx, listSettings.order)
             SuraRow(
                 suraNo = suraNo,
                 name = suraNames[suraNo - 1],
@@ -185,7 +223,25 @@ class SuraScreenActivity : AppCompatActivity() {
             binding.suraRecyclerView,
             binding.linearLayoutSuraScreen
         )
-        adapter.submitList(suraList)
-        binding.suraRecyclerView.scrollToPosition(lastScrollPosition)
+        val recyclerView = binding.suraRecyclerView
+        if (disableAnimations) {
+            val itemAnimator = recyclerView.itemAnimator
+            recyclerView.itemAnimator = null
+            adapter.submitList(suraList)
+            recyclerView.scrollToPosition(lastScrollPosition)
+            recyclerView.post {
+                if (!isFinishing && recyclerView.itemAnimator == null) {
+                    recyclerView.itemAnimator = itemAnimator
+                }
+            }
+        } else {
+            adapter.submitList(suraList)
+            recyclerView.scrollToPosition(lastScrollPosition)
+        }
+        displayedListSettings = listSettings
+    }
+
+    private companion object {
+        const val STATE_LAST_SCROLL_POSITION = "state_last_scroll_position"
     }
 }

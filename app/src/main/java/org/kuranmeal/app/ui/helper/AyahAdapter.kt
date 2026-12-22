@@ -2,13 +2,7 @@ package org.kuranmeal.app.ui.helper
 
 import android.annotation.SuppressLint
 import android.content.Context
-import android.graphics.Color
-import android.graphics.Typeface
-import android.text.Spannable
 import android.text.SpannableStringBuilder
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
-import android.text.style.UnderlineSpan
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -22,16 +16,16 @@ import androidx.recyclerview.widget.RecyclerView
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.AyahRow
 import org.kuranmeal.app.databinding.AyahRowBinding
-import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranSettings
 import java.util.Collections
 import java.util.IdentityHashMap
-import java.util.Locale
 import kotlin.math.ceil
 import kotlin.math.max
 
 class AyahAdapter(
     private val screenWidthPx: Int,
+    private val searchTypeOverride: Constants.SearchTypes? = null,
+    searchedWordOverride: String? = null,
     private val onLongClick: (anchor: View, item: AyahRow, rawX: Float, rawY: Float) -> Unit
 ) : RecyclerView.Adapter<AyahAdapter.ViewHolder>() {
 
@@ -49,16 +43,13 @@ class AyahAdapter(
     private var items: List<AyahRow> = emptyList()
     private var style: Style? = null
     private var recyclerContext: Context? = null
+    private var searchedWordOverride: String? = searchedWordOverride
 
     // Результат applyTacveed для транслитерации (с подчёркиванием/жирным).
     // Нужен, потому что bind() ранее перезаписывал row.text и при повторном
     // биндинге форматирование терялось.
     private val translitCache = IdentityHashMap<AyahRow, SpannableStringBuilder>()
-
-    // Кэш разбора поискового запроса на слова.
-    private var termsQuery = ""
-    private var termsType: Constants.SearchTypes? = null
-    private var terms: List<String> = emptyList()
+    private val textFormatter = AyahTextFormatter()
 
     override fun onAttachedToRecyclerView(recyclerView: RecyclerView) {
         recyclerContext = recyclerView.context
@@ -86,6 +77,13 @@ class AyahAdapter(
         }
     }
 
+    fun updateSearchQuery(query: String) {
+        if (searchedWordOverride == query) return
+        searchedWordOverride = query
+        recyclerContext?.let { style = readStyle(it) }
+        notifyDataSetChanged()
+    }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = AyahRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return ViewHolder(binding)
@@ -101,8 +99,8 @@ class AyahAdapter(
         textColor = QuranSettings.getTextColor(ctx),
         textSize = QuranSettings.getTranslationTextSize(ctx).toFloat(),
         arabicTextSize = QuranSettings.getArabicTextSize(ctx).toFloat(),
-        searchType = QuranInfo.searchType,
-        searchedWord = QuranInfo.searchedWord
+        searchType = searchTypeOverride ?: Constants.SearchTypes.EXACT_PHRASE,
+        searchedWord = searchedWordOverride.orEmpty()
     )
 
     private fun pruneTranslitCache(newList: List<AyahRow>) {
@@ -114,107 +112,8 @@ class AyahAdapter(
 
     private fun translitFor(row: AyahRow): SpannableStringBuilder =
         translitCache.getOrPut(row) {
-            val sb = applyTacveed(row.text)
-            // Сохраняем прежнее поведение: копирование/закладки получают уже
-            // преобразованный текст.
-            row.text = sb.toString()
-            sb
+            textFormatter.applyTacveed(row.text)
         }
-
-    private fun replacementFor(c: Char): Char = when (c.code) {
-        349 -> 's'
-        380 -> 'z'
-        7693 -> 'd'
-        7717 -> 'h'
-        7723 -> 'h'
-        7731 -> 'k'
-        7779 -> 's'
-        7789 -> 't'
-        7829 -> 'z'
-        else -> NO_CHAR
-    }
-
-    private fun isUnderlined(c: Char): Boolean {
-        val code = c.code
-        return code == 349 || code == 7717 || code == 7829
-    }
-
-    /** Один проход; замена 1 символа на 1, поэтому индексы не сдвигаются. */
-    private fun applyTacveed(text: String): SpannableStringBuilder {
-        val n = text.length
-        val out = CharArray(n)
-        var kinds: ByteArray? = null
-        for (i in 0 until n) {
-            val c = text[i]
-            val r = replacementFor(c)
-            if (r == NO_CHAR) {
-                out[i] = c
-            } else {
-                out[i] = r
-                if (kinds == null) kinds = ByteArray(n)
-                kinds[i] = if (isUnderlined(c)) 1 else 2
-            }
-        }
-        val sb = SpannableStringBuilder(String(out))
-        if (kinds != null) {
-            for (i in 0 until n) {
-                when (kinds[i].toInt()) {
-                    1 -> sb.setSpan(UnderlineSpan(), i, i + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                    2 -> sb.setSpan(StyleSpan(Typeface.BOLD), i, i + 1, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-                }
-            }
-        }
-        return sb
-    }
-
-    private fun termsFor(query: String, type: Constants.SearchTypes): List<String> {
-        if (query == termsQuery && type == termsType) return terms
-        val result = when (type) {
-            Constants.SearchTypes.ALL_WORDS, Constants.SearchTypes.ANY_WORDS ->
-                query.split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
-            Constants.SearchTypes.EXACT_PHRASE -> listOf(query)
-        }
-        termsQuery = query
-        termsType = type
-        terms = result
-        return result
-    }
-
-    private fun highlightSearchTerms(sb: SpannableStringBuilder, query: String) {
-        val trimmed = query.trim()
-        if (trimmed.isEmpty()) return
-        val searchTerms = termsFor(trimmed, QuranInfo.searchType)
-        if (searchTerms.isEmpty()) return
-
-        val locale = Locale.getDefault()
-        val hay = sb.toString()
-        val hayLower = hay.lowercase(locale)
-        // lowercase(locale) может изменить длину (например, 'İ'); тогда индексы
-        // сместились бы, поэтому в этом случае ищем без перевода в нижний регистр.
-        val sameLength = hayLower.length == hay.length
-
-        for (term in searchTerms) {
-            val needle = if (sameLength) term.lowercase(locale) else term
-            if (needle.isEmpty()) continue
-            var idx = 0
-            while (idx < hay.length) {
-                val found = if (sameLength) {
-                    hayLower.indexOf(needle, idx)
-                } else {
-                    hay.indexOf(needle, idx, ignoreCase = true)
-                }
-                if (found < 0) break
-                val end = (found + needle.length).coerceAtMost(sb.length)
-                sb.setSpan(
-                    ForegroundColorSpan(Color.RED),
-                    found,
-                    end,
-                    Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                )
-                idx = end
-            }
-        }
-    }
 
     private class DiffCallback(
         private val old: List<AyahRow>,
@@ -309,7 +208,12 @@ class AyahAdapter(
 
                 val display: CharSequence = if (row.viewMode == Constants.SEARCH_VIEW_MODE) {
                     SpannableStringBuilder(base).also {
-                        highlightSearchTerms(it, row.searchWord.ifEmpty { QuranInfo.searchedWord })
+                        textFormatter.highlightSearchTerms(
+                            it,
+                            row.searchWord.ifEmpty { st.searchedWord },
+                            st.searchType,
+                            row.language
+                        )
                     }
                 } else {
                     base
@@ -435,8 +339,4 @@ class AyahAdapter(
         }
     }
 
-    private companion object {
-        const val NO_CHAR = '\u0000'
-        val WHITESPACE_REGEX = Regex("\\s+")
-    }
 }

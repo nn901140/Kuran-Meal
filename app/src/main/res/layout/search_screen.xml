@@ -12,6 +12,16 @@
         android:paddingHorizontal="10dp"
         android:paddingVertical="6dp" />
 
+    <TextView
+        android:id="@+id/tvCorrectedQuery"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingHorizontal="10dp"
+        android:paddingBottom="6dp"
+        android:textColor="@color/ui_text_secondary"
+        android:textSize="14sp"
+        android:visibility="gone" />
+
     <View
         android:id="@+id/vw_separatorLineSearch"
         android:layout_width="match_parent"

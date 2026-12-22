@@ -11,14 +11,12 @@
     <string name="index_screen">Topic Index</string>
     <string name="asmaulhusna_screen">Names &amp; Attributes of Allah</string>
     <string name="bookmark_screen">Favorite Verses</string>
-    <string name="help_screen">Help</string>
     <string name="set_active_trs_for_cmp_screen">Translations</string>
     <string name="set_active_tr_for_read_screen">Sura Reading Translation</string>
 
     <string name="menu_settings">Settings</string>
     <string name="menu_goto_ayah">Go to Ayah</string>
     <string name="menu_goto_readpoint">Go to Last Read Point</string>
-    <string name="menu_help">Help</string>
     <string name="menu_search">Advanced Search</string>
     <string name="menu_bookmarks">Favorite Verses</string>
     <string name="menu_index">Topic Index</string>
@@ -36,34 +34,22 @@
     <string name="nav_menu_fastnext">Fast Next (+10)</string>
     <string name="compare_tr_menu_reset">Reset</string>
 
-    <string name="string_search_hint">Enter word(s)…</string>
-    <string name="string_search_result">verses found:</string>
-    <string name="string_esmaulhusna_result">verses found.</string>
+    <string name="string_search_result">%1$d results for “%2$s”</string>
+    <string name="string_esmaulhusna_result">%1$d related verses</string>
+    <string name="msg_data_load_failed">Could not load the data.</string>
     <string name="string_database_construction">Preparing databases…</string>
-    <string name="string_search_words">Word(s):</string>
-    <string name="string_search_translator">Translation:</string>
-    <string name="string_search_sura">Sura:</string>
-    <string name="string_search_type">Search Type:</string>
     <string name="string_search_allSura">All Suras</string>
     <string name="string_search_allWords">All words</string>
     <string name="string_search_anyWords">Any word</string>
     <string name="string_search_exactWord">Exact phrase</string>
 
-    <string name="string_goto_suraOrder">Sura Order:</string>
-    <string name="string_goto_suraName">Sura:</string>
-    <string name="string_goto_verse">Ayah:</string>
-    <string name="string_goto_readMode">Read Mode:</string>
     <string name="string_ayahs">verses</string>
-    <string name="string_ayah">verse</string>
     <string name="string_page">Page</string>
     <string name="string_makki">Meccan</string>
     <string name="string_madani">Medinan</string>
-    <string name="string_btn_delete">Delete</string>
     <string name="string_btn_cancel">Cancel</string>
     <string name="string_btn_ok">OK</string>
-    <string name="string_btn_go_to">Go to Ayah</string>
 
-    <string name="prefs_main_title">Settings</string>
     <string name="prefs_read_mode_whole_sura">Read Full Sura</string>
     <string name="prefs_read_mode_compare">Compare Translations</string>
     <string name="prefs_read_mode_title">Read Mode</string>
@@ -82,10 +68,7 @@
     <string name="prefs_sura_order_alphabetical">Alphabetical</string>
     <string name="prefs_sura_order_title">Sura Order</string>
     <string name="prefs_sura_order_summary">Choose sura ordering (Revelation, Mushaf, or Alphabetical)</string>
-    <string name="prefs_translation_text_size_title">General Text Size</string>
     <string name="prefs_translation_text_size_summary">Adjust font size for translations and sura list.</string>
-    <string name="prefs_arabic_text_size_title">Arabic Text Size</string>
-    <string name="prefs_arabic_text_size_summary">Adjust font size for Arabic text.</string>
     <string name="prefs_active_translations_title">Translations to Compare</string>
     <string name="prefs_active_translations_summary">Choose translations shown in comparison mode.</string>
     <string name="prefs_active_translations_for_read_title">Sura Reading Translation</string>
@@ -93,6 +76,9 @@
     <string name="prefs_app_language_title">Interface Language</string>
     <string name="prefs_app_language_summary">Select interface language (System / Türkçe / Русский / English / Azerbaijani)</string>
     <string name="prefs_lang_system">System Default</string>
+    <string name="prefs_lang_tr">Turkish</string>
+    <string name="prefs_lang_ru">Russian</string>
+    <string name="prefs_lang_en">English</string>
     <string name="prefs_lang_az">Azerbaijani</string>
     <string name="prefs_cmp_translation_order_title">Translation order on reading screen</string>
     <string name="prefs_cmp_translation_order_summary">Reorder and sort enabled translations</string>
@@ -114,8 +100,30 @@
     <string name="msg_copied">Copied to clipboard</string>
     <string name="msg_last_read_saved">Last read point saved</string>
     <string name="msg_enter_search_word">Please enter a search word</string>
-    <string name="msg_no_active_translations">Please select at least one translation in settings</string>
     <string name="msg_no_bookmarks">No favorite verses yet</string>
     <string name="msg_searching">Searching…</string>
-    <string name="msg_basmala">Basmala</string>
+
+    <string name="dialog_tab_colors">Colors</string>
+    <string name="dialog_tab_other">Other</string>
+    <string name="ui_theme_light">Light</string>
+    <string name="ui_theme_dark">Dark</string>
+    <string name="context_menu_theme_title">Context menu color</string>
+
+    <string name="prefs_font_size_title">Font size</string>
+    <string name="dialog_tab_general">General</string>
+    <string name="dialog_tab_arabic">Arabic</string>
+    <string name="font_adaptive_title">Adaptive</string>
+    <string name="font_adaptive_subtitle">Fit to screen size</string>
+
+    <string name="search_hint_word_or_ayah">Enter a word to search…</string>
+    <string name="search_voice_cd">Voice search</string>
+    <string name="search_corrected_query">Showing results for: %1$s</string>
+    <string name="search_footer_hint">Enter a query to search verses</string>
+    <string name="search_btn">Search</string>
+    <string name="goto_quick_hint">2:255, Baqarah, Yasin…</string>
+    <string name="goto_quick_help">Enter numbers as digits or words, in any order:\n5:6 or 5 6\nsurah 5 ayah 6 / 5 surah 6 ayah\nayah 6 surah 5 / 6 ayah 5 surah\nfive six = surah 5, ayah 6\nsurah five ayah six / ayah six surah five\ntwenty five ayah six</string>
+    <string name="goto_open_ayah_btn">Open verse</string>
+    <string name="msg_verse_not_found">Surah or verse not found</string>
+    <string name="dialog_colors_scope_note">Main screen and reading screen</string>
+    <string name="ui_theme_section_title">Search and go to verse</string>
 </resources>

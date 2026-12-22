@@ -7,8 +7,6 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.IndexPhrasesScreenBinding
 import org.kuranmeal.app.ui.helper.ListStyleHelper
 import org.kuranmeal.app.ui.helper.PhraseAdapter
-import org.kuranmeal.app.utils.EdgeToEdgeHelper
-import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranPageNavigation
 import kotlinx.coroutines.launch
 
@@ -21,23 +19,18 @@ class IndexPhrasesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = IndexPhrasesScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(
+        adapter = ListStyleHelper.initPhraseListScreen(
             this,
             binding.root,
-            scrollTarget = binding.indexPhrasesListView
-        )
-        supportActionBar?.show()
-
-        adapter = PhraseAdapter { phrase ->
-            QuranInfo.selectedIndexPhrase = phrase
-            QuranPageNavigation.openIndexVersesScreen(this)
+            binding.indexPhrasesListView
+        ) { phrase ->
+            QuranPageNavigation.openIndexVersesScreen(this, phrase.phrase, phrase.verses)
         }
-        binding.indexPhrasesListView.adapter = adapter
     }
 
     override fun onResume() {
         super.onResume()
-        ListStyleHelper.setupStyledRecyclerView(
+        ListStyleHelper.refreshPhraseListScreen(
             this,
             binding.indexPhrasesListView,
             binding.linearLayoutIndexPhrasesScreen

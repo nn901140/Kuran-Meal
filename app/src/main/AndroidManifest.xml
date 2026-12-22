@@ -4,8 +4,11 @@
 
     <application
         android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@drawable/ic_launcher1"
         android:label="@string/app_name"
+        android:localeConfig="@xml/locales_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.KuranMealleri">
 
@@ -45,6 +48,7 @@
             android:name=".ui.SearchScreenActivity"
             android:exported="false"
             android:label="@string/search_screen"
+            android:theme="@style/Theme.KuranMealleri.UiThemed"
             android:windowSoftInputMode="stateVisible|adjustResize" />
 
         <activity
@@ -80,7 +84,8 @@
         <activity
             android:name=".ui.GotoScreenActivity"
             android:exported="false"
-            android:label="@string/go_to_screen" />
+            android:label="@string/go_to_screen"
+            android:theme="@style/Theme.KuranMealleri.UiThemed" />
 
         <activity
             android:name=".ui.SettingsActivity"

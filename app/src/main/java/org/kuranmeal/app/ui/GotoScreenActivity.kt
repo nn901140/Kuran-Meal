@@ -1,116 +1,206 @@
 package org.kuranmeal.app.ui
 
+import android.content.res.Configuration
 import android.os.Bundle
-import android.view.View
-import android.widget.AdapterView
-import android.widget.ArrayAdapter
-import androidx.appcompat.app.AppCompatActivity
+import android.view.inputmethod.EditorInfo
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.kuranmeal.app.R
+import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.databinding.GotoScreenBinding
-import org.kuranmeal.app.utils.EdgeToEdgeHelper
+import org.kuranmeal.app.ui.helper.BaseThemedActivity
+import org.kuranmeal.app.ui.helper.DropdownController
+import org.kuranmeal.app.ui.helper.VoiceInputHelper
 import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranPageNavigation
+import org.kuranmeal.app.utils.QuranSettings
+import org.kuranmeal.app.utils.VerseReferenceParser
+import java.util.Locale
 
-class GotoScreenActivity : AppCompatActivity() {
+class GotoScreenActivity : BaseThemedActivity() {
 
     private lateinit var binding: GotoScreenBinding
     private var selectedSuraNumber = 1
     private var selectedVerseNumber = 1
     private var selectedReadMode = 1
+    private var currentOrder = 1
+    private var orderedSuraNumbers: List<Int> = (1..Constants.SURAS_COUNT).toList()
+
+    private lateinit var suraOrderDropdown: DropdownController
+    private lateinit var suraDropdown: DropdownController
+    private lateinit var ayahDropdown: DropdownController
+    private lateinit var readModeDropdown: DropdownController
+
+    private lateinit var suraNamesTr: Array<String>
+    @Volatile
+    private var allSuraMeanings: List<Array<String>> = emptyList()
+    private lateinit var suraNamesArabic: Array<String>
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = GotoScreenBinding.inflate(layoutInflater)
-        setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(this, binding.root)
-        supportActionBar?.show()
+        setupThemedBackScreen(binding.root)
 
-        if (QuranInfo.suraNames == null) {
-            QuranInfo.suraNames = resources.getStringArray(R.array.sura_names_tr)
+        suraNamesTr = resources.getStringArray(R.array.sura_names_tr)
+        suraNamesArabic = resources.getStringArray(R.array.sura_names_arabic)
+        allSuraMeanings = cachedAllSuraMeanings ?: listOf(resources.getStringArray(R.array.sura_meanings))
+        if (cachedAllSuraMeanings == null) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                val loaded = loadAllLanguageSuraMeanings()
+                cachedAllSuraMeanings = loaded
+                allSuraMeanings = loaded
+            }
+        }
+        currentOrder = QuranSettings.getSuraOrder(applicationContext)
+        selectedReadMode = QuranSettings.getReadMode(applicationContext)
+
+        suraOrderDropdown = DropdownController(this, binding.spinnerGotoSuraOrders) { pos ->
+            currentOrder = pos + 1
+            populateSuraList(currentOrder, preserveSura = selectedSuraNumber)
+        }
+        suraDropdown = DropdownController(this, binding.spinnerGotoSuraNames) { pos ->
+            selectedSuraNumber = orderedSuraNumbers.getOrElse(pos) { 1 }
+            fillVerseNumbers(targetVerse = 1)
+        }
+        ayahDropdown = DropdownController(this, binding.spinnerGotoAyahNumber) { pos ->
+            selectedVerseNumber = pos + 1
+        }
+        readModeDropdown = DropdownController(this, binding.spinnerGotoReadMode) { pos ->
+            selectedReadMode = pos + 1
         }
 
-        binding.showVersesButton.setOnClickListener {
-            QuranPageNavigation.openGotoReadPoint(
-                this,
-                selectedSuraNumber,
-                selectedVerseNumber,
-                selectedReadMode
-            )
+        binding.showVersesButton.setOnClickListener { openSelectedVerse() }
+        VoiceInputHelper.bind(
+            activity = this,
+            button = binding.btnVoiceGoto,
+            targetInput = binding.etGotoQuickInput,
+            languageTagProvider = {
+                (AppCompatDelegate.getApplicationLocales().get(0) ?: Locale.getDefault()).toLanguageTag()
+            }
+        )
+
+        binding.etGotoQuickInput.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_GO) {
+                openSelectedVerse()
+                true
+            } else {
+                false
+            }
         }
 
-        binding.spinnerGotoSuraOrders.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                    fillSuraNames(pos + 1)
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-
-        binding.spinnerGotoSuraNames.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                    val order = binding.spinnerGotoSuraOrders.selectedItemPosition + 1
-                    selectedSuraNumber = QuranInfo.resolveSuraNumber(pos + 1, order)
-                    fillVerseNumbers()
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-
-        binding.spinnerGotoAyahNumber.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                    selectedVerseNumber = pos + 1
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-
-        binding.spinnerGotoReadMode.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(parent: AdapterView<*>?, view: View?, pos: Int, id: Long) {
-                    selectedReadMode = pos + 1
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-
-        initializeSpinners()
+        initializeSelectors(currentOrder)
     }
 
-    private fun initializeSpinners() {
+    override fun onDestroy() {
+        suraOrderDropdown.dismiss()
+        suraDropdown.dismiss()
+        ayahDropdown.dismiss()
+        readModeDropdown.dismiss()
+        super.onDestroy()
+    }
+
+    private fun loadAllLanguageSuraMeanings(): List<Array<String>> {
+        val result = mutableListOf<Array<String>>()
+        listOf("tr", "az", "en", "ru").forEach { tag ->
+            val cfg = Configuration(resources.configuration).apply {
+                setLocale(Locale.forLanguageTag(tag))
+            }
+            val localizedRes = createConfigurationContext(cfg).resources
+            result.add(localizedRes.getStringArray(R.array.sura_meanings))
+        }
+        return result
+    }
+
+    private fun openSelectedVerse() {
+        val query = binding.etGotoQuickInput.text?.toString()?.trim().orEmpty()
+        if (query.isNotEmpty()) {
+            lifecycleScope.launch {
+                val meanings = cachedAllSuraMeanings ?: withContext(Dispatchers.IO) {
+                    loadAllLanguageSuraMeanings().also { cachedAllSuraMeanings = it }
+                }
+                allSuraMeanings = meanings
+                val parsed = withContext(Dispatchers.Default) {
+                    VerseReferenceParser.parseForGoto(
+                        query,
+                        suraNamesTr,
+                        meanings,
+                        suraNamesArabic
+                    )
+                }
+                if (parsed == null) {
+                    Toast.makeText(this@GotoScreenActivity, R.string.msg_verse_not_found, Toast.LENGTH_SHORT).show()
+                    return@launch
+                }
+                applyParsedSelection(parsed.sura, parsed.ayah)
+                binding.etGotoQuickInput.setText("")
+                QuranPageNavigation.openGotoReadPoint(
+                    this@GotoScreenActivity,
+                    selectedSuraNumber,
+                    selectedVerseNumber,
+                    selectedReadMode
+                )
+            }
+            return
+        }
+        QuranPageNavigation.openGotoReadPoint(
+            this,
+            selectedSuraNumber,
+            selectedVerseNumber,
+            selectedReadMode
+        )
+    }
+
+    companion object {
+        @Volatile
+        private var cachedAllSuraMeanings: List<Array<String>>? = null
+    }
+
+    private fun applyParsedSelection(sura: Int, ayah: Int) {
+        val suraPos = orderedSuraNumbers.indexOf(sura)
+        if (suraPos < 0) return
+        selectedSuraNumber = sura
+        suraDropdown.setSelectedIndex(suraPos, notify = false)
+        fillVerseNumbers(targetVerse = ayah)
+    }
+
+    private fun initializeSelectors(suraOrder: Int) {
         val orders = listOf(
             getString(R.string.prefs_sura_order_number),
             getString(R.string.prefs_sura_order_revelation),
             getString(R.string.prefs_sura_order_alphabetical)
         )
-        binding.spinnerGotoSuraOrders.adapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, orders)
+        suraOrderDropdown.setItems(orders, (suraOrder - 1).coerceIn(0, 2))
+        populateSuraList(suraOrder, preserveSura = null)
 
         val readModes = listOf(
             getString(R.string.prefs_read_mode_compare),
             getString(R.string.prefs_read_mode_whole_sura)
         )
-        binding.spinnerGotoReadMode.adapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, readModes)
+        readModeDropdown.setItems(readModes, (selectedReadMode - 1).coerceIn(0, 1))
     }
 
-    private fun fillSuraNames(suraOrder: Int) {
-        val suraNames = QuranInfo.suraNames ?: resources.getStringArray(R.array.sura_names_tr)
-        val items = (1..114).map { idx ->
-            val suraNo = QuranInfo.resolveSuraNumber(idx, suraOrder)
-            "$suraNo-${suraNames[suraNo - 1]}"
+    private fun populateSuraList(suraOrder: Int, preserveSura: Int?) {
+        orderedSuraNumbers = (1..Constants.SURAS_COUNT).map { idx ->
+            QuranInfo.resolveSuraNumber(idx, suraOrder)
         }
-        binding.spinnerGotoSuraNames.adapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
+        val suraItems = orderedSuraNumbers.map { suraNo ->
+            "$suraNo-${suraNamesTr[suraNo - 1]}"
+        }
+        val targetPos = preserveSura?.let { orderedSuraNumbers.indexOf(it) }?.takeIf { it >= 0 } ?: 0
+        suraDropdown.setItems(suraItems, targetPos)
+        selectedSuraNumber = orderedSuraNumbers.getOrElse(targetPos) { 1 }
+        fillVerseNumbers(targetVerse = if (preserveSura != null) selectedVerseNumber else 1)
     }
 
-    private fun fillVerseNumbers() {
+    private fun fillVerseNumbers(targetVerse: Int) {
         val maxVerse = QuranInfo.getNumAyahs(selectedSuraNumber)
+        val clamped = targetVerse.coerceIn(1, maxVerse)
         val items = (1..maxVerse).map { it.toString() }
-        binding.spinnerGotoAyahNumber.adapter =
-            ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, items)
-        selectedVerseNumber = 1
+        ayahDropdown.setItems(items, clamped - 1)
+        selectedVerseNumber = clamped
     }
 }

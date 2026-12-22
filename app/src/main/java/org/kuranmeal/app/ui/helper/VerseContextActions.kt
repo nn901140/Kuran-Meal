@@ -5,6 +5,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.view.ContextThemeWrapper
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -12,12 +13,15 @@ import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.LifecycleCoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.AyahRow
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.utils.QuranPageNavigation
+import org.kuranmeal.app.utils.QuranSettings
 
 object VerseContextActions {
 
@@ -39,29 +43,65 @@ object VerseContextActions {
         onBookmarkChanged: (() -> Unit)? = null
     ) {
         val decor = activity.window.decorView as? ViewGroup
-        var tempAnchor: View? = null
-        val anchorView = if (decor != null && rawX > 0f && rawY > 0f) {
-            val loc = IntArray(2)
-            decor.getLocationOnScreen(loc)
-            val localX = (rawX - loc[0]).toInt().coerceIn(0, (decor.width - 2).coerceAtLeast(0))
-            val localY = (rawY - loc[1]).toInt().coerceIn(0, (decor.height - 2).coerceAtLeast(0))
-            View(activity).apply {
-                val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.START).apply {
-                    // Decor padding already shifts children. Margins are inside that
-                    // padding, so subtract it or the menu anchor lands too low/right.
-                    leftMargin = (localX - decor.paddingLeft).coerceAtLeast(0)
-                    topMargin = (localY - decor.paddingTop).coerceAtLeast(0)
-                }
-                decor.addView(this, lp)
-                tempAnchor = this
+        val anchor = createAnchor(activity, decor, fallbackAnchor, rawX, rawY)
+        val popupContext = ContextThemeWrapper(
+            activity,
+            QuranSettings.getContextMenuPopupTheme(activity)
+        )
+        val popup = PopupMenu(popupContext, anchor.view)
+        populateMenu(popup, row)
+
+        popup.setOnDismissListener { anchor.remove() }
+        popup.setOnMenuItemClickListener { item ->
+            handleMenuAction(activity, row, scope, onBookmarkChanged, item.itemId)
+        }
+        if (anchor.temporary) {
+            anchor.view.post {
+                if (!activity.isFinishing && !activity.isDestroyed) popup.show()
+                else anchor.remove()
             }
         } else {
-            fallbackAnchor
+            popup.show()
         }
+    }
 
-        val popup = PopupMenu(activity, anchorView)
+    private data class PopupAnchor(
+        val view: View,
+        val decor: ViewGroup?,
+        val temporary: Boolean
+    ) {
+        fun remove() {
+            if (temporary) decor?.removeView(view)
+        }
+    }
+
+    private fun createAnchor(
+        activity: Activity,
+        decor: ViewGroup?,
+        fallbackAnchor: View,
+        rawX: Float,
+        rawY: Float
+    ): PopupAnchor {
+        if (decor == null || rawX <= 0f || rawY <= 0f) {
+            return PopupAnchor(fallbackAnchor, decor, false)
+        }
+        val loc = IntArray(2)
+        decor.getLocationOnScreen(loc)
+        val localX = (rawX - loc[0]).toInt().coerceIn(0, (decor.width - 2).coerceAtLeast(0))
+        val localY = (rawY - loc[1]).toInt().coerceIn(0, (decor.height - 2).coerceAtLeast(0))
+        val anchorView = View(activity)
+        val lp = FrameLayout.LayoutParams(1, 1, Gravity.TOP or Gravity.START).apply {
+            // Decor padding already shifts children. Margins are inside that
+            // padding, so subtract it or the menu anchor lands too low/right.
+            leftMargin = (localX - decor.paddingLeft).coerceAtLeast(0)
+            topMargin = (localY - decor.paddingTop).coerceAtLeast(0)
+        }
+        decor.addView(anchorView, lp)
+        return PopupAnchor(anchorView, decor, true)
+    }
+
+    private fun populateMenu(popup: PopupMenu, row: AyahRow) {
         val menu = popup.menu
-
         when (row.viewMode) {
             Constants.BASMALA_VIEW_MODE -> {
                 menu.add(0, ID_COPY, 1, R.string.context_menu_copy)
@@ -91,12 +131,15 @@ object VerseContextActions {
             }
         }
 
-        popup.setOnDismissListener {
-            tempAnchor?.let { decor?.removeView(it) }
-        }
+    }
 
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
+    private fun handleMenuAction(
+        activity: Activity,
+        row: AyahRow,
+        scope: LifecycleCoroutineScope,
+        onBookmarkChanged: (() -> Unit)?,
+        itemId: Int
+    ): Boolean = when (itemId) {
                 ID_READ -> {
                     QuranPageNavigation.openGotoReadPoint(
                         activity, row.suraNo, row.verseNo, Constants.READ_VIEW_MODE
@@ -128,45 +171,48 @@ object VerseContextActions {
                 ID_BOOKMARK -> {
                     val appCtx = activity.applicationContext
                     scope.launch {
-                        QuranDatabaseManager.insertBookmark(appCtx, row)
-                        Toast.makeText(appCtx, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
-                        onBookmarkChanged?.invoke()
+                        withContext(NonCancellable) {
+                            QuranDatabaseManager.insertBookmark(appCtx, row)
+                        }
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            Toast.makeText(appCtx, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
+                            onBookmarkChanged?.invoke()
+                        }
                     }
                     true
                 }
                 ID_UNBOOKMARK -> {
                     val appCtx = activity.applicationContext
                     scope.launch {
-                        QuranDatabaseManager.removeBookmark(appCtx, row)
-                        Toast.makeText(appCtx, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
-                        onBookmarkChanged?.invoke()
+                        withContext(NonCancellable) {
+                            QuranDatabaseManager.removeBookmark(appCtx, row)
+                        }
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            Toast.makeText(appCtx, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
+                            onBookmarkChanged?.invoke()
+                        }
                     }
                     true
                 }
                 ID_SET_LAST_READ -> {
                     val appCtx = activity.applicationContext
                     scope.launch {
-                        val info = QuranDatabaseManager.getInfoRow(appCtx)
-                        info.lastReadPointSura = row.suraNo
-                        info.lastReadPointVerse = row.verseNo
-                        info.lastReadPointViewMode = row.viewMode
-                        QuranDatabaseManager.updateInfoRow(appCtx, info)
-                        Toast.makeText(appCtx, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
+                        withContext(NonCancellable) {
+                            val info = QuranDatabaseManager.getInfoRow(appCtx)
+                            val updated = info.copy(
+                                lastReadPointSura = row.suraNo,
+                                lastReadPointVerse = row.verseNo,
+                                lastReadPointViewMode = row.viewMode
+                            )
+                            QuranDatabaseManager.updateInfoRow(appCtx, updated)
+                        }
+                        if (!activity.isFinishing && !activity.isDestroyed) {
+                            Toast.makeText(appCtx, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
+                        }
                     }
                     true
                 }
-                else -> false
-            }
-        }
-        if (tempAnchor != null) {
-            anchorView.post {
-                if (!activity.isFinishing && !activity.isDestroyed) {
-                    popup.show()
-                }
-            }
-        } else {
-            popup.show()
-        }
+        else -> false
     }
 
     private fun formatVerseText(context: Context, row: AyahRow): String {

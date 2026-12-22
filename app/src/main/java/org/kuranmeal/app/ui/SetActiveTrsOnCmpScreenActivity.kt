@@ -79,12 +79,12 @@ class SetActiveTrsOnCmpScreenActivity : AppCompatActivity() {
     private fun saveSettings() {
         if (translationsList.isEmpty()) return
         val listView = binding.translationCheckboxListView
-        translationsList.forEachIndexed { index, tr ->
-            tr.isActive = listView.isItemChecked(index)
+        val updated = translationsList.mapIndexed { index, tr ->
+            tr.copy(isActive = listView.isItemChecked(index))
         }
         QuranDatabaseManager.updateActiveTranslationsAsync(
             applicationContext,
-            translationsList.map { it.copy() }
+            updated
         )
     }
 }

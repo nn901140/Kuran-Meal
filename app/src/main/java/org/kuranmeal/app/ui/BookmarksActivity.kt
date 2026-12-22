@@ -11,8 +11,6 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.BookmarkScreenBinding
 import org.kuranmeal.app.ui.helper.AyahAdapter
 import org.kuranmeal.app.ui.helper.ListStyleHelper
-import org.kuranmeal.app.ui.helper.VerseContextActions
-import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranSettings
 import kotlinx.coroutines.launch
@@ -26,24 +24,11 @@ class BookmarksActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = BookmarkScreenBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        EdgeToEdgeHelper.applySystemBarInsets(
+        adapter = ListStyleHelper.initAyahListScreen(
             this,
             binding.root,
-            scrollTarget = binding.bookmarkVersesListView
-        )
-        supportActionBar?.show()
-
-        if (QuranInfo.suraNames == null) {
-            QuranInfo.suraNames = resources.getStringArray(R.array.sura_names_tr)
-        }
-
-        val widthPx = resources.displayMetrics.widthPixels
-        adapter = AyahAdapter(widthPx) { anchor, item, rawX, rawY ->
-            VerseContextActions.showPopupMenu(this, anchor, item, rawX, rawY, lifecycleScope) {
-                loadBookmarks()
-            }
-        }
-        binding.bookmarkVersesListView.adapter = adapter
+            binding.bookmarkVersesListView
+        ) { loadBookmarks() }
     }
 
     override fun onResume() {
@@ -59,7 +44,7 @@ class BookmarksActivity : AppCompatActivity() {
 
     private fun loadBookmarks() {
         lifecycleScope.launch {
-            val suraNames = QuranInfo.suraNames ?: resources.getStringArray(R.array.sura_names_tr)
+            val suraNames = resources.getStringArray(R.array.sura_names_tr)
             val bookmarks = QuranDatabaseManager.getBookmarks(this@BookmarksActivity)
             val rows = bookmarks.map { b ->
                 val suraName = suraNames.getOrElse(b.suraNo - 1) { "" }
