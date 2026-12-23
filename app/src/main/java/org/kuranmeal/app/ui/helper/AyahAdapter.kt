@@ -302,6 +302,8 @@ class AyahAdapter(
             val ctx = binding.root.context
             val tokens = row.wordByWordTokens ?: row.text.split(delimiter)
             val meaningSize = (st.textSize - 2.5f).coerceAtLeast(10f)
+            val isSearch = row.viewMode == Constants.SEARCH_VIEW_MODE
+            val searchQuery = if (isSearch) row.searchWord.ifEmpty { st.searchedWord } else ""
 
             currentRowPairs.clear()
             var widthSoFar = 0
@@ -318,7 +320,18 @@ class AyahAdapter(
                 pair.arabic.text = arabicWord
                 pair.meaning.setTextSize(TypedValue.COMPLEX_UNIT_SP, meaningSize)
                 pair.meaning.setTextColor(st.textColor)
-                pair.meaning.text = meaningWord
+                if (isSearch && searchQuery.isNotEmpty()) {
+                    val meaningSpan = SpannableStringBuilder(meaningWord)
+                    textFormatter.highlightSearchTerms(
+                        meaningSpan,
+                        searchQuery,
+                        st.searchType,
+                        row.language
+                    )
+                    pair.meaning.setText(meaningSpan, TextView.BufferType.SPANNABLE)
+                } else {
+                    pair.meaning.text = meaningWord
+                }
 
                 // Ширину считаем по Paint, без полного measure() вложенных view.
                 val textWidth = max(

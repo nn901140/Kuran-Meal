@@ -687,7 +687,7 @@ object QuranDatabaseManager {
         }
 
         if (!tr.isActive && tr.id != info.activeTranslationForRead) {
-            unloadTranslationDb(context, tr.dbFileName, deleteFile = true)
+            unloadTranslationDb(context, tr.dbFileName, deleteFile = false)
         }
 
         result

@@ -69,13 +69,17 @@ class ReadVerseTabActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        val sura = (binding.readPager.currentItem + 1).coerceIn(1, Constants.SURAS_COUNT)
+        val hasPager = binding.readPager.adapter != null
+        val sura = if (hasPager) {
+            (binding.readPager.currentItem + 1).coerceIn(1, Constants.SURAS_COUNT)
+        } else {
+            initialSuraNumber
+        }
         outState.putInt(STATE_SURA, sura)
         outState.putInt(STATE_AYAH, initialAyahNumber)
-        outState.putBoolean(STATE_GOTO_BASMALA, false)
-        outState.putBoolean(STATE_SCROLL, false)
+        outState.putBoolean(STATE_GOTO_BASMALA, if (hasPager) false else initialGotoBasmala)
+        outState.putBoolean(STATE_SCROLL, if (hasPager) false else shouldScrollToInitial)
     }
-
     companion object {
         private const val STATE_SURA = "state_sura"
         private const val STATE_AYAH = "state_ayah"

@@ -56,7 +56,7 @@ class CompareVerseTabActivity : AppCompatActivity() {
         }
         initialPos = initialPos.coerceIn(0, (pageCount - 1).coerceAtLeast(0))
         val initialAyah = if (hasBasmala) initialPos else initialPos + 1
-        currentInitialAyah = initialAyah.coerceAtLeast(1)
+        currentInitialAyah = initialAyah
 
         if (QuranDatabaseManager.getCachedComparison(this, suraNumber, initialAyah) != null) {
             setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
@@ -74,9 +74,13 @@ class CompareVerseTabActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        val hasBasmala = QuranInfo.hasBasmalaAyah(currentSuraNumber)
-        val currentPos = binding.comparePager.currentItem
-        val ayah = if (hasBasmala) currentPos else currentPos + 1
+        val ayah = if (binding.comparePager.adapter != null) {
+            val hasBasmala = QuranInfo.hasBasmalaAyah(currentSuraNumber)
+            val currentPos = binding.comparePager.currentItem
+            if (hasBasmala) currentPos else currentPos + 1
+        } else {
+            currentInitialAyah
+        }
         outState.putInt(STATE_SURA, currentSuraNumber)
         outState.putInt(STATE_AYAH, ayah.coerceAtLeast(0))
         outState.putBoolean(STATE_GOTO_BASMALA, false)

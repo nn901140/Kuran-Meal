@@ -22,18 +22,13 @@ object VerseReferenceParser {
         "sixteen" to 16, "seventeen" to 17, "eighteen" to 18, "nineteen" to 19,
         "twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50, "sixty" to 60,
         "seventy" to 70, "eighty" to 80, "ninety" to 90, "hundred" to 100,
-        "bir" to 1, "iki" to 2, "uc" to 3, "dort" to 4, "bes" to 5, "alti" to 6,
-        "yedi" to 7, "sekiz" to 8, "dokuz" to 9, "on" to 10, "onbir" to 11, "oniki" to 12,
-        "onuc" to 13, "ondort" to 14, "onbes" to 15, "onalti" to 16, "onyedi" to 17,
-        "onsekiz" to 18, "ondokuz" to 19, "yirmi" to 20, "otuz" to 30, "kirk" to 40,
-        "elli" to 50, "altmis" to 60, "yetmis" to 70, "seksen" to 80, "doksan" to 90,
-        "yuz" to 100,
-        "sifir" to 0, "bir" to 1, "iki" to 2, "uc" to 3, "dord" to 4, "bes" to 5,
-        "alti" to 6, "yeddi" to 7, "sekkiz" to 8, "doqquz" to 9, "on" to 10,
-        "onbir" to 11, "oniki" to 12, "onuc" to 13, "ondord" to 14, "onbes" to 15,
-        "onalti" to 16, "onyeddi" to 17, "onsekkiz" to 18, "ondoqquz" to 19,
-        "iyirmi" to 20, "otuz" to 30, "qirx" to 40, "elli" to 50, "altmis" to 60,
-        "yetmis" to 70, "seksen" to 80, "doxsan" to 90, "yuz" to 100,
+        "sifir" to 0, "bir" to 1, "iki" to 2, "uc" to 3, "dort" to 4, "dord" to 4, "bes" to 5,
+        "alti" to 6, "yedi" to 7, "yeddi" to 7, "sekiz" to 8, "sekkiz" to 8, "dokuz" to 9, "doqquz" to 9,
+        "on" to 10, "onbir" to 11, "oniki" to 12, "onuc" to 13, "ondort" to 14, "ondord" to 14,
+        "onbes" to 15, "onalti" to 16, "onyedi" to 17, "onyeddi" to 17, "onsekiz" to 18, "onsekkiz" to 18,
+        "ondokuz" to 19, "ondoqquz" to 19, "yirmi" to 20, "iyirmi" to 20, "otuz" to 30,
+        "kirk" to 40, "qirx" to 40, "elli" to 50, "altmis" to 60, "yetmis" to 70,
+        "seksen" to 80, "doksan" to 90, "doxsan" to 90, "yuz" to 100,
         "ноль" to 0, "один" to 1, "одна" to 1, "одно" to 1, "два" to 2, "две" to 2,
         "три" to 3, "четыре" to 4, "пять" to 5, "шесть" to 6, "семь" to 7, "восемь" to 8,
         "девять" to 9, "десять" to 10, "одиннадцать" to 11, "двенадцать" to 12,
@@ -82,7 +77,7 @@ object VerseReferenceParser {
         20 to listOf("таха", "та ха", "taha", "ta ha"),
         21 to listOf("анбия", "пророки", "ənbiya", "anbiya"),
         22 to listOf("хадж", "паломничество", "həcc", "hajj"),
-        23 to listOf("муминун", "верующие", "muminun", "muminun"),
+        23 to listOf("муминун", "верующие", "muminun"),
         24 to listOf("нур", "свет", "nur"),
         25 to listOf("фуркан", "различение", "furqan"),
         26 to listOf("шуара", "поэты", "şüəra", "shuara"),
@@ -185,14 +180,14 @@ object VerseReferenceParser {
         val text = raw.trim()
         if (text.isEmpty()) return null
 
-        // 0. acikkuran.com URL format: "https://acikkuran.com/6/5" or "acikkuran.com/bakara/255"
+       // 0. acikkuran.com URL format: "https://acikkuran.com/6/5" or "acikkuran.com/bakara/255"
         ACIKKURAN_URL_REGEX.find(text)?.let { m ->
             val seg1 = m.groupValues[1]
             val ayah = m.groupValues[2].toIntOrNull() ?: 1
             val sura = seg1.toIntOrNull()?.takeIf { it in 1..Constants.SURAS_COUNT }
                 ?: findSuraFuzzy(seg1.replace('-', ' '), suraNamesTr, allSuraMeanings, suraNamesArabic)
             if (sura != null) {
-                return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+                return validRef(sura, ayah)
             }
         }
 
@@ -211,7 +206,7 @@ object VerseReferenceParser {
             val sura = m.groupValues[2].toIntOrNull()
             val ayah = m.groupValues[3].toIntOrNull()
             if (sura != null && ayah != null && sura in 1..Constants.SURAS_COUNT) {
-                return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+                return validRef(sura, ayah)
             }
         }
 
@@ -222,7 +217,7 @@ object VerseReferenceParser {
             if (namePart.isNotEmpty() && ayah != null) {
                 val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic)
                 if (sura != null) {
-                    return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+                    return validRef(sura, ayah)
                 }
             }
         }
@@ -232,7 +227,7 @@ object VerseReferenceParser {
             if (namePart.isNotEmpty() && ayah != null) {
                 val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic)
                 if (sura != null) {
-                    return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+                    return validRef(sura, ayah)
                 }
             }
         }
@@ -300,7 +295,7 @@ object VerseReferenceParser {
             val sura = numbers[0]
             val ayah = numbers[1]
             if (sura in 1..Constants.SURAS_COUNT) {
-                return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+                return validRef(sura, ayah)
             }
         }
         return parseLabelledNumberOrder(converted.joinToString(" "))
@@ -366,8 +361,13 @@ object VerseReferenceParser {
 
         val sura = tokens[suraIndex].toIntOrNull() ?: return null
         val ayah = tokens[ayahIndex].toIntOrNull() ?: return null
+        return validRef(sura, ayah)
+    }
+
+    private fun validRef(sura: Int, ayah: Int): ParsedVerseRef? {
         if (sura !in 1..Constants.SURAS_COUNT) return null
-        return ParsedVerseRef(sura, ayah.coerceIn(1, QuranInfo.getNumAyahs(sura)))
+        val maxAyah = QuranInfo.getNumAyahs(sura)
+        return if (ayah in 1..maxAyah) ParsedVerseRef(sura, ayah) else null
     }
 
     private fun parseDirectNumeric(text: String): ParsedVerseRef? {

@@ -21,7 +21,7 @@ internal object TranslationAutoCorrector {
     private val tokenRegex = Regex("\\p{L}{2,}")
     private val suffixes = mapOf(
         "ru" to listOf("иями", "ями", "ами", "ого", "ему", "ому", "ыми", "ими", "иях", "ах", "ях", "ов", "ев", "ей", "ью", "ия", "ый", "ий", "ая", "яя", "ое", "ее", "ы", "и", "а", "я", "у", "ю", "ом", "ем"),
-        "az" to listOf("larından", "lərindən", "lardan", "lərdən", "larından", "lər", "lar", "ının", "inin", "unun", "ünün", "dan", "dən", "da", "də", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "yə"),
+        "az" to listOf("larından", "lərindən", "lardan", "lərdən", "lər", "lar", "ının", "inin", "unun", "ünün", "dan", "dən", "da", "də", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "yə"),
         "tr" to listOf("larından", "lerinden", "lardan", "lerden", "ları", "leri", "lar", "ler", "ının", "inin", "unun", "ünün", "dan", "den", "nda", "nde", "da", "de", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "ye"),
         "en" to listOf("ational", "fulness", "ousness", "iveness", "ments", "ation", "ition", "ing", "edly", "ness", "ment", "able", "ible", "ful", "less", "ous", "ly", "es", "ed", "s")
     )

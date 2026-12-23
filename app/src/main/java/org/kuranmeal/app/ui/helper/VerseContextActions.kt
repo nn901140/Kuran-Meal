@@ -218,7 +218,12 @@ object VerseContextActions {
     private fun formatVerseText(context: Context, row: AyahRow): String {
         val suraNames = context.resources.getStringArray(R.array.sura_names_tr)
         val suraName = suraNames.getOrElse(row.suraNo - 1) { "" }
-        return "${row.text} ($suraName ${row.suraNo}:${row.verseNo}, ${row.translator})"
+        val reference = if (row.verseNo <= 0) suraName else "$suraName ${row.suraNo}:${row.verseNo}"
+        return if (row.translator.isNotBlank()) {
+            "${row.text} ($reference, ${row.translator})"
+        } else {
+            "${row.text} ($reference)"
+        }
     }
 
     private fun copyToClipboard(context: Context, text: String) {
