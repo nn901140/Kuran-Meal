@@ -3,16 +3,16 @@
     <string-array name="sura_meanings">
         <item>Kitabı açan</item>
         <item>İnək</item>
-        <item>İmranın ailəsi</item>
+        <item>İmran ailəsi</item>
         <item>Qadınlar</item>
         <item>Süfrə</item>
-        <item>Mal-qara</item>
+        <item>Davar</item>
         <item>Sədd</item>
         <item>Qənimətlər</item>
         <item>Tövbə</item>
         <item>Yunus</item>
         <item>Hud</item>
-        <item>Yusuf</item>
+        <item>Yusif</item>
         <item>Göy gurultusu</item>
         <item>İbrahim</item>
         <item>Hicr</item>
@@ -28,27 +28,27 @@
         <item>Haqqı batildən ayıran</item>
         <item>Şairlər</item>
         <item>Qarışqalar</item>
-        <item>Əhvalat</item>
+        <item>Hekayət</item>
         <item>Hörümçək</item>
         <item>Rumlular</item>
         <item>Loğman</item>
         <item>Səcdə</item>
-        <item>Müttəfiqlər</item>
+        <item>Dəstələr</item>
         <item>Səba</item>
         <item>Yaradan</item>
         <item>Ya sin</item>
         <item>Səf-səf duranlar</item>
         <item>Sad</item>
         <item>Zümrələr</item>
-        <item>Bağışlayan</item>
+        <item>Mömin</item>
         <item>Müfəssəl izah edilmiş</item>
         <item>Şura</item>
-        <item>Zinət</item>
-        <item>Tüstü</item>
+        <item>Qızıl bəzəklər</item>
+        <item>Duman</item>
         <item>Diz çökənlər</item>
         <item>Qumsal təpələr</item>
         <item>Muhəmməd</item>
-        <item>Zəfər</item>
+        <item>Fəth</item>
         <item>Otaqlar</item>
         <item>Qaf</item>
         <item>Toz-torpağı səpələyənlər</item>
@@ -67,14 +67,14 @@
         <item>Qarşılıqlı aldanma</item>
         <item>Boşanma</item>
         <item>Qadağan</item>
-        <item>Mülk</item>
+        <item>Hakimiyyət</item>
         <item>Qələm</item>
         <item>Haqq olan</item>
         <item>Dərəcələr</item>
         <item>Nuh</item>
         <item>Cinlər</item>
-        <item>Bürünmüş</item>
-        <item>Örtünmüş</item>
+        <item>Örtünüb bürünən</item>
+        <item>Bürünüb sarınan</item>
         <item>Qiyamət</item>
         <item>İnsan</item>
         <item>Göndərilənlər</item>
@@ -86,28 +86,28 @@
         <item>Çəkidə və ölçüdə aldadanlar</item>
         <item>Yarılma</item>
         <item>Bürclər</item>
-        <item>Gecə yolçusu</item>
+        <item>Gecə gələn</item>
         <item>Ən Uca</item>
         <item>Bürüyən</item>
         <item>Dan yeri</item>
         <item>Şəhər</item>
         <item>Günəş</item>
         <item>Gecə</item>
-        <item>Səhər</item>
-        <item>Açma</item>
+        <item>Səhər işığı</item>
+        <item>Genişlənmə</item>
         <item>Əncir</item>
         <item>Laxtalanmış qan</item>
         <item>Qədr gecəsi</item>
         <item>Açıq-aydın dəlil</item>
         <item>Zəlzələ</item>
-        <item>Çapanlar</item>
+        <item>Qaçan atlar</item>
         <item>Qorxuya salan</item>
-        <item>Çoxluğa hərislik</item>
+        <item>Çoxluqla öyünmə</item>
         <item>Axşam çağı</item>
-        <item>Tənə edən</item>
+        <item>Qeybətçi</item>
         <item>Fil</item>
         <item>Qureyş</item>
-        <item>Xırda-xuruş</item>
+        <item>Zəkat</item>
         <item>Bolluq</item>
         <item>Kafirlər</item>
         <item>Kömək</item>
