@@ -36,6 +36,10 @@ android {
     androidResources {
         noCompress += listOf("db")
     }
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
 }
 
 kotlin {
