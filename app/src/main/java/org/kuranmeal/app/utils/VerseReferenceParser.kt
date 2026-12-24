@@ -12,8 +12,8 @@ object VerseReferenceParser {
     private val SURA_ONLY_REGEX = Regex("^\\s*(\\d{1,3})\\s*$")
     private val ACIKKURAN_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?acikkuran\\.com/(?:[a-z]{2}/)?([^/?#\\s]+)(?:/(\\d{1,3}))?", RegexOption.IGNORE_CASE)
     private val NAME_PAIR_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*[:\\-.,;/\\\\]+\\s*(\\d{1,3})\\s*$")
-    private val NAME_AND_AYAH_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|ayə|ayəsi)?\\s*$")
-    private val AYAH_FIRST_NAME_REGEX = Regex("^\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|ayə|ayəsi)\\s*(\\d{1,3})\\s+(.+?)\\s*$")
+    private val NAME_AND_AYAH_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|vers|versen|aya|ayə|ayəsi|ayəsini|ayəsində|ayəni|ayədə|ayənin|ayələr|ayələri|ayəyə|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye)?\\s*$")
+    private val AYAH_FIRST_NAME_REGEX = Regex("^\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|vers|versen|aya|ayə|ayəsi|ayəsini|ayəsində|ayəni|ayədə|ayənin|ayələr|ayələri|ayəyə|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye)\\s*(\\d{1,3})\\s+(.+?)\\s*$")
     private val NUMBER_OR_LABEL_TOKEN_REGEX = Regex("[\\p{L}]+|\\d+")
     private val NUMBER_WORDS = mapOf(
         "zero" to 0, "oh" to 0, "one" to 1, "a" to 1, "two" to 2, "three" to 3, "four" to 4,
@@ -22,13 +22,26 @@ object VerseReferenceParser {
         "sixteen" to 16, "seventeen" to 17, "eighteen" to 18, "nineteen" to 19,
         "twenty" to 20, "thirty" to 30, "forty" to 40, "fifty" to 50, "sixty" to 60,
         "seventy" to 70, "eighty" to 80, "ninety" to 90, "hundred" to 100,
+        "null" to 0, "eins" to 1, "ein" to 1, "eine" to 1, "einen" to 1,
+        "zwei" to 2, "zwo" to 2, "drei" to 3, "vier" to 4,
+        "funf" to 5, "fünf" to 5, "sechs" to 6, "sieben" to 7, "acht" to 8, "neun" to 9,
+        "zehn" to 10, "elf" to 11, "zwolf" to 12, "zwölf" to 12,
+        "dreizehn" to 13, "vierzehn" to 14, "funfzehn" to 15, "fünfzehn" to 15,
+        "sechzehn" to 16, "siebzehn" to 17, "achtzehn" to 18, "neunzehn" to 19,
+        "zwanzig" to 20, "dreissig" to 30, "dreißig" to 30, "vierzig" to 40,
+        "funfzig" to 50, "fünfzig" to 50, "sechzig" to 60, "siebzig" to 70,
+        "achtzig" to 80, "neunzig" to 90, "hundert" to 100, "einhundert" to 100, "zweihundert" to 200,
         "sifir" to 0, "bir" to 1, "iki" to 2, "uc" to 3, "dort" to 4, "dord" to 4, "bes" to 5,
         "alti" to 6, "yedi" to 7, "yeddi" to 7, "sekiz" to 8, "sekkiz" to 8, "dokuz" to 9, "doqquz" to 9,
         "on" to 10, "onbir" to 11, "oniki" to 12, "onuc" to 13, "ondort" to 14, "ondord" to 14,
         "onbes" to 15, "onalti" to 16, "onyedi" to 17, "onyeddi" to 17, "onsekiz" to 18, "onsekkiz" to 18,
         "ondokuz" to 19, "ondoqquz" to 19, "yirmi" to 20, "iyirmi" to 20, "otuz" to 30,
         "kirk" to 40, "qirx" to 40, "elli" to 50, "altmis" to 60, "yetmis" to 70,
-        "seksen" to 80, "doksan" to 90, "doxsan" to 90, "yuz" to 100,
+        "seksen" to 80, "doksan" to 90, "doxsan" to 90, "yuz" to 100, "ikiyuz" to 200,
+        "birinci" to 1, "ikinci" to 2, "ucuncu" to 3, "dorduncu" to 4, "besinci" to 5,
+        "altinci" to 6, "yeddinci" to 7, "sekkizinci" to 8, "doqquzuncu" to 9, "onuncu" to 10,
+        "iyirminci" to 20, "otuzuncu" to 30, "qirxinci" to 40, "ellinci" to 50,
+        "altmisinci" to 60, "yetmisinci" to 70, "sekseninci" to 80, "doxsaninci" to 90, "yuzuncu" to 100,
         "ноль" to 0, "один" to 1, "одна" to 1, "одно" to 1, "два" to 2, "две" to 2,
         "три" to 3, "четыре" to 4, "пять" to 5, "шесть" to 6, "семь" to 7, "восемь" to 8,
         "девять" to 9, "десять" to 10, "одиннадцать" to 11, "двенадцать" to 12,
@@ -40,135 +53,137 @@ object VerseReferenceParser {
     )
     private val SURA_LABELS = setOf(
         "сура", "суры", "суру", "суре", "сурах", "сурам",
-        "sure", "suresi", "sureler", "sureleri", "surah", "sura",
-        "surə", "surəsi", "surələr", "surələri"
+        "sure", "suren", "kapitel", "suresi", "sureler", "sureleri", "surah", "sura",
+        "suresini", "suresinde", "suresinden", "sureye", "sureni", "surede", "sureden", "surenin",
+        "surə", "surəsi", "surəsini", "surəsində", "surəsindən", "surəyə", "surəni", "surədə", "surədən", "surənin", "surələr", "surələri"
     )
     private val AYAH_LABELS = setOf(
         "аят", "аяты", "аятах", "аята", "аяту", "аяте", "аятам",
-        "ayet", "ayeti", "ayetler", "ayetleri", "ayah", "ayahs", "verse", "verses",
-        "aye", "ayesi", "ayeler", "ayeleri", "ayə", "ayəsi"
+        "ayet", "ayeti", "ayetler", "ayetleri", "ayah", "ayahs", "verse", "verses", "vers", "versen", "aya",
+        "aye", "ayesi", "ayesini", "ayesinde", "ayeni", "ayede", "ayenin", "ayeler", "ayeleri", "ayeye",
+        "ayə", "ayəsi", "ayəsini", "ayəsində", "ayəni", "ayədə", "ayənin", "ayələr", "ayələri", "ayəyə"
     )
-    private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)[\\s\\-]*(?:я|й|е|ой|ая|ый|ий|th|st|nd|rd|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü)\\b")
-    private val FILLER_REGEX = Regex("\\b(?:сура|суры|суру|суре|аят|аята|аяту|аяте|sure|suresi|ayet|ayeti|surah|sura|ayah|verse|surə|surəsi|ayə|ayəsi|the|of)\\b")
+    private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)(?:[\\s\\-]*(?:sten|ste|ten|te|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü|th|st|nd|rd|ая|ый|ий|ой|я|й|е)\\b|\\.(?=\\s|$))", RegexOption.IGNORE_CASE)
+    private val FILLER_REGEX = Regex("\\b(?:сура|суры|суру|суре|аят|аята|аяту|аяте|sure|suren|kapitel|suresi|suresini|suresinde|suresinden|sureye|sureni|surede|sureden|surenin|ayet|ayeti|surah|sura|ayah|verse|vers|versen|aya|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye|surə|surəsi|ayə|ayəsi|the|of|der|die|das|des|dem|den|im|in|von|vom|aus|ac|goster|oxu|kec|get|offne|zeig|zeige|open|открой)\\b")
     private val PREFIX_REGEX = Regex("^(?:аль|ал|эль|эл|аш|ар|ас|ан|ат|ад|аз|al|el|ash|ar|as|an|at|ad|az|ə[lşrsntdz])[\\s\\-]*")
     private val SUFFIX_REGEX = Regex("(?:lar|lər|dan|dən|tan|tən|nda|ndə|nı|ni|nu|nü|sı|si|su|sü|da|də|ta|tə|ya|yə|a|ə|ı|i|u|ü|у|ю|ы|и|е|ой|ом|а|я)$")
 
-    // Colloquial / multilingual aliases (ru, az, en, tr) for all 114 surahs
+    // Colloquial / multilingual aliases (ru, az, en, tr, de) for all 114 surahs
     private val SURAH_ALIASES = mapOf(
-        1 to listOf("фатиха", "фатиху", "открывающая", "fatihə", "fatihəni", "fatiha"),
-        2 to listOf("бакара", "бокара", "бокару", "бакару", "карова", "корова", "корову", "курси", "bəqərə", "beqere", "baqarah", "bakarah"),
-        3 to listOf("имран", "али имран", "аали имран", "семейство имрана", "ali imran", "al imran", "imran"),
-        4 to listOf("ниса", "нису", "женщины", "nisə", "nisa"),
-        5 to listOf("маида", "маиду", "трапеза", "maidə", "maidah"),
-        6 to listOf("анам", "скот", "ənam", "anam"),
-        7 to listOf("араф", "ограды", "преграды", "əraf", "araf"),
-        8 to listOf("анфаль", "анфал", "трофеи", "ənfal", "anfal"),
-        9 to listOf("тауба", "товба", "покаяние", "tövbə", "tawbah", "tawba"),
+        1 to listOf("фатиха", "фатиху", "открывающая", "fatihə", "fatihəni", "fatiha", "kitabı açan", "al-fatiha", "die eröffnung"),
+        2 to listOf("бакара", "бокара", "бокару", "бакару", "карова", "корова", "корову", "курси", "bəqərə", "bəqərə surəsi", "beqere", "baqarah", "bakarah", "al-baqara", "die kuh"),
+        3 to listOf("имран", "али имран", "аали имран", "семейство имрана", "ali imran", "al imran", "imran", "die sippe imrans", "das haus imran"),
+        4 to listOf("ниса", "нису", "женщины", "nisə", "nisa", "an-nisa", "die frauen"),
+        5 to listOf("маида", "маиду", "трапеза", "maidə", "maidah", "al-maida", "der tisch"),
+        6 to listOf("анам", "скот", "ənam", "anam", "al-anam", "das vieh"),
+        7 to listOf("араф", "ограды", "преграды", "əraf", "araf", "al-araf", "die höhen"),
+        8 to listOf("анфаль", "анфал", "трофеи", "ənfal", "anfal", "al-anfal", "die beute"),
+        9 to listOf("тауба", "товба", "покаяние", "tövbə", "tawbah", "tawba", "at-tauba", "die reue"),
         10 to listOf("юнус", "yunus"),
         11 to listOf("худ", "hud"),
-        12 to listOf("юсуф", "yusuf"),
-        13 to listOf("раад", "гром", "rəd", "rad", "raad"),
+        12 to listOf("юсуф", "yusuf", "yusif"),
+        13 to listOf("раад", "гром", "rəd", "rad", "raad", "ar-rad", "der donner"),
         14 to listOf("ибрахим", "ибрагим", "ibrahim"),
-        15 to listOf("хиджр", "hicr", "hijr"),
-        16 to listOf("нахль", "пчелы", "nəhl", "nahl"),
-        17 to listOf("исра", "ночной перенос", "isra"),
-        18 to listOf("кахф", "пещера", "kəhf", "kahf"),
+        15 to listOf("хиджр", "hicr", "hijr", "al-hijr"),
+        16 to listOf("нахль", "пчелы", "nəhl", "nahl", "an-nahl", "die biene", "die bienen"),
+        17 to listOf("исра", "ночной перенос", "isra", "al-isra", "die nachtreise"),
+        18 to listOf("кахф", "пещера", "kəhf", "kahf", "al-kahf", "die höhle"),
         19 to listOf("марьям", "мария", "məryəm", "maryam"),
-        20 to listOf("таха", "та ха", "taha", "ta ha"),
-        21 to listOf("анбия", "пророки", "ənbiya", "anbiya"),
-        22 to listOf("хадж", "паломничество", "həcc", "hajj"),
-        23 to listOf("муминун", "верующие", "muminun"),
-        24 to listOf("нур", "свет", "nur"),
-        25 to listOf("фуркан", "различение", "furqan"),
-        26 to listOf("шуара", "поэты", "şüəra", "shuara"),
-        27 to listOf("намль", "муравьи", "nəml", "naml"),
-        28 to listOf("касас", "рассказ", "qəsəs", "qasas"),
-        29 to listOf("анкабут", "паук", "ənkəbut", "ankabut"),
-        30 to listOf("рум", "римляне", "rum"),
+        20 to listOf("таха", "та ха", "taha", "ta ha", "ta-ha"),
+        21 to listOf("анбия", "пророки", "ənbiya", "anbiya", "al-anbiya", "die propheten"),
+        22 to listOf("хадж", "паломничество", "həcc", "hajj", "al-haddsch", "die pilgerfahrt"),
+        23 to listOf("муминун", "верующие", "möminun", "muminun", "al-muminun", "die gläubigen"),
+        24 to listOf("нур", "свет", "nur", "an-nur", "das licht"),
+        25 to listOf("фуркан", "различение", "furqan", "al-furqan", "die unterscheidung"),
+        26 to listOf("шуара", "поэты", "şüəra", "shuara", "asch-schuara", "die dichter"),
+        27 to listOf("намль", "муравьи", "nəml", "naml", "an-naml", "die ameisen"),
+        28 to listOf("касас", "рассказ", "qəsəs", "qasas", "al-qasas", "die geschichte", "die geschichten"),
+        29 to listOf("анкабут", "паук", "ənkəbut", "ankabut", "al-ankabut", "die spinne"),
+        30 to listOf("рум", "римляне", "rum", "ar-rum", "die römer"),
         31 to listOf("лукман", "loğman", "luqman"),
-        32 to listOf("саджда", "поклон", "səcdə", "sajdah"),
-        33 to listOf("ахзаб", "союзники", "əhzab", "ahzab"),
+        32 to listOf("саджда", "поклон", "səcdə", "sajdah", "as-sadschda", "die niederwerfung"),
+        33 to listOf("ахзаб", "союзники", "əhzab", "ahzab", "al-ahzab", "die gruppierungen"),
         34 to listOf("саба", "səba", "saba"),
-        35 to listOf("фатыр", "фатир", "творец", "fatir"),
-        36 to listOf("ясин", "йа син", "йасин", "yasin", "ya sin"),
-        37 to listOf("саффат", "выстроившиеся", "saffat"),
+        35 to listOf("фатыр", "фатир", "творец", "fatir", "der schöpfer"),
+        36 to listOf("ясин", "йа син", "йасин", "yasin", "ya sin", "ya-sin"),
+        37 to listOf("саффат", "выстроившиеся", "saffat", "as-saffat", "die sich in reihen aufstellenden"),
         38 to listOf("сад", "sad"),
-        39 to listOf("зумар", "толпы", "zumər", "zumar"),
-        40 to listOf("гафир", "мумин", "прощающий", "ğafir", "ghafir", "mumin"),
-        41 to listOf("фуссилат", "разъяснены", "fussilət", "fussilat"),
-        42 to listOf("шура", "совет", "şura", "shura"),
-        43 to listOf("зухруф", "украшения", "zuxruf", "zukhruf"),
-        44 to listOf("духан", "дым", "duxan", "dukhan"),
-        45 to listOf("джасия", "коленопреклоненная", "casiyə", "jathiyah"),
-        46 to listOf("ахкаф", "барханы", "əhqaf", "ahqaf"),
+        39 to listOf("зумар", "толпы", "zümər", "zumər", "zumar", "az-zumar", "die scharen"),
+        40 to listOf("гафир", "мумин", "прощающий", "ğafir", "ghafir", "mumin", "mömin", "der vergebende"),
+        41 to listOf("фуссилат", "разъяснены", "fussilət", "fussilat", "ausführlich dargelegt"),
+        42 to listOf("шура", "совет", "şura", "shura", "asch-schura", "die beratung"),
+        43 to listOf("зухруф", "украшения", "zuxruf", "zukhruf", "az-zuchruf", "der prunk"),
+        44 to listOf("духан", "дым", "duxan", "dukhan", "ad-duchan", "der rauch"),
+        45 to listOf("джасия", "коленопреклоненная", "casiyə", "jathiyah", "al-dschathiya", "die kniende"),
+        46 to listOf("ахкаф", "барханы", "əhqaf", "ahqaf", "al-ahqaf", "die dünen"),
         47 to listOf("мухаммад", "мухаммед", "muhəmməd", "muhammad"),
-        48 to listOf("фатх", "победа", "fəth", "fath"),
-        49 to listOf("худжурат", "комнаты", "hucurat", "hujurat"),
+        48 to listOf("фатх", "победа", "fəth", "fath", "al-fath", "der erfolg"),
+        49 to listOf("худжурат", "комнаты", "hucurat", "hujurat", "al-hudschurat", "die gemächer"),
         50 to listOf("каф", "qaf"),
-        51 to listOf("зарият", "рассеивающие", "zariyat", "dhariyat"),
-        52 to listOf("тур", "гора", "tur"),
-        53 to listOf("наджм", "звезда", "nəcm", "najm"),
-        54 to listOf("камар", "луна", "qəmər", "qamar"),
-        55 to listOf("рахман", "милостивый", "rəhman", "rahman"),
-        56 to listOf("вакиа", "вакия", "событие", "vaqiə", "waqiah"),
-        57 to listOf("хадид", "железо", "hədid", "hadid"),
-        58 to listOf("муджадила", "препирающаяся", "mucadilə", "mujadila"),
-        59 to listOf("хашр", "сбор", "həşr", "hashr"),
-        60 to listOf("мумтахана", "испытуемая", "mumtəhənə", "mumtahanah"),
-        61 to listOf("сафф", "ряды", "səff", "saff"),
-        62 to listOf("джумуа", "жума", "пятница", "cumə", "jumuah"),
-        63 to listOf("мунафикун", "лицемеры", "munafiqun"),
-        64 to listOf("тагабун", "взаимное обделение", "təğabun", "taghabun"),
-        65 to listOf("талак", "развод", "talaq"),
-        66 to listOf("тахрим", "запрещение", "təhrim", "tahrim"),
-        67 to listOf("мульк", "власть", "mulk"),
-        68 to listOf("калам", "перо", "qələm", "qalam"),
-        69 to listOf("хакка", "неизбежное", "haqqə", "haqqah"),
-        70 to listOf("мааридж", "ступени", "məaric", "maarij"),
+        51 to listOf("зарият", "рассеивающие", "zariyat", "dhariyat", "adh-dhariyat", "die aufwirbelnden"),
+        52 to listOf("тур", "гора", "tur", "at-tur", "der berg"),
+        53 to listOf("наджм", "звезда", "nəcm", "najm", "an-nadschm", "der stern"),
+        54 to listOf("камар", "луна", "qəmər", "qamar", "al-qamar", "der mond"),
+        55 to listOf("рахман", "милостивый", "rəhman", "rahman", "ar-rahman", "der allerbarmer"),
+        56 to listOf("вакиа", "вакия", "событие", "vaqiə", "waqiah", "al-waqia", "das eintreffende"),
+        57 to listOf("хадид", "железо", "hədid", "hadid", "al-hadid", "das eisen"),
+        58 to listOf("муджадила", "препирающаяся", "mücadilə", "mucadilə", "mujadila", "al-mudschadila", "die streitende"),
+        59 to listOf("хашр", "сбор", "həşr", "hashr", "al-haschr", "die versammlung"),
+        60 to listOf("мумтахана", "испытуемая", "mümtəhənə", "mumtəhənə", "mumtahanah", "al-mumtahana", "die geprüfte"),
+        61 to listOf("сафф", "ряды", "səff", "saff", "as-saff", "die reihe"),
+        62 to listOf("джумуа", "жума", "пятница", "cümə", "cumə", "jumuah", "al-dschumua", "der freitag"),
+        63 to listOf("мунафикун", "лицемеры", "münafiqlər", "münafiqin", "munafiqun", "al-munafiqun", "die heuchler"),
+        64 to listOf("тагабун", "взаимное обделение", "təğabun", "taghabun", "at-taghabun", "die übervorteilung"),
+        65 to listOf("талак", "развод", "talaq", "at-talaq", "die scheidung"),
+        66 to listOf("тахрим", "запрещение", "təhrim", "tahrim", "at-tahrim", "das verbot"),
+        67 to listOf("мульк", "власть", "mülk", "mulk", "al-mulk", "die herrschaft"),
+        68 to listOf("калам", "перо", "qələm", "qalam", "al-qalam", "das schreibrohr"),
+        69 to listOf("хакка", "неизбежное", "haqqə", "haqqah", "al-haqqa", "die fällige stunde"),
+        70 to listOf("мааридж", "ступени", "məaric", "maarij", "al-maaridsch", "die aufstiege"),
         71 to listOf("нух", "nuh"),
-        72 to listOf("джинн", "джинны", "cin", "jinn"),
-        73 to listOf("муззаммиль", "закутавшийся", "muzzəmmil", "muzzammil"),
-        74 to listOf("муддассир", "завернувшийся", "muddəssir", "muddaththir"),
-        75 to listOf("кияма", "воскресение", "qiyamət", "qiyamah"),
-        76 to listOf("инсан", "человек", "insan"),
-        77 to listOf("мурсалат", "посылаемые", "mursəlat", "mursalat"),
-        78 to listOf("наба", "весть", "nəbə", "naba"),
-        79 to listOf("назиат", "вырывающие", "naziat"),
-        80 to listOf("абаса", "нахмурился", "əbəsə", "abasa"),
-        81 to listOf("таквир", "скручивание", "təkvir", "takwir"),
-        82 to listOf("инфитар", "раскалывание", "infitar"),
-        83 to listOf("мутаффифин", "обвешивающие", "mutəffifin", "mutaffifin"),
-        84 to listOf("иншикак", "разверзнется", "inşiqaq", "inshiqaq"),
-        85 to listOf("бурудж", "созвездия", "buruc", "buruj"),
-        86 to listOf("тарик", "ночной путник", "tariq"),
-        87 to listOf("ала", "высочайший", "əla", "ala"),
-        88 to listOf("гашия", "покрывающее", "ğaşiyə", "ghashiyah"),
-        89 to listOf("фаджр", "заря", "fəcr", "fajr"),
-        90 to listOf("балад", "город", "bələd", "balad"),
-        91 to listOf("шамс", "солнце", "şəms", "shams"),
-        92 to listOf("лейл", "ночь", "leyl", "layl"),
-        93 to listOf("духа", "утро", "duha"),
-        94 to listOf("инширах", "шарх", "раскрытие", "inşirah", "şərh", "sharh"),
-        95 to listOf("тин", "смоковница", "tin"),
-        96 to listOf("алак", "сгусток", "ələq", "alaq"),
-        97 to listOf("кадр", "предопределение", "могущество", "qədr", "qadr"),
-        98 to listOf("баййина", "ясное знамение", "bəyyinə", "bayyinah"),
-        99 to listOf("зальзала", "зилзала", "сотрясение", "zəlzələ", "zalzalah"),
-        100 to listOf("адият", "скачущие", "adiyat"),
-        101 to listOf("кариа", "великое бедствие", "qariə", "qariah"),
-        102 to listOf("такасур", "страсть к приумножению", "təkasur", "takathur"),
-        103 to listOf("аср", "время", "əsr", "asr"),
-        104 to listOf("хумаза", "хулитель", "huməzə", "humazah"),
-        105 to listOf("филь", "фил", "слон", "fil"),
-        106 to listOf("курайш", "курайшиты", "qüreyş", "quraysh"),
-        107 to listOf("маун", "мелочь", "maun"),
-        108 to listOf("каусар", "кавсар", "изобилие", "kövsər", "kawthar"),
-        109 to listOf("кафирун", "неверующие", "kafirun"),
-        110 to listOf("наср", "помощь", "nəsr", "nasr"),
-        111 to listOf("масад", "лахаб", "пальмовые волокна", "məsəd", "ləhəb", "masad"),
-        112 to listOf("ихлас", "очищение веры", "ixlas", "ikhlas"),
-        113 to listOf("фалак", "рассвет", "fələq", "falaq"),
-        114 to listOf("нас", "люди", "nas")
+        72 to listOf("джинн", "джинны", "cin", "cinlər", "jinn", "al-dschinn", "die ginn", "die dschinn"),
+        73 to listOf("муззаммиль", "закутавшийся", "müzzəmmil", "muzzəmmil", "muzzammil", "al-muzzammil", "der sich einhüllende"),
+        74 to listOf("муддассир", "завернувшийся", "müddəssir", "muddəssir", "muddaththir", "al-muddaththir", "der sich bedeckende"),
+        75 to listOf("кияма", "воскресение", "qiyamət", "qiyamah", "al-qiyama", "die auferstehung"),
+        76 to listOf("инсан", "человек", "insan", "al-insan", "der mensch"),
+        77 to listOf("мурсалат", "посылаемые", "mürsəlat", "mursəlat", "mursalat", "al-mursalat", "die entsandten"),
+        78 to listOf("наба", "весть", "nəbə", "naba", "an-naba", "die ankündigung"),
+        79 to listOf("назиат", "вырывающие", "naziat", "an-naziat", "die entreißenden"),
+        80 to listOf("абаса", "нахмурился", "əbəsə", "abasa", "er runzelte die stirn"),
+        81 to listOf("таквир", "скручивание", "təkvir", "takwir", "at-takwir", "das überrollen"),
+        82 to listOf("инфитар", "раскалывание", "infitar", "al-infitar", "das zerbrechen"),
+        83 to listOf("мутаффифин", "обвешивающие", "mütəffifin", "mutəffifin", "mutaffifin", "al-mutaffifin", "die betrüger"),
+        84 to listOf("иншикак", "разверзнется", "inşiqaq", "inshiqaq", "al-inschiqaq", "das spalten"),
+        85 to listOf("бурудж", "созвездия", "büruc", "buruc", "buruj", "al-burudsch", "die sternbilder"),
+        86 to listOf("тарик", "ночной путник", "tariq", "at-tariq", "der nachtstern"),
+        87 to listOf("ала", "высочайший", "əla", "ala", "al-ala", "der höchste"),
+        88 to listOf("гашия", "покрывающее", "ğaşiyə", "ghashiyah", "al-ghaschiya", "die überwältigende"),
+        89 to listOf("фаджр", "заря", "fəcr", "fajr", "al-fadschr", "die morgendämmerung"),
+        90 to listOf("балад", "город", "bələd", "balad", "al-balad", "die ortschaft"),
+        91 to listOf("шамс", "солнце", "şəms", "shams", "asch-schams", "die sonne"),
+        92 to listOf("лейл", "ночь", "leyl", "layl", "al-lail", "die nacht"),
+        93 to listOf("духа", "утро", "duha", "ad-duha", "der helle morgen"),
+        94 to listOf("инширах", "шарх", "раскрытие", "inşirah", "şərh", "sharh", "asch-scharh", "das weiten"),
+        95 to listOf("тин", "смоковница", "tin", "at-tin", "die feigen"),
+        96 to listOf("алак", "сгусток", "ələq", "alaq", "al-alaq", "das anhängsel"),
+        97 to listOf("кадр", "предопределение", "могущество", "qədr", "qadr", "al-qadr", "die bestimmung"),
+        98 to listOf("баййина", "ясное знамение", "bəyyinə", "bayyinah", "al-bayyina", "der klare beweis"),
+        99 to listOf("зальзала", "зилзала", "сотрясение", "zəlzələ", "zalzalah", "az-zalzala", "das beben", "die erschütterung"),
+        100 to listOf("адият", "скачущие", "adiyat", "al-adiyat", "die rennenden"),
+        101 to listOf("кариа", "великое бедствие", "qariə", "qariah", "al-qaria", "die polternde"),
+        102 to listOf("такасур", "страсть к приумножению", "təkasür", "təkasur", "takathur", "at-takathur", "die vermehrung"),
+        103 to listOf("аср", "время", "əsr", "asr", "al-asr", "das zeitalter"),
+        104 to listOf("хумаза", "хулитель", "hüməzə", "huməzə", "humazah", "al-humaza", "der stichler"),
+        105 to listOf("филь", "фил", "слон", "fil", "al-fil", "der elefant"),
+        106 to listOf("курайш", "курайшиты", "qüreyş", "qureyş", "quraysh", "quraisch"),
+        107 to listOf("маун", "мелочь", "maun", "al-maun", "die hilfeleistung"),
+        108 to listOf("каусар", "кавсар", "изобилие", "kövsər", "kawthar", "al-kauthar", "die fülle"),
+        109 to listOf("кафирун", "неверующие", "kafirun", "al-kafirun", "die ungläubigen"),
+        110 to listOf("наср", "помощь", "nəsr", "nasr", "an-nasr", "die hilfe"),
+        111 to listOf("масад", "лахаб", "пальмовые волокна", "məsəd", "ləhəb", "təbbət", "xurma lifi", "masad", "al-masad", "die palmfasern"),
+        112 to listOf("ихлас", "очищение веры", "ixlas", "səmimi etiqad", "ikhlas", "al-ichlas", "die aufrichtigkeit", "die reinheit des glaubens"),
+        113 to listOf("фалак", "рассвет", "fələq", "falaq", "al-falaq", "der tagesanbruch", "das morgengrauen"),
+        114 to listOf("нас", "люди", "nas", "an-nas", "die menschen")
     )
 
     fun parseForGoto(
@@ -237,9 +252,51 @@ object VerseReferenceParser {
         return sura?.let { ParsedVerseRef(it, 1) }
     }
 
+    private fun parseGermanCompoundNumber(token: String): Int? {
+        NUMBER_WORDS[token]?.let { return it }
+        var hundreds = 0
+        var rest = token
+        when {
+            rest.startsWith("zweihundert") -> {
+                hundreds = 200
+                rest = rest.removePrefix("zweihundert")
+            }
+            rest.startsWith("einhundert") -> {
+                hundreds = 100
+                rest = rest.removePrefix("einhundert")
+            }
+            rest.startsWith("hundert") -> {
+                hundreds = 100
+                rest = rest.removePrefix("hundert")
+            }
+        }
+        if (hundreds > 0 && rest.startsWith("und")) {
+            rest = rest.removePrefix("und")
+        }
+        if (rest.isEmpty()) return if (hundreds > 0) hundreds else null
+        NUMBER_WORDS[rest]?.let { value ->
+            if (value in 1..99) return hundreds + value
+        }
+        val germanUnits = listOf(
+            "ein" to 1, "eins" to 1, "zwei" to 2, "zwo" to 2, "drei" to 3, "vier" to 4,
+            "funf" to 5, "sechs" to 6, "sieben" to 7, "acht" to 8, "neun" to 9
+        )
+        val germanTens = setOf(20, 30, 40, 50, 60, 70, 80, 90)
+        for ((unitWord, unitVal) in germanUnits) {
+            val prefix = "${unitWord}und"
+            if (rest.startsWith(prefix)) {
+                val tensVal = NUMBER_WORDS[rest.removePrefix(prefix)]
+                if (tensVal != null && tensVal in germanTens) {
+                    return hundreds + tensVal + unitVal
+                }
+            }
+        }
+        return null
+    }
+
     private fun parseNumberWords(raw: String): ParsedVerseRef? {
         val tokens = NUMBER_OR_LABEL_TOKEN_REGEX.findAll(normalizeBasic(raw)).map { it.value }.toList()
-        if (tokens.none { it in NUMBER_WORDS }) return null
+        if (tokens.none { parseGermanCompoundNumber(it) != null }) return null
         val converted = mutableListOf<String>()
         var i = 0
         while (i < tokens.size) {
@@ -249,31 +306,52 @@ object VerseReferenceParser {
                 i++
                 continue
             }
-            val first = NUMBER_WORDS[tokens[i]]
+            val first = parseGermanCompoundNumber(tokens[i])
             if (first == null) {
                 converted.add(tokens[i++])
                 continue
             }
             var number = first
             var consumed = 1
-            // Compose common forms such as "twenty five", "двадцать пять", "yirmi beş"
-            // and "one hundred fourteen" without joining two standalone numbers.
-            if (i + consumed < tokens.size && NUMBER_WORDS[tokens[i + consumed]] == 100) {
-                number = (if (first == 1) 1 else first) * 100
-                consumed++
+            // Compose common forms such as "twenty five", "двадцать пять", "yirmi beş",
+            // "yüz əlli beş", "fünf und zwanzig", and "one hundred fourteen" without joining two standalone numbers.
+            if (first == 100 || first == 200) {
                 if (i + consumed < tokens.size) {
-                    val next = NUMBER_WORDS[tokens[i + consumed]]
+                    val next = parseGermanCompoundNumber(tokens[i + consumed])
                     if (next != null && next in 1..99) {
                         number += next
                         consumed++
                         if ((next == 10 || next in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + consumed < tokens.size) {
-                            val unit = NUMBER_WORDS[tokens[i + consumed]]
+                            val unit = parseGermanCompoundNumber(tokens[i + consumed])
                             if (unit != null && unit in 1..9) {
                                 number += unit
                                 consumed++
                             }
                         }
                     }
+                }
+            } else if (i + consumed < tokens.size && parseGermanCompoundNumber(tokens[i + consumed]) == 100) {
+                number = (if (first == 1) 1 else first) * 100
+                consumed++
+                if (i + consumed < tokens.size) {
+                    val next = parseGermanCompoundNumber(tokens[i + consumed])
+                    if (next != null && next in 1..99) {
+                        number += next
+                        consumed++
+                        if ((next == 10 || next in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + consumed < tokens.size) {
+                            val unit = parseGermanCompoundNumber(tokens[i + consumed])
+                            if (unit != null && unit in 1..9) {
+                                number += unit
+                                consumed++
+                            }
+                        }
+                    }
+                }
+            } else if (first in 1..9 && i + 2 < tokens.size && tokens[i + 1] == "und") {
+                val tens = NUMBER_WORDS[tokens[i + 2]]
+                if (tens != null && tens in setOf(20, 30, 40, 50, 60, 70, 80, 90)) {
+                    number = tens + first
+                    consumed = 3
                 }
             } else if ((first == 10 || first in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + 1 < tokens.size) {
                 val unit = NUMBER_WORDS[tokens[i + 1]]
@@ -400,6 +478,8 @@ object VerseReferenceParser {
             .replace("ğ", "g")
             .replace("ö", "o")
             .replace("ü", "u")
+            .replace("ä", "a")
+            .replace("ß", "ss")
             .replace("â", "a")
             .replace("î", "i")
             .replace("û", "u")

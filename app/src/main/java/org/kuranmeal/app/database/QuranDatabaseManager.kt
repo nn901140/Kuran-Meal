@@ -399,7 +399,7 @@ object QuranDatabaseManager {
 
     private fun localizeIndexTopics(context: Context, topics: List<PhraseDO>): List<PhraseDO> {
         val language = context.resources.configuration.locales[0].language.lowercase(Locale.ROOT)
-        if (language !in setOf("ru", "az", "en")) return topics
+        if (language !in setOf("ru", "az", "en", "de")) return topics
 
         localizedIndexCache[language]?.let { return it }
 
@@ -433,6 +433,7 @@ object QuranDatabaseManager {
             norm.startsWith("azər") || norm.startsWith("azer") || norm == "az" -> Locale.forLanguageTag("az")
             norm.startsWith("рус") || norm.startsWith("rus") || norm == "ru" -> Locale.forLanguageTag("ru")
             norm.startsWith("eng") || norm.startsWith("ing") || norm == "en" -> Locale.ENGLISH
+            norm.startsWith("deu") || norm.startsWith("ger") || norm.startsWith("alman") || norm.startsWith("немец") || norm == "de" -> Locale.GERMAN
             norm.startsWith("arab") || norm.startsWith("араб") || norm.startsWith("arap") || norm == "ar" -> Locale.forLanguageTag("ar")
             else -> Locale.ROOT
         }

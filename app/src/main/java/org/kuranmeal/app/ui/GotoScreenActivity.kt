@@ -105,7 +105,7 @@ class GotoScreenActivity : BaseThemedActivity() {
 
     private fun loadAllLanguageSuraMeanings(): List<Array<String>> {
         val result = mutableListOf<Array<String>>()
-        listOf("tr", "az", "en", "ru").forEach { tag ->
+        listOf("tr", "az", "en", "ru", "de").forEach { tag ->
             val cfg = Configuration(resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(tag))
             }

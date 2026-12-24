@@ -74,12 +74,13 @@
     <string name="prefs_active_translations_for_read_title">Перевод для чтения суры</string>
     <string name="prefs_active_translations_for_read_summary">Выберите перевод для режима чтения всей суры.</string>
     <string name="prefs_app_language_title">Язык интерфейса</string>
-    <string name="prefs_app_language_summary">Выберите язык интерфейса (Системный / Türkçe / Русский / English / Азербайджанский)</string>
+    <string name="prefs_app_language_summary">Выберите язык интерфейса (Системный / Türkçe / Русский / English / Азербайджанский / Немецкий)</string>
     <string name="prefs_lang_system">Системный</string>
     <string name="prefs_lang_tr">Турецкий</string>
     <string name="prefs_lang_ru">Русский</string>
     <string name="prefs_lang_en">Английский</string>
     <string name="prefs_lang_az">Азербайджанский</string>
+    <string name="prefs_lang_de">Немецкий</string>
     <string name="prefs_cmp_translation_order_title">Порядок переводов в экране чтения</string>
     <string name="prefs_cmp_translation_order_summary">Перемещение и сортировка включённых переводов</string>
     <string name="cmp_translation_order_screen">Порядок переводов</string>

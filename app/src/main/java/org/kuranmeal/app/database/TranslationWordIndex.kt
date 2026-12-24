@@ -23,7 +23,8 @@ internal object TranslationAutoCorrector {
         "ru" to listOf("иями", "ями", "ами", "ого", "ему", "ому", "ыми", "ими", "иях", "ах", "ях", "ов", "ев", "ей", "ью", "ия", "ый", "ий", "ая", "яя", "ое", "ее", "ы", "и", "а", "я", "у", "ю", "ом", "ем"),
         "az" to listOf("larından", "lərindən", "lardan", "lərdən", "lər", "lar", "ının", "inin", "unun", "ünün", "dan", "dən", "da", "də", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "yə"),
         "tr" to listOf("larından", "lerinden", "lardan", "lerden", "ları", "leri", "lar", "ler", "ının", "inin", "unun", "ünün", "dan", "den", "nda", "nde", "da", "de", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "ye"),
-        "en" to listOf("ational", "fulness", "ousness", "iveness", "ments", "ation", "ition", "ing", "edly", "ness", "ment", "able", "ible", "ful", "less", "ous", "ly", "es", "ed", "s")
+        "en" to listOf("ational", "fulness", "ousness", "iveness", "ments", "ation", "ition", "ing", "edly", "ness", "ment", "able", "ible", "ful", "less", "ous", "ly", "es", "ed", "s"),
+        "de" to listOf("ungen", "heiten", "keiten", "schaft", "ischen", "ischem", "ischer", "isches", "ische", "lichen", "lichem", "licher", "liches", "liche", "lich", "ung", "heit", "keit", "ern", "ens", "ende", "enden", "end", "ten", "tet", "test", "en", "er", "es", "em", "et", "st", "te", "e", "n", "s")
     )
 
     fun correctQuery(query: String, locale: Locale, index: TranslationWordIndex): String {
@@ -86,7 +87,8 @@ private object WeightedDamerau {
         "ru" to listOf("её", "ий", "оа", "ьъ", "щш", "тд", "кг", "бп", "зс", "фв"),
         "az" to listOf("əae", "xh", "qk", "ıi", "öo", "üu", "şs", "çc", "ğg"),
         "tr" to listOf("ıi", "öo", "üu", "şs", "çc", "ğg", "âa", "îi", "ûu"),
-        "en" to listOf("ck", "cs", "ks", "yi")
+        "en" to listOf("ck", "cs", "ks", "yi"),
+        "de" to listOf("äa", "öo", "üu", "ßs", "dt", "fv", "ck")
     )
 
     fun distance(a: String, b: String, lang: String, limit: Double): Double {

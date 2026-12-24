@@ -74,12 +74,13 @@
     <string name="prefs_active_translations_for_read_title">Surəni oxumaq üçün tərcümə</string>
     <string name="prefs_active_translations_for_read_summary">Surəni tam oxuma rejimində göstəriləcək tərcüməni seçin.</string>
     <string name="prefs_app_language_title">İnterfeys dili</string>
-    <string name="prefs_app_language_summary">İnterfeys dilini seçin (Sistem / Türkçe / Русский / English / Azərbaycanca)</string>
+    <string name="prefs_app_language_summary">İnterfeys dilini seçin (Sistem / Türkçe / Русский / English / Azərbaycanca / Deutsch)</string>
     <string name="prefs_lang_system">Sistem</string>
     <string name="prefs_lang_tr">Türk dili</string>
     <string name="prefs_lang_ru">Rus dili</string>
     <string name="prefs_lang_en">İngilis dili</string>
     <string name="prefs_lang_az">Azərbaycan dili</string>
+    <string name="prefs_lang_de">Alman dili</string>
     <string name="prefs_cmp_translation_order_title">Oxu ekranında tərcümə sırası</string>
     <string name="prefs_cmp_translation_order_summary">Aktiv tərcümələrin yerini dəyişmə və sıralama</string>
     <string name="cmp_translation_order_screen">Tərcümə Sırası</string>

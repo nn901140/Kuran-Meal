@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuran Meal</string>
+    <string name="compare_verses_screen">Verse vergleichen</string>
+    <string name="read_verses_screen">Ganze Sure lesen</string>
+    <string name="go_to_screen">Gehe zu Vers</string>
+    <string name="settings_screen">Einstellungen</string>
+    <string name="sura_screen">Koran-Übersetzungen</string>
+    <string name="search_screen">Erweiterte Suche</string>
+    <string name="search_result_screen">Suchergebnisse</string>
+    <string name="index_screen">Themenverzeichnis</string>
+    <string name="asmaulhusna_screen">Namen &amp; Eigenschaften Allahs</string>
+    <string name="bookmark_screen">Lieblingsverse</string>
+    <string name="set_active_trs_for_cmp_screen">Übersetzungen</string>
+    <string name="set_active_tr_for_read_screen">Übersetzung zum Surenlesen</string>
+
+    <string name="menu_settings">Einstellungen</string>
+    <string name="menu_goto_ayah">Gehe zu Vers</string>
+    <string name="menu_goto_readpoint">Zuletzt gelesene Stelle</string>
+    <string name="menu_search">Erweiterte Suche</string>
+    <string name="menu_bookmarks">Lieblingsverse</string>
+    <string name="menu_index">Themenverzeichnis</string>
+    <string name="menu_asmaulhusna">Namen &amp; Eigenschaften Allahs</string>
+
+    <string name="context_menu_read">Ganze Sure lesen</string>
+    <string name="context_menu_compare">Übersetzungen vergleichen</string>
+    <string name="context_menu_copy">Kopieren</string>
+    <string name="context_menu_share">Teilen</string>
+    <string name="context_menu_bookmark">Zu Favoriten hinzufügen</string>
+    <string name="context_menu_unbookmark">Aus Favoriten entfernen</string>
+    <string name="context_menu_setlastreadpoint">Lesestelle merken</string>
+
+    <string name="nav_menu_fastprevious">Schnell zurück (-10)</string>
+    <string name="nav_menu_fastnext">Schnell vor (+10)</string>
+    <string name="compare_tr_menu_reset">Zurücksetzen</string>
+
+    <string name="string_search_result">%1$d Ergebnisse für „%2$s“</string>
+    <string name="string_esmaulhusna_result">%1$d zugehörige Verse</string>
+    <string name="msg_data_load_failed">Daten konnten nicht geladen werden.</string>
+    <string name="string_database_construction">Datenbanken werden vorbereitet…</string>
+    <string name="string_search_allSura">Alle Suren</string>
+    <string name="string_search_allWords">Alle Wörter</string>
+    <string name="string_search_anyWords">Beliebiges Wort</string>
+    <string name="string_search_exactWord">Genauer Wortlaut</string>
+
+    <string name="string_ayahs">Verse</string>
+    <string name="string_page">Seite</string>
+    <string name="string_makki">Mekkanisch</string>
+    <string name="string_madani">Medinensisch</string>
+    <string name="string_btn_cancel">Abbrechen</string>
+    <string name="string_btn_ok">OK</string>
+
+    <string name="prefs_read_mode_whole_sura">Ganze Sure lesen</string>
+    <string name="prefs_read_mode_compare">Übersetzungen vergleichen</string>
+    <string name="prefs_read_mode_title">Lesemodus</string>
+    <string name="prefs_read_mode_summary">Wählen Sie die Leseansicht (ganze Sure oder Vers-für-Vers-Vergleich)</string>
+    <string name="prefs_color_style_title">Farben</string>
+    <string name="prefs_color_style_summary">Hintergrund- und Textfarben ändern.</string>
+    <string name="prefs_color_black_on_yellow">Schwarz auf Gelb</string>
+    <string name="prefs_color_black_on_white">Schwarz auf Weiß</string>
+    <string name="prefs_color_black_on_gray">Schwarz auf Grau</string>
+    <string name="prefs_color_blue_on_gray">Blau auf Grau</string>
+    <string name="prefs_color_white_on_black">Weiß auf Schwarz</string>
+    <string name="prefs_color_green_on_black">Grün auf Schwarz</string>
+    <string name="prefs_color_white_on_green">Weiß auf Grün</string>
+    <string name="prefs_sura_order_revelation">Offenbarungsreihenfolge</string>
+    <string name="prefs_sura_order_number">Mushaf-Reihenfolge</string>
+    <string name="prefs_sura_order_alphabetical">Alphabetisch</string>
+    <string name="prefs_sura_order_title">Suren-Reihenfolge</string>
+    <string name="prefs_sura_order_summary">Sortierung der Suren wählen (Offenbarung, Mushaf oder Alphabetisch)</string>
+    <string name="prefs_translation_text_size_summary">Schriftgröße für Übersetzungen und Surenliste anpassen.</string>
+    <string name="prefs_active_translations_title">Übersetzungen zum Vergleichen</string>
+    <string name="prefs_active_translations_summary">Übersetzungen für den Vergleichsmodus auswählen.</string>
+    <string name="prefs_active_translations_for_read_title">Übersetzung zum Surenlesen</string>
+    <string name="prefs_active_translations_for_read_summary">Übersetzung für den Modus „Ganze Sure lesen“ auswählen.</string>
+    <string name="prefs_app_language_title">Oberflächensprache</string>
+    <string name="prefs_app_language_summary">Sprache der Benutzeroberfläche wählen (System / Türkçe / Русский / English / Azərbaycanca / Deutsch)</string>
+    <string name="prefs_lang_system">Systemstandard</string>
+    <string name="prefs_lang_tr">Türkisch</string>
+    <string name="prefs_lang_ru">Russisch</string>
+    <string name="prefs_lang_en">Englisch</string>
+    <string name="prefs_lang_az">Aserbaidschanisch</string>
+    <string name="prefs_lang_de">Deutsch</string>
+    <string name="prefs_cmp_translation_order_title">Reihenfolge der Übersetzungen</string>
+    <string name="prefs_cmp_translation_order_summary">Aktivierte Übersetzungen verschieben und sortieren</string>
+    <string name="cmp_translation_order_screen">Reihenfolge der Übersetzungen</string>
+    <string name="cmp_order_section_active">Aktiv</string>
+    <string name="cmp_order_section_inactive">Inaktiv</string>
+    <string name="cmp_order_active_empty">Keine aktiven Übersetzungen ausgewählt</string>
+    <string name="cmp_order_inactive_empty">Keine gespeicherten deaktivierten Übersetzungen</string>
+    <string name="cmp_order_footer_hint">Sie können Übersetzungen unter „Übersetzungen zum Vergleichen“ wieder aktivieren.</string>
+    <string name="cmp_order_drag_handle_desc">Zum Neuordnen ziehen</string>
+    <string name="cmp_order_remove_desc">Gespeicherte Reihenfolge zurücksetzen</string>
+    <string name="cmp_order_reset_dialog_title">Reihenfolge zurücksetzen?</string>
+    <string name="cmp_order_reset_dialog_message">Alle Übersetzungen werden auf die Standardreihenfolge zurückgesetzt.</string>
+    <string name="cmp_order_reset_dialog_confirm">Zurücksetzen</string>
+    <string name="cmp_order_reset_dialog_cancel">Abbrechen</string>
+
+    <string name="msg_bookmarked">Zu Favoriten hinzugefügt</string>
+    <string name="msg_unbookmarked">Aus Favoriten entfernt</string>
+    <string name="msg_copied">In die Zwischenablage kopiert</string>
+    <string name="msg_last_read_saved">Lesestelle gespeichert</string>
+    <string name="msg_enter_search_word">Bitte Suchbegriff eingeben</string>
+    <string name="msg_no_bookmarks">Noch keine Lieblingsverse</string>
+    <string name="msg_searching">Suche läuft…</string>
+
+    <string name="dialog_tab_colors">Farben</string>
+    <string name="dialog_tab_other">Sonstiges</string>
+    <string name="ui_theme_light">Hell</string>
+    <string name="ui_theme_dark">Dunkel</string>
+    <string name="context_menu_theme_title">Farbe des Kontextmenüs</string>
+
+    <string name="prefs_font_size_title">Schriftgröße</string>
+    <string name="dialog_tab_general">Allgemein</string>
+    <string name="dialog_tab_arabic">Arabisch</string>
+    <string name="font_adaptive_title">Adaptiv</string>
+    <string name="font_adaptive_subtitle">An Bildschirmgröße anpassen</string>
+
+    <string name="search_hint_word_or_ayah">Suchwort eingeben…</string>
+    <string name="search_voice_cd">Sprachsuche</string>
+    <string name="search_corrected_query">Ergebnisse angezeigt für: %1$s</string>
+    <string name="search_footer_hint">Geben Sie einen Suchbegriff für die Verssuche ein</string>
+    <string name="search_btn">Suchen</string>
+    <string name="goto_quick_hint">2:255, Baqara, Yasin…</string>
+    <string name="goto_quick_help">Zahlen als Ziffern oder Wörter in beliebiger Reihenfolge eingeben:\n5:6 oder 5 6\nSure 5 Vers 6 / 5. Sure 6. Vers\nVers 6 Sure 5 / 6. Vers 5. Sure\nfünf sechs = Sure 5, Vers 6\nSure fünf Vers sechs / Vers sechs Sure fünf\nfünfundzwanzig Vers sechs</string>
+    <string name="goto_open_ayah_btn">Vers öffnen</string>
+    <string name="msg_verse_not_found">Sure oder Vers nicht gefunden</string>
+    <string name="dialog_colors_scope_note">Startbildschirm und Lesebildschirm</string>
+    <string name="ui_theme_section_title">Suche und Gehe zu Vers</string>
+</resources>

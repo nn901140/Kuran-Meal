@@ -82,12 +82,13 @@
     <string name="prefs_active_translations_for_read_summary">Tüm sure okuma modunda gösterilecek meali seçiniz.</string>
     <string name="prefs_app_language">appLanguage</string>
     <string name="prefs_app_language_title">Uygulama Dili</string>
-    <string name="prefs_app_language_summary">Arayüz dilini seçiniz (Sistem / Türkçe / Русский / English / Azərbaycanca)</string>
+    <string name="prefs_app_language_summary">Arayüz dilini seçiniz (Sistem / Türkçe / Русский / English / Azərbaycanca / Deutsch)</string>
     <string name="prefs_lang_system">Sistem Dili</string>
     <string name="prefs_lang_tr">Türkçe</string>
     <string name="prefs_lang_ru">Rusça</string>
     <string name="prefs_lang_en">İngilizce</string>
     <string name="prefs_lang_az">Azerbaycanca</string>
+    <string name="prefs_lang_de">Almanca</string>
     <string name="prefs_cmp_translation_order" translatable="false">prefs_cmp_translation_order</string>
     <string name="prefs_cmp_translation_order_title">Okuma ekranında meal sırası</string>
     <string name="prefs_cmp_translation_order_summary">Etkin mealleri taşıma ve sıralama</string>

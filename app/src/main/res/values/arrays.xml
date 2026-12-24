@@ -42,6 +42,7 @@
         <item>@string/prefs_lang_ru</item>
         <item>@string/prefs_lang_en</item>
         <item>@string/prefs_lang_az</item>
+        <item>@string/prefs_lang_de</item>
     </string-array>
     <string-array name="array_app_language_values">
         <item>system</item>
@@ -49,6 +50,7 @@
         <item>ru</item>
         <item>en</item>
         <item>az</item>
+        <item>de</item>
     </string-array>
     <string-array name="sura_meanings">
         <item>Açılış, Başlangıç</item>
