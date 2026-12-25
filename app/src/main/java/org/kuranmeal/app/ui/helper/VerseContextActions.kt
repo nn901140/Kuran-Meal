@@ -216,7 +216,7 @@ object VerseContextActions {
     }
 
     private fun formatVerseText(context: Context, row: AyahRow): String {
-        val suraNames = context.resources.getStringArray(R.array.sura_names_tr)
+        val suraNames = context.resources.getStringArray(R.array.sura_names)
         val suraName = suraNames.getOrElse(row.suraNo - 1) { "" }
         val reference = if (row.verseNo <= 0) suraName else "$suraName ${row.suraNo}:${row.verseNo}"
         return if (row.translator.isNotBlank()) {

@@ -13,7 +13,6 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.IndexVersesScreenBinding
 import org.kuranmeal.app.ui.helper.AyahAdapter
 import org.kuranmeal.app.ui.helper.ListStyleHelper
-import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranPageNavigation
 
 class IndexVersesActivity : AppCompatActivity() {
@@ -67,7 +66,7 @@ class IndexVersesActivity : AppCompatActivity() {
                     showLoadError()
                     return@launch
                 }
-                val suraNames = resources.getStringArray(R.array.sura_names_tr)
+                val suraNames = resources.getStringArray(R.array.sura_names)
                 val rows = QuranDatabaseManager.loadVersesFromSpec(
                     context = this@IndexVersesActivity,
                     tr = tr,

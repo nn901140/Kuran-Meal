@@ -31,7 +31,6 @@ object QuranDatabaseManager {
 
     private const val TAG = "QuranDatabaseManager"
     private const val INDEX_TOPIC_TRANSLATIONS_ASSET = "thematic_index_titles.json"
-    private val WHITESPACE_REGEX = Regex("\\s+")
 
     private val applicationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val initMutex = Mutex()

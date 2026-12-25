@@ -95,7 +95,7 @@ class SearchScreenActivity : BaseThemedActivity() {
         translatorDropdown.setItems(translationsList.map { it.translationTitle }, activeIdx)
 
         val suraList = mutableListOf(getString(R.string.string_search_allSura))
-        val suraNames = resources.getStringArray(R.array.sura_names_tr)
+        val suraNames = resources.getStringArray(R.array.sura_names)
         suraList.addAll(suraNames.mapIndexed { index, name -> "${index + 1}. $name" })
         suraDropdown.setItems(suraList, 0)
 

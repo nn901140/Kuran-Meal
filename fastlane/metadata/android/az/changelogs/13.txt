@@ -1,0 +1,3 @@
+- Alman dili (de) interfeys lokalizasiyası, Fihrist mövzuları və axtarış dəstəyi əlavə edildi
+- Bütün 5 dil (tr, az, en, ru, de) üçün surə adları (sura_names) lokallaşdırıldı və dinamik əlifba sırası əlavə olundu
+- Ayəyə keçid parseri alman və Azərbaycan dilləri, quran.com keçidləri və ərəbcə axtarış üçün təkmilləşdirildi

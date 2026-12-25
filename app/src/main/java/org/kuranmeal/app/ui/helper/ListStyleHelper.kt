@@ -9,7 +9,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.PhraseDO
 import org.kuranmeal.app.utils.EdgeToEdgeHelper

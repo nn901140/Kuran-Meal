@@ -1,0 +1,3 @@
+- Added full German (de) UI localization, Fihrist topic titles, and search support
+- Localized surah names (sura_names) across all 5 languages (tr, az, en, ru, de) with dynamic article-aware alphabetical sorting
+- Enhanced verse jump parser for German, Azerbaijani, quran.com links, and Arabic search

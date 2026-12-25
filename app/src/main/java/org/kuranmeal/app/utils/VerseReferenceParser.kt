@@ -8,12 +8,30 @@ data class ParsedVerseRef(val sura: Int, val ayah: Int)
 
 object VerseReferenceParser {
 
+    private val SURA_LABELS = setOf(
+        "сура", "суры", "суру", "суре", "сурах", "сурам",
+        "sure", "suren", "kapitel", "suresi", "sureler", "sureleri", "surah", "sura",
+        "suresini", "suresinde", "suresinden", "sureye", "sureni", "surede", "sureden", "surenin"
+    )
+    private val AYAH_LABELS = setOf(
+        "аят", "аяты", "аятах", "аята", "аяту", "аяте", "аятам",
+        "ayet", "ayeti", "ayetler", "ayetleri", "ayah", "ayahs", "verse", "verses", "vers", "versen", "aya",
+        "aye", "ayesi", "ayesini", "ayesinde", "ayeni", "ayede", "ayenin", "ayeler", "ayeleri", "ayeye"
+    )
+    private val EXTRA_FILLERS = setOf(
+        "the", "of",
+        "der", "die", "das", "des", "dem", "den", "im", "in", "von", "vom", "aus",
+        "ac", "goster", "oxu", "kec", "get", "offne", "zeig", "zeige", "open", "открой"
+    )
+    private val AYAH_LABEL_PATTERN = AYAH_LABELS.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
     private val REF_PAIR_REGEX = Regex("^\\s*(\\d{1,3})\\s*[:\\-.,;/\\\\\\s]+\\s*(\\d{1,3})\\s*$")
     private val SURA_ONLY_REGEX = Regex("^\\s*(\\d{1,3})\\s*$")
-    private val ACIKKURAN_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?acikkuran\\.com/(?:[a-z]{2}/)?([^/?#\\s]+)(?:/(\\d{1,3}))?", RegexOption.IGNORE_CASE)
+    private val ACIKKURAN_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?acikkuran\\.com/(?:[a-z]{2}/)?([^/?#\\s]+)(?:[/#](\\d{1,3}))?", RegexOption.IGNORE_CASE)
+    private val QURAN_COM_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?quran\\.com/(?:[a-z]{2}/)?([^/?#:\\s]+)(?:[:/#](\\d{1,3}))?", RegexOption.IGNORE_CASE)
     private val NAME_PAIR_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*[:\\-.,;/\\\\]+\\s*(\\d{1,3})\\s*$")
-    private val NAME_AND_AYAH_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|vers|versen|aya|ayə|ayəsi|ayəsini|ayəsində|ayəni|ayədə|ayənin|ayələr|ayələri|ayəyə|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye)?\\s*$")
-    private val AYAH_FIRST_NAME_REGEX = Regex("^\\s*(?:аят|аята|аяту|аяте|ayet|ayeti|ayah|verse|vers|versen|aya|ayə|ayəsi|ayəsini|ayəsində|ayəni|ayədə|ayənin|ayələr|ayələri|ayəyə|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye)\\s*(\\d{1,3})\\s+(.+?)\\s*$")
+    private val NAME_AND_AYAH_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*(?:$AYAH_LABEL_PATTERN)?\\s*$")
+    private val AYAH_FIRST_NAME_REGEX = Regex("^\\s*(?:$AYAH_LABEL_PATTERN)\\s*(\\d{1,3})\\s+(.+?)\\s*$")
+    private val NUMBER_AYAH_LABEL_NAME_REGEX = Regex("^\\s*(\\d{1,3})\\s+(?:$AYAH_LABEL_PATTERN)\\s+(.+?)\\s*$")
     private val NUMBER_OR_LABEL_TOKEN_REGEX = Regex("[\\p{L}]+|\\d+")
     private val NUMBER_WORDS = mapOf(
         "zero" to 0, "oh" to 0, "one" to 1, "a" to 1, "two" to 2, "three" to 3, "four" to 4,
@@ -24,12 +42,12 @@ object VerseReferenceParser {
         "seventy" to 70, "eighty" to 80, "ninety" to 90, "hundred" to 100,
         "null" to 0, "eins" to 1, "ein" to 1, "eine" to 1, "einen" to 1,
         "zwei" to 2, "zwo" to 2, "drei" to 3, "vier" to 4,
-        "funf" to 5, "fünf" to 5, "sechs" to 6, "sieben" to 7, "acht" to 8, "neun" to 9,
-        "zehn" to 10, "elf" to 11, "zwolf" to 12, "zwölf" to 12,
-        "dreizehn" to 13, "vierzehn" to 14, "funfzehn" to 15, "fünfzehn" to 15,
+        "funf" to 5, "sechs" to 6, "sieben" to 7, "acht" to 8, "neun" to 9,
+        "zehn" to 10, "elf" to 11, "zwolf" to 12,
+        "dreizehn" to 13, "vierzehn" to 14, "funfzehn" to 15,
         "sechzehn" to 16, "siebzehn" to 17, "achtzehn" to 18, "neunzehn" to 19,
-        "zwanzig" to 20, "dreissig" to 30, "dreißig" to 30, "vierzig" to 40,
-        "funfzig" to 50, "fünfzig" to 50, "sechzig" to 60, "siebzig" to 70,
+        "zwanzig" to 20, "dreissig" to 30, "vierzig" to 40,
+        "funfzig" to 50, "sechzig" to 60, "siebzig" to 70,
         "achtzig" to 80, "neunzig" to 90, "hundert" to 100, "einhundert" to 100, "zweihundert" to 200,
         "sifir" to 0, "bir" to 1, "iki" to 2, "uc" to 3, "dort" to 4, "dord" to 4, "bes" to 5,
         "alti" to 6, "yedi" to 7, "yeddi" to 7, "sekiz" to 8, "sekkiz" to 8, "dokuz" to 9, "doqquz" to 9,
@@ -51,158 +69,106 @@ object VerseReferenceParser {
         "шестьдесят" to 60, "семьдесят" to 70, "восемьдесят" to 80, "девяносто" to 90,
         "сто" to 100
     )
-    private val SURA_LABELS = setOf(
-        "сура", "суры", "суру", "суре", "сурах", "сурам",
-        "sure", "suren", "kapitel", "suresi", "sureler", "sureleri", "surah", "sura",
-        "suresini", "suresinde", "suresinden", "sureye", "sureni", "surede", "sureden", "surenin",
-        "surə", "surəsi", "surəsini", "surəsində", "surəsindən", "surəyə", "surəni", "surədə", "surədən", "surənin", "surələr", "surələri"
-    )
-    private val AYAH_LABELS = setOf(
-        "аят", "аяты", "аятах", "аята", "аяту", "аяте", "аятам",
-        "ayet", "ayeti", "ayetler", "ayetleri", "ayah", "ayahs", "verse", "verses", "vers", "versen", "aya",
-        "aye", "ayesi", "ayesini", "ayesinde", "ayeni", "ayede", "ayenin", "ayeler", "ayeleri", "ayeye",
-        "ayə", "ayəsi", "ayəsini", "ayəsində", "ayəni", "ayədə", "ayənin", "ayələr", "ayələri", "ayəyə"
-    )
     private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)(?:[\\s\\-]*(?:sten|ste|ten|te|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü|th|st|nd|rd|ая|ый|ий|ой|я|й|е)\\b|\\.(?=\\s|$))", RegexOption.IGNORE_CASE)
-    private val FILLER_REGEX = Regex("\\b(?:сура|суры|суру|суре|аят|аята|аяту|аяте|sure|suren|kapitel|suresi|suresini|suresinde|suresinden|sureye|sureni|surede|sureden|surenin|ayet|ayeti|surah|sura|ayah|verse|vers|versen|aya|aye|ayesi|ayesini|ayesinde|ayeni|ayede|ayenin|ayeler|ayeleri|ayeye|surə|surəsi|ayə|ayəsi|the|of|der|die|das|des|dem|den|im|in|von|vom|aus|ac|goster|oxu|kec|get|offne|zeig|zeige|open|открой)\\b")
-    private val PREFIX_REGEX = Regex("^(?:аль|ал|эль|эл|аш|ар|ас|ан|ат|ад|аз|al|el|ash|ar|as|an|at|ad|az|ə[lşrsntdz])[\\s\\-]*")
+    private val FILLER_REGEX = Regex("\\b(?:" + (SURA_LABELS + AYAH_LABELS + EXTRA_FILLERS).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")\\b")
+    private val PREFIX_REGEX = Regex("^(?:аль|ал|эль|эл|аш|ар|ас|ан|ат|ад|аз|asch|ash|adh|al|el|ar|as|an|at|ad|az|ə[lşrsntdz])[\\s\\-]+")
     private val SUFFIX_REGEX = Regex("(?:lar|lər|dan|dən|tan|tən|nda|ndə|nı|ni|nu|nü|sı|si|su|sü|da|də|ta|tə|ya|yə|a|ə|ı|i|u|ü|у|ю|ы|и|е|ой|ом|а|я)$")
 
-    // Colloquial / multilingual aliases (ru, az, en, tr, de) for all 114 surahs
+    // Unique colloquial aliases, case forms, alternative translations, and common typos
     private val SURAH_ALIASES = mapOf(
-        1 to listOf("фатиха", "фатиху", "открывающая", "fatihə", "fatihəni", "fatiha", "kitabı açan", "al-fatiha", "die eröffnung"),
-        2 to listOf("бакара", "бокара", "бокару", "бакару", "карова", "корова", "корову", "курси", "bəqərə", "bəqərə surəsi", "beqere", "baqarah", "bakarah", "al-baqara", "die kuh"),
-        3 to listOf("имран", "али имран", "аали имран", "семейство имрана", "ali imran", "al imran", "imran", "die sippe imrans", "das haus imran"),
-        4 to listOf("ниса", "нису", "женщины", "nisə", "nisa", "an-nisa", "die frauen"),
-        5 to listOf("маида", "маиду", "трапеза", "maidə", "maidah", "al-maida", "der tisch"),
-        6 to listOf("анам", "скот", "ənam", "anam", "al-anam", "das vieh"),
-        7 to listOf("араф", "ограды", "преграды", "əraf", "araf", "al-araf", "die höhen"),
-        8 to listOf("анфаль", "анфал", "трофеи", "ənfal", "anfal", "al-anfal", "die beute"),
-        9 to listOf("тауба", "товба", "покаяние", "tövbə", "tawbah", "tawba", "at-tauba", "die reue"),
-        10 to listOf("юнус", "yunus"),
-        11 to listOf("худ", "hud"),
-        12 to listOf("юсуф", "yusuf", "yusif"),
-        13 to listOf("раад", "гром", "rəd", "rad", "raad", "ar-rad", "der donner"),
-        14 to listOf("ибрахим", "ибрагим", "ibrahim"),
-        15 to listOf("хиджр", "hicr", "hijr", "al-hijr"),
-        16 to listOf("нахль", "пчелы", "nəhl", "nahl", "an-nahl", "die biene", "die bienen"),
-        17 to listOf("исра", "ночной перенос", "isra", "al-isra", "die nachtreise"),
-        18 to listOf("кахф", "пещера", "kəhf", "kahf", "al-kahf", "die höhle"),
-        19 to listOf("марьям", "мария", "məryəm", "maryam"),
-        20 to listOf("таха", "та ха", "taha", "ta ha", "ta-ha"),
-        21 to listOf("анбия", "пророки", "ənbiya", "anbiya", "al-anbiya", "die propheten"),
-        22 to listOf("хадж", "паломничество", "həcc", "hajj", "al-haddsch", "die pilgerfahrt"),
-        23 to listOf("муминун", "верующие", "möminun", "muminun", "al-muminun", "die gläubigen"),
-        24 to listOf("нур", "свет", "nur", "an-nur", "das licht"),
-        25 to listOf("фуркан", "различение", "furqan", "al-furqan", "die unterscheidung"),
-        26 to listOf("шуара", "поэты", "şüəra", "shuara", "asch-schuara", "die dichter"),
-        27 to listOf("намль", "муравьи", "nəml", "naml", "an-naml", "die ameisen"),
-        28 to listOf("касас", "рассказ", "qəsəs", "qasas", "al-qasas", "die geschichte", "die geschichten"),
-        29 to listOf("анкабут", "паук", "ənkəbut", "ankabut", "al-ankabut", "die spinne"),
-        30 to listOf("рум", "римляне", "rum", "ar-rum", "die römer"),
-        31 to listOf("лукман", "loğman", "luqman"),
-        32 to listOf("саджда", "поклон", "səcdə", "sajdah", "as-sadschda", "die niederwerfung"),
-        33 to listOf("ахзаб", "союзники", "əhzab", "ahzab", "al-ahzab", "die gruppierungen"),
-        34 to listOf("саба", "səba", "saba"),
-        35 to listOf("фатыр", "фатир", "творец", "fatir", "der schöpfer"),
-        36 to listOf("ясин", "йа син", "йасин", "yasin", "ya sin", "ya-sin"),
-        37 to listOf("саффат", "выстроившиеся", "saffat", "as-saffat", "die sich in reihen aufstellenden"),
-        38 to listOf("сад", "sad"),
-        39 to listOf("зумар", "толпы", "zümər", "zumər", "zumar", "az-zumar", "die scharen"),
-        40 to listOf("гафир", "мумин", "прощающий", "ğafir", "ghafir", "mumin", "mömin", "der vergebende"),
-        41 to listOf("фуссилат", "разъяснены", "fussilət", "fussilat", "ausführlich dargelegt"),
-        42 to listOf("шура", "совет", "şura", "shura", "asch-schura", "die beratung"),
-        43 to listOf("зухруф", "украшения", "zuxruf", "zukhruf", "az-zuchruf", "der prunk"),
-        44 to listOf("духан", "дым", "duxan", "dukhan", "ad-duchan", "der rauch"),
-        45 to listOf("джасия", "коленопреклоненная", "casiyə", "jathiyah", "al-dschathiya", "die kniende"),
-        46 to listOf("ахкаф", "барханы", "əhqaf", "ahqaf", "al-ahqaf", "die dünen"),
-        47 to listOf("мухаммад", "мухаммед", "muhəmməd", "muhammad"),
-        48 to listOf("фатх", "победа", "fəth", "fath", "al-fath", "der erfolg"),
-        49 to listOf("худжурат", "комнаты", "hucurat", "hujurat", "al-hudschurat", "die gemächer"),
-        50 to listOf("каф", "qaf"),
-        51 to listOf("зарият", "рассеивающие", "zariyat", "dhariyat", "adh-dhariyat", "die aufwirbelnden"),
-        52 to listOf("тур", "гора", "tur", "at-tur", "der berg"),
-        53 to listOf("наджм", "звезда", "nəcm", "najm", "an-nadschm", "der stern"),
-        54 to listOf("камар", "луна", "qəmər", "qamar", "al-qamar", "der mond"),
-        55 to listOf("рахман", "милостивый", "rəhman", "rahman", "ar-rahman", "der allerbarmer"),
-        56 to listOf("вакиа", "вакия", "событие", "vaqiə", "waqiah", "al-waqia", "das eintreffende"),
-        57 to listOf("хадид", "железо", "hədid", "hadid", "al-hadid", "das eisen"),
-        58 to listOf("муджадила", "препирающаяся", "mücadilə", "mucadilə", "mujadila", "al-mudschadila", "die streitende"),
-        59 to listOf("хашр", "сбор", "həşr", "hashr", "al-haschr", "die versammlung"),
-        60 to listOf("мумтахана", "испытуемая", "mümtəhənə", "mumtəhənə", "mumtahanah", "al-mumtahana", "die geprüfte"),
-        61 to listOf("сафф", "ряды", "səff", "saff", "as-saff", "die reihe"),
-        62 to listOf("джумуа", "жума", "пятница", "cümə", "cumə", "jumuah", "al-dschumua", "der freitag"),
-        63 to listOf("мунафикун", "лицемеры", "münafiqlər", "münafiqin", "munafiqun", "al-munafiqun", "die heuchler"),
-        64 to listOf("тагабун", "взаимное обделение", "təğabun", "taghabun", "at-taghabun", "die übervorteilung"),
-        65 to listOf("талак", "развод", "talaq", "at-talaq", "die scheidung"),
-        66 to listOf("тахрим", "запрещение", "təhrim", "tahrim", "at-tahrim", "das verbot"),
-        67 to listOf("мульк", "власть", "mülk", "mulk", "al-mulk", "die herrschaft"),
-        68 to listOf("калам", "перо", "qələm", "qalam", "al-qalam", "das schreibrohr"),
-        69 to listOf("хакка", "неизбежное", "haqqə", "haqqah", "al-haqqa", "die fällige stunde"),
-        70 to listOf("мааридж", "ступени", "məaric", "maarij", "al-maaridsch", "die aufstiege"),
-        71 to listOf("нух", "nuh"),
-        72 to listOf("джинн", "джинны", "cin", "cinlər", "jinn", "al-dschinn", "die ginn", "die dschinn"),
-        73 to listOf("муззаммиль", "закутавшийся", "müzzəmmil", "muzzəmmil", "muzzammil", "al-muzzammil", "der sich einhüllende"),
-        74 to listOf("муддассир", "завернувшийся", "müddəssir", "muddəssir", "muddaththir", "al-muddaththir", "der sich bedeckende"),
-        75 to listOf("кияма", "воскресение", "qiyamət", "qiyamah", "al-qiyama", "die auferstehung"),
-        76 to listOf("инсан", "человек", "insan", "al-insan", "der mensch"),
-        77 to listOf("мурсалат", "посылаемые", "mürsəlat", "mursəlat", "mursalat", "al-mursalat", "die entsandten"),
-        78 to listOf("наба", "весть", "nəbə", "naba", "an-naba", "die ankündigung"),
-        79 to listOf("назиат", "вырывающие", "naziat", "an-naziat", "die entreißenden"),
-        80 to listOf("абаса", "нахмурился", "əbəsə", "abasa", "er runzelte die stirn"),
-        81 to listOf("таквир", "скручивание", "təkvir", "takwir", "at-takwir", "das überrollen"),
-        82 to listOf("инфитар", "раскалывание", "infitar", "al-infitar", "das zerbrechen"),
-        83 to listOf("мутаффифин", "обвешивающие", "mütəffifin", "mutəffifin", "mutaffifin", "al-mutaffifin", "die betrüger"),
-        84 to listOf("иншикак", "разверзнется", "inşiqaq", "inshiqaq", "al-inschiqaq", "das spalten"),
-        85 to listOf("бурудж", "созвездия", "büruc", "buruc", "buruj", "al-burudsch", "die sternbilder"),
-        86 to listOf("тарик", "ночной путник", "tariq", "at-tariq", "der nachtstern"),
-        87 to listOf("ала", "высочайший", "əla", "ala", "al-ala", "der höchste"),
-        88 to listOf("гашия", "покрывающее", "ğaşiyə", "ghashiyah", "al-ghaschiya", "die überwältigende"),
-        89 to listOf("фаджр", "заря", "fəcr", "fajr", "al-fadschr", "die morgendämmerung"),
-        90 to listOf("балад", "город", "bələd", "balad", "al-balad", "die ortschaft"),
-        91 to listOf("шамс", "солнце", "şəms", "shams", "asch-schams", "die sonne"),
-        92 to listOf("лейл", "ночь", "leyl", "layl", "al-lail", "die nacht"),
-        93 to listOf("духа", "утро", "duha", "ad-duha", "der helle morgen"),
-        94 to listOf("инширах", "шарх", "раскрытие", "inşirah", "şərh", "sharh", "asch-scharh", "das weiten"),
-        95 to listOf("тин", "смоковница", "tin", "at-tin", "die feigen"),
-        96 to listOf("алак", "сгусток", "ələq", "alaq", "al-alaq", "das anhängsel"),
-        97 to listOf("кадр", "предопределение", "могущество", "qədr", "qadr", "al-qadr", "die bestimmung"),
-        98 to listOf("баййина", "ясное знамение", "bəyyinə", "bayyinah", "al-bayyina", "der klare beweis"),
-        99 to listOf("зальзала", "зилзала", "сотрясение", "zəlzələ", "zalzalah", "az-zalzala", "das beben", "die erschütterung"),
-        100 to listOf("адият", "скачущие", "adiyat", "al-adiyat", "die rennenden"),
-        101 to listOf("кариа", "великое бедствие", "qariə", "qariah", "al-qaria", "die polternde"),
-        102 to listOf("такасур", "страсть к приумножению", "təkasür", "təkasur", "takathur", "at-takathur", "die vermehrung"),
-        103 to listOf("аср", "время", "əsr", "asr", "al-asr", "das zeitalter"),
-        104 to listOf("хумаза", "хулитель", "hüməzə", "huməzə", "humazah", "al-humaza", "der stichler"),
-        105 to listOf("филь", "фил", "слон", "fil", "al-fil", "der elefant"),
-        106 to listOf("курайш", "курайшиты", "qüreyş", "qureyş", "quraysh", "quraisch"),
-        107 to listOf("маун", "мелочь", "maun", "al-maun", "die hilfeleistung"),
-        108 to listOf("каусар", "кавсар", "изобилие", "kövsər", "kawthar", "al-kauthar", "die fülle"),
-        109 to listOf("кафирун", "неверующие", "kafirun", "al-kafirun", "die ungläubigen"),
-        110 to listOf("наср", "помощь", "nəsr", "nasr", "an-nasr", "die hilfe"),
-        111 to listOf("масад", "лахаб", "пальмовые волокна", "məsəd", "ləhəb", "təbbət", "xurma lifi", "masad", "al-masad", "die palmfasern"),
-        112 to listOf("ихлас", "очищение веры", "ixlas", "səmimi etiqad", "ikhlas", "al-ichlas", "die aufrichtigkeit", "die reinheit des glaubens"),
-        113 to listOf("фалак", "рассвет", "fələq", "falaq", "al-falaq", "der tagesanbruch", "das morgengrauen"),
-        114 to listOf("нас", "люди", "nas", "an-nas", "die menschen")
+        1 to listOf("фатиху", "fatihəni"),
+        2 to listOf("бокара", "бокару", "бакару", "карова", "корову", "курси", "bakarah"),
+        3 to listOf("имран", "аали имран", "al imran", "das haus imran"),
+        4 to listOf("нису", "nisə"),
+        5 to listOf("маиду"),
+        7 to listOf("ограды"),
+        8 to listOf("анфал"),
+        9 to listOf("товба", "tawba"),
+        13 to listOf("raad"),
+        14 to listOf("ибрагим"),
+        16 to listOf("die bienen"),
+        19 to listOf("мария"),
+        20 to listOf("таха"),
+        22 to listOf("паломничество", "al-haddsch"),
+        28 to listOf("die geschichten"),
+        32 to listOf("поклон", "as-sadschda"),
+        33 to listOf("союзники"),
+        35 to listOf("фатир"),
+        36 to listOf("йасин"),
+        37 to listOf("выстроившиеся"),
+        40 to listOf("мумин", "mumin"),
+        41 to listOf("фуссилат"),
+        42 to listOf("shura"),
+        45 to listOf("коленопреклоненная", "al-dschathiya"),
+        47 to listOf("мухаммед"),
+        49 to listOf("al-hudschurat"),
+        51 to listOf("рассеивающие"),
+        53 to listOf("an-nadschm"),
+        54 to listOf("луна"),
+        56 to listOf("вакия"),
+        58 to listOf("муджадила", "al-mudschadila"),
+        61 to listOf("ряды"),
+        62 to listOf("жума", "al-dschumua"),
+        63 to listOf("münafiqin"),
+        64 to listOf("взаимное обделение"),
+        68 to listOf("калам", "перо"),
+        70 to listOf("al-maaridsch"),
+        72 to listOf("al-dschinn"),
+        77 to listOf("мурсалат"),
+        84 to listOf("inşiqaq"),
+        85 to listOf("al-burudsch", "die sternbilder"),
+        87 to listOf("ала", "высочайший"),
+        88 to listOf("al-ghaschiya", "die überwältigende"),
+        89 to listOf("al-fadschr"),
+        92 to listOf("лейл"),
+        93 to listOf("der helle morgen"),
+        94 to listOf("инширах", "inşirah", "şərh", "das weiten"),
+        95 to listOf("die feigen"),
+        96 to listOf("алак"),
+        97 to listOf("могущество"),
+        99 to listOf("зальзала", "зилзала", "сотрясение", "die erschütterung"),
+        101 to listOf("die polternde"),
+        103 to listOf("время"),
+        105 to listOf("фил"),
+        107 to listOf("мелочь"),
+        108 to listOf("кавсар", "al-kauthar"),
+        111 to listOf("лахаб", "ləhəb"),
+        112 to listOf("ихлас", "очищение веры", "ixlas", "die reinheit des glaubens"),
+        113 to listOf("фалак", "das morgengrauen")
     )
+
+    private data class CandidateEntry(val normalized: String, val folded: String)
+
+    private class SurahCandidateIndex(
+        val bySura: Array<List<CandidateEntry>>,
+        val arabicNormalized: Array<String>
+    )
+
+    @Volatile
+    private var cachedIndexKey: Int = 0
+    @Volatile
+    private var cachedIndex: SurahCandidateIndex? = null
 
     fun parseForGoto(
         raw: String,
         suraNamesTr: Array<String>,
         allSuraMeanings: List<Array<String>>,
-        suraNamesArabic: Array<String>
+        suraNamesArabic: Array<String>,
+        allSuraNames: List<Array<String>> = emptyList()
     ): ParsedVerseRef? {
         val text = raw.trim()
         if (text.isEmpty()) return null
 
-       // 0. acikkuran.com URL format: "https://acikkuran.com/6/5" or "acikkuran.com/bakara/255"
-        ACIKKURAN_URL_REGEX.find(text)?.let { m ->
-            val seg1 = m.groupValues[1]
-            val ayah = m.groupValues[2].toIntOrNull() ?: 1
-            val sura = seg1.toIntOrNull()?.takeIf { it in 1..Constants.SURAS_COUNT }
-                ?: findSuraFuzzy(seg1.replace('-', ' '), suraNamesTr, allSuraMeanings, suraNamesArabic)
-            if (sura != null) {
-                return validRef(sura, ayah)
+        // 0. acikkuran.com & quran.com URL formats
+        for (urlRegex in listOf(ACIKKURAN_URL_REGEX, QURAN_COM_URL_REGEX)) {
+            urlRegex.find(text)?.let { m ->
+                val seg1 = m.groupValues[1]
+                val ayah = m.groupValues[2].toIntOrNull() ?: 1
+                val sura = seg1.toIntOrNull()?.takeIf { it in 1..Constants.SURAS_COUNT }
+                    ?: findSuraFuzzy(seg1.replace('-', ' '), suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
+                if (sura != null) {
+                    return validRef(sura, ayah)
+                }
             }
         }
 
@@ -225,12 +191,22 @@ object VerseReferenceParser {
             }
         }
 
-        // 4. "аят 5 сура бакара" / "корова 255 аят" / "ясин 10" / "bəqərə 255"
+        // 4. "аят 5 сура бакара" / "255 vers al-baqara" / "корова 255 аят" / "ясин 10" / "bəqərə 255"
         AYAH_FIRST_NAME_REGEX.matchEntire(lower)?.let { m ->
             val ayah = m.groupValues[1].toIntOrNull()
             val namePart = m.groupValues[2].trim()
             if (namePart.isNotEmpty() && ayah != null) {
-                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic)
+                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
+                if (sura != null) {
+                    return validRef(sura, ayah)
+                }
+            }
+        }
+        NUMBER_AYAH_LABEL_NAME_REGEX.matchEntire(lower)?.let { m ->
+            val ayah = m.groupValues[1].toIntOrNull()
+            val namePart = m.groupValues[2].trim()
+            if (namePart.isNotEmpty() && ayah != null) {
+                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
                 if (sura != null) {
                     return validRef(sura, ayah)
                 }
@@ -240,15 +216,15 @@ object VerseReferenceParser {
             val namePart = m.groupValues[1].trim()
             val ayah = m.groupValues[2].toIntOrNull()
             if (namePart.isNotEmpty() && ayah != null) {
-                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic)
+                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
                 if (sura != null) {
                     return validRef(sura, ayah)
                 }
             }
         }
 
-        // 5. Name only (with typo tolerance / aliases / case endings across all 4 languages)
-        val sura = findSuraFuzzy(lower, suraNamesTr, allSuraMeanings, suraNamesArabic)
+        // 5. Name only (with typo tolerance / aliases / case endings across all 5 languages)
+        val sura = findSuraFuzzy(lower, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
         return sura?.let { ParsedVerseRef(it, 1) }
     }
 
@@ -505,8 +481,25 @@ object VerseReferenceParser {
         return if (stripped.length >= 3) stripped else value
     }
 
+    private val ARABIC_DIACRITICS_REGEX = Regex("\\p{M}+")
+
+    private fun normalizeArabic(value: String): String =
+        value.replace(ARABIC_DIACRITICS_REGEX, "")
+            .replace("سورة", "")
+            .replace('أ', 'ا')
+            .replace('إ', 'ا')
+            .replace('آ', 'ا')
+            .replace('ة', 'ه')
+            .replace('ى', 'ي')
+            .trim()
+
     private fun phoneticFold(value: String): String =
         value
+            .replace("sch", "s")
+            .replace("sh", "s")
+            .replace("kh", "h")
+            .replace("ch", "h")
+            .replace("w", "v")
             .replace("о", "а")
             .replace("ы", "и")
             .replace("э", "е")
@@ -517,37 +510,73 @@ object VerseReferenceParser {
             .replace("x", "h")
             .replace("q", "k")
 
+    private fun getOrBuildCandidateIndex(
+        suraNamesTr: Array<String>,
+        allSuraMeanings: List<Array<String>>,
+        suraNamesArabic: Array<String>,
+        allSuraNames: List<Array<String>>
+    ): SurahCandidateIndex {
+        val key = (System.identityHashCode(suraNamesTr) * 31 +
+            allSuraNames.size * 17 +
+            allSuraMeanings.size * 13 +
+            System.identityHashCode(suraNamesArabic))
+        cachedIndex?.let { if (cachedIndexKey == key) return it }
+
+        val bySura = Array(Constants.SURAS_COUNT) { i ->
+            val suraNo = i + 1
+            val unique = linkedSetOf<String>()
+            suraNamesTr.getOrNull(i)?.let {
+                val c = stripFillersAndPrefix(it)
+                if (c.isNotEmpty()) unique.add(c)
+            }
+            for (namesArray in allSuraNames) {
+                namesArray.getOrNull(i)?.let {
+                    val c = stripFillersAndPrefix(it)
+                    if (c.isNotEmpty()) unique.add(c)
+                }
+            }
+            for (meaningsArray in allSuraMeanings) {
+                meaningsArray.getOrNull(i)?.split(",", ";")?.forEach {
+                    val c = stripFillersAndPrefix(it)
+                    if (c.isNotEmpty()) unique.add(c)
+                }
+            }
+            SURAH_ALIASES[suraNo]?.forEach {
+                val c = stripFillersAndPrefix(it)
+                if (c.isNotEmpty()) unique.add(c)
+            }
+            unique.map { CandidateEntry(it, phoneticFold(it)) }
+        }
+        val arabicNormalized = Array(Constants.SURAS_COUNT) { i ->
+            normalizeArabic(suraNamesArabic.getOrNull(i).orEmpty())
+        }
+        return SurahCandidateIndex(bySura, arabicNormalized).also {
+            cachedIndexKey = key
+            cachedIndex = it
+        }
+    }
+
     private fun findSuraFuzzy(
         rawQuery: String,
         suraNamesTr: Array<String>,
         allSuraMeanings: List<Array<String>>,
-        suraNamesArabic: Array<String>
+        suraNamesArabic: Array<String>,
+        allSuraNames: List<Array<String>> = emptyList()
     ): Int? {
         val qBase = stripFillersAndPrefix(rawQuery)
         if (qBase.length < 2) return null
         val qStem = stripSuffixIfLong(qBase)
         val queries = if (qStem != qBase) listOf(qBase, qStem) else listOf(qBase)
-        val rawAr = rawQuery.trim()
+        val rawAr = normalizeArabic(rawQuery)
+        val index = getOrBuildCandidateIndex(suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
 
         var bestSura: Int? = null
         var bestScore = Int.MAX_VALUE
 
         for (i in 0 until Constants.SURAS_COUNT) {
             val suraNo = i + 1
-            val candidates = mutableListOf<String>()
-            suraNamesTr.getOrNull(i)?.let { candidates.add(stripFillersAndPrefix(it)) }
-            for (meaningsArray in allSuraMeanings) {
-                meaningsArray.getOrNull(i)?.split(",", ";")?.forEach {
-                    val c = stripFillersAndPrefix(it)
-                    if (c.isNotEmpty()) candidates.add(c)
-                }
-            }
-            SURAH_ALIASES[suraNo]?.forEach {
-                val c = stripFillersAndPrefix(it)
-                if (c.isNotEmpty()) candidates.add(c)
-            }
-            val ar = suraNamesArabic.getOrNull(i)?.trim().orEmpty()
-            if (ar.isNotEmpty() && (rawAr == ar || ar.startsWith(rawAr) || ar.contains(rawAr))) {
+            val ar = index.arabicNormalized[i]
+            if (rawAr.isNotEmpty() && ar.isNotEmpty() && (rawAr == ar || ar.startsWith(rawAr) || ar.contains(rawAr))) {
                 val score = if (rawAr == ar) 0 else if (ar.startsWith(rawAr)) 1 else 2
                 if (score < bestScore) {
                     bestScore = score
@@ -555,17 +584,18 @@ object VerseReferenceParser {
                 }
             }
 
+            val candidates = index.bySura[i]
             for (q in queries) {
                 val qFold = phoneticFold(q)
-                for (cand in candidates) {
-                    if (cand.isEmpty()) continue
+                for (entry in candidates) {
+                    val cand = entry.normalized
                     val score = when {
                         q == cand -> 0
                         cand.startsWith(q) -> 1
                         q.startsWith(cand) && cand.length >= 3 -> 2
                         cand.contains(q) && q.length >= 3 -> 3
                         else -> {
-                            val candFold = phoneticFold(cand)
+                            val candFold = entry.folded
                             if (qFold == candFold) {
                                 1
                             } else {

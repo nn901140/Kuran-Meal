@@ -11,7 +11,6 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.BookmarkScreenBinding
 import org.kuranmeal.app.ui.helper.AyahAdapter
 import org.kuranmeal.app.ui.helper.ListStyleHelper
-import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranSettings
 import kotlinx.coroutines.launch
 
@@ -44,7 +43,7 @@ class BookmarksActivity : AppCompatActivity() {
 
     private fun loadBookmarks() {
         lifecycleScope.launch {
-            val suraNames = resources.getStringArray(R.array.sura_names_tr)
+            val suraNames = resources.getStringArray(R.array.sura_names)
             val bookmarks = QuranDatabaseManager.getBookmarks(this@BookmarksActivity)
             val rows = bookmarks.map { b ->
                 val suraName = suraNames.getOrElse(b.suraNo - 1) { "" }

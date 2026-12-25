@@ -2,7 +2,6 @@ package org.kuranmeal.app.database
 
 import android.content.Context
 import android.database.sqlite.SQLiteDatabase
-import org.kuranmeal.app.common.Constants
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException

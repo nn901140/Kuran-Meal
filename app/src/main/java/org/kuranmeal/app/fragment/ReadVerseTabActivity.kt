@@ -93,7 +93,7 @@ class ReadVerseTabActivity : AppCompatActivity() {
     }
 
     private fun setupPager() {
-        val suraNames = resources.getStringArray(R.array.sura_names_tr)
+        val suraNames = resources.getStringArray(R.array.sura_names)
         binding.readPager.adapter = object : FragmentStatePagerAdapter(
             supportFragmentManager,
             BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT

@@ -13,7 +13,6 @@ import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.AsmaulHusnaVersesScreenBinding
 import org.kuranmeal.app.ui.helper.AyahAdapter
 import org.kuranmeal.app.ui.helper.ListStyleHelper
-import org.kuranmeal.app.utils.QuranInfo
 import org.kuranmeal.app.utils.QuranPageNavigation
 import org.kuranmeal.app.utils.QuranSettings
 
@@ -76,7 +75,7 @@ class AsmaulHusnaVersesActivity : AppCompatActivity() {
                     adapter.submitList(emptyList())
                     return@launch
                 }
-                val suraNames = resources.getStringArray(R.array.sura_names_tr)
+                val suraNames = resources.getStringArray(R.array.sura_names)
                 val rows = QuranDatabaseManager.loadVersesFromSpec(
                     context = this@AsmaulHusnaVersesActivity,
                     tr = tr,

@@ -129,7 +129,7 @@ class CompareVerseTabActivity : AppCompatActivity() {
         pageCount: Int,
         initialPos: Int
     ) {
-        val suraName = resources.getStringArray(R.array.sura_names_tr)
+        val suraName = resources.getStringArray(R.array.sura_names)
             .getOrElse(suraNumber - 1) { "" }
 
         binding.comparePager.adapter = object : FragmentStatePagerAdapter(

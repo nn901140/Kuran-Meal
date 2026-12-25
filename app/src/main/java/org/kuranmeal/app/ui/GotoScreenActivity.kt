@@ -35,7 +35,10 @@ class GotoScreenActivity : BaseThemedActivity() {
     private lateinit var ayahDropdown: DropdownController
     private lateinit var readModeDropdown: DropdownController
 
+    private lateinit var suraNames: Array<String>
     private lateinit var suraNamesTr: Array<String>
+    @Volatile
+    private var allSuraNames: List<Array<String>> = emptyList()
     @Volatile
     private var allSuraMeanings: List<Array<String>> = emptyList()
     private lateinit var suraNamesArabic: Array<String>
@@ -45,14 +48,21 @@ class GotoScreenActivity : BaseThemedActivity() {
         binding = GotoScreenBinding.inflate(layoutInflater)
         setupThemedBackScreen(binding.root)
 
+        suraNames = resources.getStringArray(R.array.sura_names)
         suraNamesTr = resources.getStringArray(R.array.sura_names_tr)
         suraNamesArabic = resources.getStringArray(R.array.sura_names_arabic)
+        allSuraNames = cachedAllSuraNames ?: listOf(suraNames)
         allSuraMeanings = cachedAllSuraMeanings ?: listOf(resources.getStringArray(R.array.sura_meanings))
-        if (cachedAllSuraMeanings == null) {
+        if (cachedAllSuraNames == null || cachedAllSuraMeanings == null) {
             lifecycleScope.launch(Dispatchers.IO) {
-                val loaded = loadAllLanguageSuraMeanings()
-                cachedAllSuraMeanings = loaded
-                allSuraMeanings = loaded
+                val loadedNames = cachedAllSuraNames ?: loadAllLanguageSuraNames().also {
+                    cachedAllSuraNames = it
+                }
+                val loadedMeanings = cachedAllSuraMeanings ?: loadAllLanguageSuraMeanings().also {
+                    cachedAllSuraMeanings = it
+                }
+                allSuraNames = loadedNames
+                allSuraMeanings = loadedMeanings
             }
         }
         currentOrder = QuranSettings.getSuraOrder(applicationContext)
@@ -103,32 +113,43 @@ class GotoScreenActivity : BaseThemedActivity() {
         super.onDestroy()
     }
 
-    private fun loadAllLanguageSuraMeanings(): List<Array<String>> {
+    private fun loadAllLanguageArrays(arrayResId: Int): List<Array<String>> {
         val result = mutableListOf<Array<String>>()
         listOf("tr", "az", "en", "ru", "de").forEach { tag ->
             val cfg = Configuration(resources.configuration).apply {
                 setLocale(Locale.forLanguageTag(tag))
             }
             val localizedRes = createConfigurationContext(cfg).resources
-            result.add(localizedRes.getStringArray(R.array.sura_meanings))
+            result.add(localizedRes.getStringArray(arrayResId))
         }
         return result
     }
+
+    private fun loadAllLanguageSuraNames(): List<Array<String>> =
+        loadAllLanguageArrays(R.array.sura_names)
+
+    private fun loadAllLanguageSuraMeanings(): List<Array<String>> =
+        loadAllLanguageArrays(R.array.sura_meanings)
 
     private fun openSelectedVerse() {
         val query = binding.etGotoQuickInput.text?.toString()?.trim().orEmpty()
         if (query.isNotEmpty()) {
             lifecycleScope.launch {
+                val names = cachedAllSuraNames ?: withContext(Dispatchers.IO) {
+                    loadAllLanguageSuraNames().also { cachedAllSuraNames = it }
+                }
                 val meanings = cachedAllSuraMeanings ?: withContext(Dispatchers.IO) {
                     loadAllLanguageSuraMeanings().also { cachedAllSuraMeanings = it }
                 }
+                allSuraNames = names
                 allSuraMeanings = meanings
                 val parsed = withContext(Dispatchers.Default) {
                     VerseReferenceParser.parseForGoto(
                         query,
                         suraNamesTr,
                         meanings,
-                        suraNamesArabic
+                        suraNamesArabic,
+                        names
                     )
                 }
                 if (parsed == null) {
@@ -155,6 +176,8 @@ class GotoScreenActivity : BaseThemedActivity() {
     }
 
     companion object {
+        @Volatile
+        private var cachedAllSuraNames: List<Array<String>>? = null
         @Volatile
         private var cachedAllSuraMeanings: List<Array<String>>? = null
     }
@@ -184,11 +207,10 @@ class GotoScreenActivity : BaseThemedActivity() {
     }
 
     private fun populateSuraList(suraOrder: Int, preserveSura: Int?) {
-        orderedSuraNumbers = (1..Constants.SURAS_COUNT).map { idx ->
-            QuranInfo.resolveSuraNumber(idx, suraOrder)
-        }
+        val locale = resources.configuration.locales[0]
+        orderedSuraNumbers = QuranInfo.getOrderedSuraNumbers(suraOrder, suraNames, locale)
         val suraItems = orderedSuraNumbers.map { suraNo ->
-            "$suraNo-${suraNamesTr[suraNo - 1]}"
+            "$suraNo-${suraNames[suraNo - 1]}"
         }
         val targetPos = preserveSura?.let { orderedSuraNumbers.indexOf(it) }?.takeIf { it >= 0 } ?: 0
         suraDropdown.setItems(suraItems, targetPos)

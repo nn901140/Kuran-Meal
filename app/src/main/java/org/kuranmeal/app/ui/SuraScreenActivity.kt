@@ -55,10 +55,9 @@ class SuraScreenActivity : AppCompatActivity() {
             show()
         }
 
-        adapter = SuraAdapter { position, _ ->
+        adapter = SuraAdapter { _, item ->
             if (!dbReady || isOpeningSura) return@SuraAdapter
-            val suraOrder = QuranSettings.getSuraOrder(applicationContext)
-            val suraNo = QuranInfo.resolveSuraNumber(position + 1, suraOrder)
+            val suraNo = item.suraNo
             val readMode = QuranSettings.getReadMode(applicationContext)
 
             val isCompare = readMode == Constants.COMPARE_VIEW_MODE
@@ -202,11 +201,12 @@ class SuraScreenActivity : AppCompatActivity() {
 
     private fun showSuraList(disableAnimations: Boolean = false) {
         val listSettings = readSuraListSettings()
-        val suraNames = resources.getStringArray(R.array.sura_names_tr)
+        val suraNames = resources.getStringArray(R.array.sura_names)
         val suraMeanings = resources.getStringArray(R.array.sura_meanings)
         val suraArabicNames = resources.getStringArray(R.array.sura_names_arabic)
-        val suraList = (1..114).map { idx ->
-            val suraNo = QuranInfo.resolveSuraNumber(idx, listSettings.order)
+        val locale = resources.configuration.locales[0]
+        val orderedSuraNumbers = QuranInfo.getOrderedSuraNumbers(listSettings.order, suraNames, locale)
+        val suraList = orderedSuraNumbers.map { suraNo ->
             SuraRow(
                 suraNo = suraNo,
                 name = suraNames[suraNo - 1],

@@ -119,7 +119,7 @@ class SearchResultScreenActivity : AppCompatActivity() {
     private suspend fun queryWithAutocorrection(
         translation: TranslationDO
     ): SearchOutcome {
-        val suraNames = resources.getStringArray(R.array.sura_names_tr)
+        val suraNames = resources.getStringArray(R.array.sura_names)
         val initialQuery = correctedQuery ?: queryText
         val initialRows = QuranDatabaseManager.searchWord(
             context = this,

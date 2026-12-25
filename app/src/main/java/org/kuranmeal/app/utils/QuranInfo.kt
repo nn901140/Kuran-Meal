@@ -1,8 +1,14 @@
 package org.kuranmeal.app.utils
 
 import org.kuranmeal.app.common.Constants
+import java.text.Collator
+import java.util.Locale
 
 object QuranInfo {
+    private val LEADING_ARTICLE_REGEX = Regex(
+        "^(?:Al-|An-|Ar-|As-|At-|Ash-|Asch-|Az-|Ad-|Adh-|Əl-|Аль-|Ан-|Ар-|Ас-|Ат-|Аш-|Аз-|Ад-)",
+        RegexOption.IGNORE_CASE
+    )
     private val SURA_NUM_AYAHS = intArrayOf(
         0, 7, 286, 200, 176, 120, 165, 206, 75, 129, 109,
         123, 111, 43, 52, 99, 128, 111, 110, 98, 135,
@@ -48,21 +54,6 @@ object QuranInfo {
         48, 5, 9, 110
     )
 
-    private val SURA_ALPHABETIC_ORDER = intArrayOf(
-        0, 87, 7, 80, 100, 46, 33, 96, 3, 29, 103,
-        2, 90, 98, 85, 45, 72, 62, 93, 44, 6,
-        21, 8, 35, 1, 89, 113, 48, 105, 25, 41,
-        88, 22, 57, 69, 59, 15, 49, 11, 104, 14,
-        112, 82, 76, 84, 94, 17, 97, 50, 109, 68,
-        54, 101, 28, 18, 108, 75, 106, 92, 31, 107,
-        5, 70, 19, 47, 83, 40, 23, 58, 74, 67,
-        60, 63, 77, 73, 16, 114, 110, 79, 78, 53,
-        27, 4, 71, 24, 13, 55, 30, 38, 61, 37,
-        34, 32, 91, 26, 42, 20, 66, 65, 86, 111,
-        64, 102, 81, 9, 95, 52, 56, 36, 10, 12,
-        51, 99, 43, 39
-    )
-
     private val SURA_IS_MAKKI = booleanArrayOf(
         true, false, false, false, false, true, true, false, false, true,
         true, true, false, true, true, true, true, true, true, true,
@@ -82,14 +73,25 @@ object QuranInfo {
     fun getSuraPageStart(sura: Int): Int = SURA_PAGE_START[sura.coerceIn(1, 114)]
     fun getSuraIsMakki(zeroBasedIndex: Int): Boolean = SURA_IS_MAKKI[zeroBasedIndex.coerceIn(0, 113)]
     fun getSuraRevelationOrder(position: Int): Int = SURA_REV_ORDER[position.coerceIn(1, 114)]
-    fun getSuraAlphabeticOrder(position: Int): Int = SURA_ALPHABETIC_ORDER[position.coerceIn(1, 114)]
 
     fun hasBasmalaAyah(sura: Int): Boolean = sura != 1 && sura != 9
 
-    fun resolveSuraNumber(positionOneBased: Int, suraOrder: Int): Int = when (suraOrder) {
-        Constants.REVELATION_ORDER -> getSuraRevelationOrder(positionOneBased)
-        Constants.ALPHABETIC_ORDER -> getSuraAlphabeticOrder(positionOneBased)
-        else -> positionOneBased
+    fun getOrderedSuraNumbers(
+        suraOrder: Int,
+        suraNames: Array<String>,
+        locale: Locale
+    ): List<Int> = when (suraOrder) {
+        Constants.REVELATION_ORDER -> (1..Constants.SURAS_COUNT).map { getSuraRevelationOrder(it) }
+        Constants.ALPHABETIC_ORDER -> {
+            val collator = Collator.getInstance(locale)
+            (1..Constants.SURAS_COUNT).sortedWith(
+                compareBy<Int, String>(collator) { suraNo ->
+                    val raw = suraNames.getOrElse(suraNo - 1) { "" }.trim()
+                    LEADING_ARTICLE_REGEX.replace(raw, "").trimStart('\'', '’', ' ')
+                }.thenBy { it }
+            )
+        }
+        else -> (1..Constants.SURAS_COUNT).toList()
     }
 }
 

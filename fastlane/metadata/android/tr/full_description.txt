@@ -1,3 +1,3 @@
-Kuran Meal, Kur'an'ı okumaya ve 44+ çeviriyi ayet ayet karşılaştırmaya olanak tanır. Uygulamada arama, favoriler, okuma konumu için yer imi, konu fihristi ve Allah'ın isimleri bulunur. Arayüz dilleri Türkçe, Rusça ve İngilizcedir.
+Kuran Meal, Kur'an'ı okumaya ve 44+ çeviriyi ayet ayet karşılaştırmaya olanak tanır. Uygulamada arama, favoriler, okuma konumu için yer imi, konu fihristi ve Allah'ın isimleri bulunur. Arayüz dilleri: Türkçe, Rusça, İngilizce, Azerbaycanca ve Almancadır.
 
 Uygulama, Mercan software tarafından 2015'te yayımlanan ve artık desteklenmeyen Kuran Mealleri (Kuran Çevirileri) uygulamasına dayanır (com.tr.android.mealkarsilastir). Çeviri veritabanları orijinal uygulamadan alınmıştır; lisansları belirtilmemiştir. Hak sahipleri Issues bölümünden bize ulaşabilir; itiraz edilen çeviriler kaldırılacaktır.
