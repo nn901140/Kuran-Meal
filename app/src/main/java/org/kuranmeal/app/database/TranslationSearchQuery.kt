@@ -61,7 +61,7 @@ internal object TranslationSearchQuery {
         )
     }
 
-    private fun matchScore(
+    internal fun matchScore(
         text: String,
         query: String,
         words: List<String>,
@@ -78,6 +78,8 @@ internal object TranslationSearchQuery {
             }
             return 1000 + count
         }
+        if (searchType == Constants.SearchTypes.ALL_WORDS && words.any { !text.contains(it) }) return null
+        if (searchType == Constants.SearchTypes.ANY_WORDS && words.none { text.contains(it) }) return null
 
         val wordCounts = text.split(whitespaceRegex).groupingBy { it }.eachCount()
         var matchedWordTypes = 0

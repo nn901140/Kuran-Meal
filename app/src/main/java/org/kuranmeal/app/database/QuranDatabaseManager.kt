@@ -175,6 +175,7 @@ object QuranDatabaseManager {
                     cachedAsmaulHusna = null
                     comparisonCache.evictAll()
                     wholeSuraCache.evictAll()
+                    wordVocabCache.evictAll()
                     TranslationDatabaseFiles.clearPersistedIndexes(appCtx)
                     info = getInfoRowSync(appCtx).copy(
                         firstDbCheck = Constants.DB_FILE_VERSION,
@@ -261,7 +262,7 @@ object QuranDatabaseManager {
 
     private fun getInfoRowSync(context: Context): InfoDO {
         cachedInfo?.let { return it }
-        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
+        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = true)
         return QuranSettingsQueries.readInfo(db).also { cachedInfo = it }
     }
 
@@ -332,7 +333,7 @@ object QuranDatabaseManager {
 
     private fun getAllTranslationsSync(context: Context): List<TranslationDO> {
         cachedTranslations?.let { return it }
-        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
+        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = true)
         val result = QuranMetadataQueries.readTranslations(db)
         cachedTranslations = result
         cachedTranslationsById = result.associateBy { it.id }
@@ -390,7 +391,7 @@ object QuranDatabaseManager {
     suspend fun getIndex(context: Context): List<PhraseDO> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         val source = cachedIndex ?: run {
-            val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
+            val db = openDb(context, Constants.INFO_DB_NAME, readOnly = true)
             QuranMetadataQueries.readIndex(db).also { cachedIndex = it }
         }
         localizeIndexTopics(context, source)
@@ -419,7 +420,7 @@ object QuranDatabaseManager {
     suspend fun getAsmaulHusna(context: Context): List<PhraseDO> = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         cachedAsmaulHusna?.let { return@withContext it }
-        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
+        val db = openDb(context, Constants.INFO_DB_NAME, readOnly = true)
         val result = QuranMetadataQueries.readAsmaulHusna(db)
         cachedAsmaulHusna = result
         result

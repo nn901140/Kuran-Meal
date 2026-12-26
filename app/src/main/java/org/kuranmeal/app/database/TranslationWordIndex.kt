@@ -25,7 +25,7 @@ internal object TranslationAutoCorrector {
         "tr" to listOf("larından", "lerinden", "lardan", "lerden", "ları", "leri", "lar", "ler", "ının", "inin", "unun", "ünün", "dan", "den", "nda", "nde", "da", "de", "ın", "in", "un", "ün", "ı", "i", "u", "ü", "ya", "ye"),
         "en" to listOf("ational", "fulness", "ousness", "iveness", "ments", "ation", "ition", "ing", "edly", "ness", "ment", "able", "ible", "ful", "less", "ous", "ly", "es", "ed", "s"),
         "de" to listOf("ungen", "heiten", "keiten", "schaft", "ischen", "ischem", "ischer", "isches", "ische", "lichen", "lichem", "licher", "liches", "liche", "lich", "ung", "heit", "keit", "ern", "ens", "ende", "enden", "end", "ten", "tet", "test", "en", "er", "es", "em", "et", "st", "te", "e", "n", "s")
-    )
+    ).mapValues { (_, v) -> v.sortedByDescending(String::length) }
 
     fun correctQuery(query: String, locale: Locale, index: TranslationWordIndex): String {
         val lang = locale.language
@@ -66,7 +66,7 @@ internal object TranslationAutoCorrector {
 
     private fun findByStem(target: String, lang: String, index: TranslationWordIndex): IndexedWord? {
         val languageSuffixes = suffixes[lang] ?: return null
-        for (suffix in languageSuffixes.sortedByDescending(String::length)) {
+        for (suffix in languageSuffixes) {
             if (!target.endsWith(suffix) || target.length - suffix.length < 3) continue
             val candidate = index.wordsByStem[target.dropLast(suffix.length)] ?: continue
             return candidate
@@ -84,16 +84,46 @@ internal object TranslationAutoCorrector {
 
 private object WeightedDamerau {
     private val similarPairs = mapOf(
-        "ru" to listOf("её", "ий", "оа", "ьъ", "щш", "тд", "кг", "бп", "зс", "фв"),
-        "az" to listOf("əae", "xh", "qk", "ıi", "öo", "üu", "şs", "çc", "ğg"),
-        "tr" to listOf("ıi", "öo", "üu", "şs", "çc", "ğg", "âa", "îi", "ûu"),
+        "ru" to listOf("оа", "ьъ", "щш", "тд", "кг", "бп", "зс", "фв"),
+        "az" to listOf("əae", "xh", "qk", "ıi"),
+        "tr" to listOf("ıi"),
         "en" to listOf("ck", "cs", "ks", "yi"),
-        "de" to listOf("äa", "öo", "üu", "ßs", "dt", "fv", "ck")
+        "de" to listOf("ßs", "dt", "fv", "ck")
     )
+
+    private val similarPairCodes: Map<String, Set<Int>> = similarPairs.mapValues { (_, groups) ->
+        buildSet {
+            for (group in groups) {
+                for (i in group.indices) {
+                    for (j in group.indices) {
+                        if (i != j) add((group[i].code shl 16) or group[j].code)
+                    }
+                }
+            }
+        }
+    }
+
+    private val rowBuffer = ThreadLocal<Array<DoubleArray>>()
+
+    private fun borrowMatrix(neededRows: Int, neededCols: Int): Array<DoubleArray> {
+        val existing = rowBuffer.get()
+        val matrix = if (existing != null && existing.size >= neededRows && existing[0].size >= neededCols) {
+            existing
+        } else {
+            val r = maxOf(neededRows, existing?.size ?: 0, 32)
+            val c = maxOf(neededCols, existing?.firstOrNull()?.size ?: 0, 32)
+            Array(r) { DoubleArray(c) }.also { rowBuffer.set(it) }
+        }
+        for (i in 0 until neededRows) {
+            java.util.Arrays.fill(matrix[i], 0, neededCols, Double.POSITIVE_INFINITY)
+        }
+        return matrix
+    }
 
     fun distance(a: String, b: String, lang: String, limit: Double): Double {
         if (kotlin.math.abs(a.length - b.length) > limit) return Double.POSITIVE_INFINITY
-        val rows = Array(a.length + 1) { DoubleArray(b.length + 1) { Double.POSITIVE_INFINITY } }
+        val rows = borrowMatrix(a.length + 1, b.length + 1)
+        val pairCodes = similarPairCodes[lang]
         rows[0][0] = 0.0
         for (i in 0..a.length) {
             val start = (i - limit.toInt() - 1).coerceAtLeast(0)
@@ -108,7 +138,7 @@ private object WeightedDamerau {
                 if (i < a.length && j < b.length) {
                     val cost = when {
                         a[i] == b[j] -> 0.0
-                        similar(a[i], b[j], lang) -> 0.5
+                        pairCodes != null && pairCodes.contains((a[i].code shl 16) or b[j].code) -> 0.5
                         else -> 1.0
                     }
                     rows[i + 1][j + 1] = minOf(rows[i + 1][j + 1], current + cost)
@@ -128,7 +158,4 @@ private object WeightedDamerau {
 
     private fun deletionCost(value: String, index: Int, lang: String): Double =
         if (lang == "en" && index > 0 && value[index] == value[index - 1] && value[index].isLetter()) 0.5 else 1.0
-
-    private fun similar(a: Char, b: Char, lang: String): Boolean =
-        similarPairs[lang].orEmpty().any { a in it && b in it }
 }
