@@ -73,6 +73,7 @@ internal object QuranVerseQueries {
                 }
             }
         }
+        originalCounts.clear()
         val words = counts.map { (normalized, frequency) ->
             val form = originals[normalized].orEmpty()
             IndexedWord(

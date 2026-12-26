@@ -12,7 +12,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
+import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleCoroutineScope
+import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -51,7 +53,19 @@ object VerseContextActions {
         val popup = PopupMenu(popupContext, anchor.view)
         populateMenu(popup, row)
 
-        popup.setOnDismissListener { anchor.remove() }
+        val lifecycle = (activity as? LifecycleOwner)?.lifecycle
+        val lifecycleObserver = object : DefaultLifecycleObserver {
+            override fun onDestroy(owner: LifecycleOwner) {
+                popup.dismiss()
+                owner.lifecycle.removeObserver(this)
+            }
+        }
+        lifecycle?.addObserver(lifecycleObserver)
+
+        popup.setOnDismissListener {
+            lifecycle?.removeObserver(lifecycleObserver)
+            anchor.remove()
+        }
         popup.setOnMenuItemClickListener { item ->
             handleMenuAction(activity, row, scope, onBookmarkChanged, item.itemId)
         }

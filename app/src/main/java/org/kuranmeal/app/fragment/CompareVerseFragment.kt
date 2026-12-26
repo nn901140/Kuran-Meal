@@ -87,6 +87,7 @@ class CompareVerseFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        binding.compareVersesTabView.adapter = null
         super.onDestroyView()
         _binding = null
     }

@@ -72,6 +72,7 @@ class SettingsActivity : AppCompatActivity() {
             super.onDisplayPreferenceDialog(preference)
             val anchor = view ?: return
             anchor.post {
+                if (!isAdded) return@post
                 val shown = parentFragmentManager.findFragmentByTag(
                     "androidx.preference.PreferenceFragment.DIALOG"
                 ) as? DialogFragment ?: return@post

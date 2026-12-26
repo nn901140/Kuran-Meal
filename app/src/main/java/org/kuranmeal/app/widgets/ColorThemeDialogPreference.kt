@@ -20,9 +20,17 @@ class ColorThemeDialogPreference @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : Preference(context, attrs) {
 
+    private var activeDialog: AlertDialog? = null
+
     override fun onAttached() {
         super.onAttached()
         updateSummary()
+    }
+
+    override fun onDetached() {
+        activeDialog?.dismiss()
+        activeDialog = null
+        super.onDetached()
     }
 
     fun updateSummary() {
@@ -128,6 +136,7 @@ class ColorThemeDialogPreference @JvmOverloads constructor(
         tabOther.setOnClickListener { selectTab(false) }
         selectTab(true)
 
+        activeDialog?.dismiss()
         val dialog = AlertDialog.Builder(context)
             .setView(view)
             .setPositiveButton(R.string.string_btn_ok) { _, _ ->
@@ -140,6 +149,8 @@ class ColorThemeDialogPreference @JvmOverloads constructor(
             }
             .setNegativeButton(R.string.string_btn_cancel, null)
             .create()
+        dialog.setOnDismissListener { if (activeDialog === dialog) activeDialog = null }
+        activeDialog = dialog
         EdgeToEdgeHelper.applyDialogInsets(dialog)
         dialog.show()
     }

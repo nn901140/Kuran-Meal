@@ -30,7 +30,7 @@ class AyahAdapter(
 ) : RecyclerView.Adapter<AyahAdapter.ViewHolder>() {
 
     /** Снимок настроек: читается один раз, а не на каждую строку. */
-    private data class Style(
+    internal data class Style(
         val textColor: Int,
         val textSize: Float,
         val arabicTextSize: Float,
@@ -86,11 +86,19 @@ class AyahAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = AyahRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding)
+        return ViewHolder(binding, screenWidthPx)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(items[position])
+        val row = items[position]
+        val st = style ?: readStyle(holder.itemView.context).also { style = it }
+        val base: CharSequence = if (row.isTransliteration) translitFor(row) else row.text
+        holder.bind(row, st, base, textFormatter, onLongClick)
+    }
+
+    override fun onViewRecycled(holder: ViewHolder) {
+        holder.clearCallbacks()
+        super.onViewRecycled(holder)
     }
 
     override fun getItemCount(): Int = items.size
@@ -135,12 +143,16 @@ class AyahAdapter(
             old[oldPos] == new[newPos]
     }
 
-    inner class ViewHolder(private val binding: AyahRowBinding) :
-        RecyclerView.ViewHolder(binding.root) {
+    class ViewHolder(
+        private val binding: AyahRowBinding,
+        screenWidthPx: Int
+    ) : RecyclerView.ViewHolder(binding.root) {
 
         private var lastRawX = 0f
         private var lastRawY = 0f
         private var appliedStyle: Style? = null
+        private var boundItem: AyahRow? = null
+        private var longClickHandler: ((anchor: View, item: AyahRow, rawX: Float, rawY: Float) -> Unit)? = null
 
         private val density = binding.root.resources.displayMetrics.density
         private val marginH = (2 * density).toInt()
@@ -163,16 +175,27 @@ class AyahAdapter(
                 false
             }
             binding.root.setOnLongClickListener { view ->
-                val item = items.getOrNull(bindingAdapterPosition)
-                    ?: return@setOnLongClickListener false
-                onLongClick(view, item, lastRawX, lastRawY)
+                val item = boundItem ?: return@setOnLongClickListener false
+                val handler = longClickHandler ?: return@setOnLongClickListener false
+                handler(view, item, lastRawX, lastRawY)
                 true
             }
         }
 
-        fun bind(row: AyahRow) {
-            val ctx = binding.root.context
-            val st = style ?: readStyle(ctx).also { style = it }
+        fun clearCallbacks() {
+            boundItem = null
+            longClickHandler = null
+        }
+
+        internal fun bind(
+            row: AyahRow,
+            st: Style,
+            base: CharSequence,
+            textFormatter: AyahTextFormatter,
+            onLongClick: (anchor: View, item: AyahRow, rawX: Float, rawY: Float) -> Unit
+        ) {
+            boundItem = row
+            longClickHandler = onLongClick
 
             if (appliedStyle !== st) {
                 binding.tvTranslationTitle.setTextSize(
@@ -191,12 +214,10 @@ class AyahAdapter(
                 binding.tvTranslationText.visibility = View.GONE
                 binding.wordByWordContainer.visibility = View.VISIBLE
                 val delimiter = if (row.isEnglishWordByWord) "\n" else "@"
-                renderWordByWord(row, st, delimiter)
+                renderWordByWord(row, st, delimiter, textFormatter)
             } else {
                 binding.wordByWordContainer.visibility = View.GONE
                 binding.tvTranslationText.visibility = View.VISIBLE
-
-                val base: CharSequence = if (row.isTransliteration) translitFor(row) else row.text
 
                 if (row.isArabic) {
                     binding.tvTranslationText.setTextSize(TypedValue.COMPLEX_UNIT_SP, st.arabicTextSize)
@@ -233,10 +254,14 @@ class AyahAdapter(
                 for (c in 0 until rowLayout.childCount) {
                     val v = rowLayout.getChildAt(c)
                     val tag = v.tag
-                    if (tag is PairViews) freePairs.add(tag) else freeSpacers.add(v)
+                    if (tag is PairViews) {
+                        if (freePairs.size < MAX_POOLED_PAIRS) freePairs.add(tag)
+                    } else if (freeSpacers.size < MAX_POOLED_PAIRS) {
+                        freeSpacers.add(v)
+                    }
                 }
                 rowLayout.removeAllViews()
-                freeRows.add(rowLayout)
+                if (freeRows.size < MAX_POOLED_ROWS) freeRows.add(rowLayout)
             }
             container.removeAllViews()
         }
@@ -298,7 +323,12 @@ class AyahAdapter(
             currentRowPairs.clear()
         }
 
-        private fun renderWordByWord(row: AyahRow, st: Style, delimiter: String) {
+        private fun renderWordByWord(
+            row: AyahRow,
+            st: Style,
+            delimiter: String,
+            textFormatter: AyahTextFormatter
+        ) {
             val ctx = binding.root.context
             val tokens = row.wordByWordTokens ?: row.text.split(delimiter)
             val meaningSize = (st.textSize - 2.5f).coerceAtLeast(10f)
@@ -350,6 +380,11 @@ class AyahAdapter(
             }
             flushRow(ctx, isLastRow = true)
         }
+    }
+
+    private companion object {
+        const val MAX_POOLED_PAIRS = 120
+        const val MAX_POOLED_ROWS = 30
     }
 
 }

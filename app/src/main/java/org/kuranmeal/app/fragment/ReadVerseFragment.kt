@@ -117,6 +117,7 @@ class ReadVerseFragment : Fragment() {
     }
 
     override fun onDestroyView() {
+        binding.readVersesTabView.adapter = null
         super.onDestroyView()
         _binding = null
     }

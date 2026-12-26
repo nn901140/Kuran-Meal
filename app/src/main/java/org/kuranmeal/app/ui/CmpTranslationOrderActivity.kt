@@ -41,6 +41,7 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
     private lateinit var activeAdapter: ActiveOrderAdapter
     private lateinit var inactiveAdapter: InactiveOrderAdapter
     private lateinit var itemTouchHelper: ItemTouchHelper
+    private var resetDialog: AlertDialog? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -70,6 +71,12 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
         }
     }
 
+    override fun onDestroy() {
+        resetDialog?.dismiss()
+        resetDialog = null
+        super.onDestroy()
+    }
+
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menuInflater.inflate(R.menu.cmp_translation_order_menu, menu)
         return true
@@ -90,6 +97,7 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
     }
 
     private fun showResetConfirmationDialog() {
+        resetDialog?.dismiss()
         val dialog = AlertDialog.Builder(this)
             .setTitle(R.string.cmp_order_reset_dialog_title)
             .setMessage(R.string.cmp_order_reset_dialog_message)
@@ -99,6 +107,8 @@ class CmpTranslationOrderActivity : AppCompatActivity() {
             }
             .setNegativeButton(R.string.cmp_order_reset_dialog_cancel, null)
             .create()
+        dialog.setOnDismissListener { if (resetDialog === dialog) resetDialog = null }
+        resetDialog = dialog
         EdgeToEdgeHelper.applyDialogInsets(dialog)
         dialog.show()
     }
