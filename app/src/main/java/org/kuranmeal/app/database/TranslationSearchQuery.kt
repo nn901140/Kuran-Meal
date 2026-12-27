@@ -69,9 +69,9 @@ internal object TranslationSearchQuery {
     ): Int? {
         if (query.isEmpty() || words.isEmpty()) return null
         if (searchType == Constants.SearchTypes.EXACT_PHRASE) {
-            if (!text.contains(query)) return null
-            var count = 0
             var idx = text.indexOf(query)
+            if (idx < 0) return null
+            var count = 0
             while (idx >= 0) {
                 count++
                 idx = text.indexOf(query, idx + query.length)

@@ -96,11 +96,6 @@
     <string name="cmp_order_reset_dialog_confirm">Zurücksetzen</string>
     <string name="cmp_order_reset_dialog_cancel">Abbrechen</string>
 
-    <string name="msg_bookmarked">Zu Favoriten hinzugefügt</string>
-    <string name="msg_unbookmarked">Aus Favoriten entfernt</string>
-    <string name="msg_copied">In die Zwischenablage kopiert</string>
-    <string name="msg_last_read_saved">Lesestelle gespeichert</string>
-    <string name="msg_enter_search_word">Bitte Suchbegriff eingeben</string>
     <string name="msg_no_bookmarks">Noch keine Lieblingsverse</string>
     <string name="msg_searching">Suche läuft…</string>
 
@@ -124,7 +119,6 @@
     <string name="goto_quick_hint">2:255, Baqara, Yasin…</string>
     <string name="goto_quick_help">Zahlen als Ziffern oder Wörter in beliebiger Reihenfolge eingeben:\n5:6 oder 5 6\nSure 5 Vers 6 / 5. Sure 6. Vers\nVers 6 Sure 5 / 6. Vers 5. Sure\nfünf sechs = Sure 5, Vers 6\nSure fünf Vers sechs / Vers sechs Sure fünf\nfünfundzwanzig Vers sechs</string>
     <string name="goto_open_ayah_btn">Vers öffnen</string>
-    <string name="msg_verse_not_found">Sure oder Vers nicht gefunden</string>
     <string name="dialog_colors_scope_note">Startbildschirm und Lesebildschirm</string>
     <string name="ui_theme_section_title">Suche und Gehe zu Vers</string>
 </resources>

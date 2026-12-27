@@ -96,11 +96,6 @@
     <string name="cmp_order_reset_dialog_confirm">Sıfırla</string>
     <string name="cmp_order_reset_dialog_cancel">Ləğv et</string>
 
-    <string name="msg_bookmarked">Seçilmişlərə əlavə edildi</string>
-    <string name="msg_unbookmarked">Seçilmişlərdən silindi</string>
-    <string name="msg_copied">Buferə kopyalandı</string>
-    <string name="msg_last_read_saved">Son oxunan yer yadda saxlanıldı</string>
-    <string name="msg_enter_search_word">Axtarış sözü daxil edin</string>
     <string name="msg_no_bookmarks">Hələ seçilmiş ayə yoxdur</string>
     <string name="msg_searching">Axtarılır…</string>
 
@@ -124,7 +119,6 @@
     <string name="goto_quick_hint">2:255, Bəqərə, Yasin…</string>
     <string name="goto_quick_help">Rəqəmləri sözlə və ya rəqəmlə, istənilən ardıcıllıqda yazın:\n5:6 və ya 5 6\nsurə 5 ayə 6 / 5 surə 6 ayə\nayə 6 surə 5 / 6 ayə 5 surə\nbeş altı = surə 5, ayə 6\nsurə beş ayə altı / ayə altı surə beş\notuz beş ayə altı</string>
     <string name="goto_open_ayah_btn">Ayəni aç</string>
-    <string name="msg_verse_not_found">Surə və ya ayə tapılmadı</string>
     <string name="dialog_colors_scope_note">Əsas ekran və oxuma ekranı</string>
     <string name="ui_theme_section_title">Axtarış və ayəyə keçid</string>
 </resources>

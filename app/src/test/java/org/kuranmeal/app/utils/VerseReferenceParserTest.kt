@@ -1,7 +1,6 @@
 package org.kuranmeal.app.utils
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VerseReferenceParserTest {
@@ -63,7 +62,11 @@ class VerseReferenceParserTest {
         assertEquals(ParsedVerseRef(2, 255), parse("2:255"))
         assertEquals(ParsedVerseRef(2, 255), parse("2 255"))
         assertEquals(ParsedVerseRef(18, 1), parse("18"))
-        assertNull(parse("2:999"))
+        assertEquals(ParsedVerseRef(2, 286), parse("2:999"))
+        assertEquals(ParsedVerseRef(1, 7), parse("1:10"))
+        assertEquals(ParsedVerseRef(1, 1), parse("1:0"))
+        assertEquals(ParsedVerseRef(114, 1), parse("116"))
+        assertEquals(ParsedVerseRef(114, 6), parse("116:10"))
     }
 
     @Test

@@ -40,6 +40,7 @@ object QuranDatabaseManager {
     private var pendingSettingsJob: Job? = null
     private val activeDbUses = ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
     private val pendingUnloads = ConcurrentHashMap.newKeySet<String>()
+    private val dbLifecycleLocks = ConcurrentHashMap<String, Any>()
     private val dbPool = ConcurrentHashMap<String, SQLiteDatabase>()
 
     private data class ComparisonCacheKey(
@@ -77,14 +78,22 @@ object QuranDatabaseManager {
     @Volatile
     private var cachedAsmaulHusna: List<PhraseDO>? = null
 
+    private fun dbLockFor(dbName: String): Any = dbLifecycleLocks.getOrPut(dbName) { Any() }
+
     private inline fun <T> withDbInUse(dbName: String, block: () -> T): T {
+        val lock = dbLockFor(dbName)
         val counter = activeDbUses.getOrPut(dbName) { java.util.concurrent.atomic.AtomicInteger(0) }
-        counter.incrementAndGet()
+        synchronized(lock) {
+            counter.incrementAndGet()
+        }
         return try {
             block()
         } finally {
-            val remaining = counter.decrementAndGet()
-            if (remaining <= 0 && pendingUnloads.remove(dbName)) {
+            val shouldClose = synchronized(lock) {
+                val remaining = counter.decrementAndGet()
+                remaining <= 0 && pendingUnloads.remove(dbName)
+            }
+            if (shouldClose) {
                 closeAndOptionallyDelete(lastAppContext, dbName, deleteFile = true)
             }
         }
@@ -94,45 +103,64 @@ object QuranDatabaseManager {
     private var lastAppContext: Context? = null
 
     private fun closeAndOptionallyDelete(context: Context?, dbName: String, deleteFile: Boolean) {
-        synchronized(dbPool) {
-            listOf("$dbName:true", "$dbName:false").forEach { key ->
-                dbPool.remove(key)?.let { db ->
-                    if (db.isOpen) {
-                        try {
-                            db.close()
-                        } catch (_: Exception) {
+        synchronized(dbLockFor(dbName)) {
+            synchronized(dbPool) {
+                listOf("$dbName:true", "$dbName:false").forEach { key ->
+                    dbPool.remove(key)?.let { db ->
+                        if (db.isOpen) {
+                            try {
+                                db.close()
+                            } catch (_: Exception) {
+                            }
                         }
                     }
                 }
             }
+            TranslationDatabaseFiles.onDatabaseClosed(context, dbName, deleteFile)
         }
-        TranslationDatabaseFiles.onDatabaseClosed(context, dbName, deleteFile)
     }
 
     fun unloadTranslationDb(context: Context, dbName: String, deleteFile: Boolean = true) {
         val appCtx = context.applicationContext
         lastAppContext = appCtx
-        val inUse = activeDbUses[dbName]?.get() ?: 0
-        if (inUse > 0) {
-            if (deleteFile) {
-                pendingUnloads.add(dbName)
+        synchronized(dbLockFor(dbName)) {
+            val inUse = activeDbUses[dbName]?.get() ?: 0
+            if (inUse > 0) {
+                if (deleteFile) {
+                    pendingUnloads.add(dbName)
+                }
+            } else {
+                pendingUnloads.remove(dbName)
+                closeAndOptionallyDelete(appCtx, dbName, deleteFile)
             }
-            return
         }
-        pendingUnloads.remove(dbName)
-        closeAndOptionallyDelete(appCtx, dbName, deleteFile)
     }
 
     private fun openDb(context: Context, dbName: String, readOnly: Boolean): SQLiteDatabase {
         val key = "$dbName:$readOnly"
-        dbPool[key]?.let { existing ->
-            if (existing.isOpen) return existing
+        val isTranslationDb = dbName != Constants.INFO_DB_NAME && dbName != Constants.BOOKMARK_DB_NAME
+        if (!isTranslationDb) {
+            dbPool[key]?.let { existing ->
+                if (existing.isOpen) return existing
+            }
+            return openDbLocked(context, dbName, key, readOnly)
         }
 
-        if (dbName != Constants.INFO_DB_NAME && dbName != Constants.BOOKMARK_DB_NAME) {
+        synchronized(dbLockFor(dbName)) {
+            dbPool[key]?.let { existing ->
+                if (existing.isOpen) return existing
+            }
             TranslationDatabaseFiles.prepareTranslationDb(context, dbName)
+            return openDbLocked(context, dbName, key, readOnly)
         }
+    }
 
+    private fun openDbLocked(
+        context: Context,
+        dbName: String,
+        key: String,
+        readOnly: Boolean
+    ): SQLiteDatabase {
         synchronized(dbPool) {
             dbPool[key]?.let { existing ->
                 if (existing.isOpen) return existing
@@ -657,6 +685,18 @@ object QuranDatabaseManager {
         result
     }
 
+    private fun unloadIfUnused(context: Context, tr: TranslationDO, deleteFile: Boolean) {
+        val activeReadId = cachedInfo?.activeTranslationForRead ?: getInfoRowSync(context).activeTranslationForRead
+        if (!tr.isActive && tr.id != activeReadId) {
+            unloadTranslationDb(context, tr.dbFileName, deleteFile = deleteFile)
+        }
+    }
+
+    suspend fun releaseUnusedTranslation(context: Context, tr: TranslationDO) = withContext(Dispatchers.IO) {
+        if (!initialized) return@withContext
+        unloadIfUnused(context, tr, deleteFile = true)
+    }
+
     suspend fun searchWord(
         context: Context,
         tr: TranslationDO,
@@ -669,29 +709,26 @@ object QuranDatabaseManager {
         val trimmed = rawQuery.trim()
         if (trimmed.isEmpty()) return@withContext emptyList()
 
-        val info = getInfoRowSync(context)
-        val result = withDbInUse(tr.dbFileName) {
-            val db = openDb(context, tr.dbFileName, readOnly = true)
-            TranslationSearchQuery.findMatches(db, tr, trimmed, suraNumber, searchType)
-                .map { match ->
-                    val suraName = suraNames.getOrElse(match.sura - 1) { "" }
-                    buildAyahRow(
-                        tr = tr,
-                        suraNo = match.sura,
-                        verseNo = match.ayah,
-                        title = "${match.sura}:${match.ayah} $suraName",
-                        text = match.text,
-                        viewMode = Constants.SEARCH_VIEW_MODE,
-                        searchWord = trimmed
-                    )
-                }
+        try {
+            withDbInUse(tr.dbFileName) {
+                val db = openDb(context, tr.dbFileName, readOnly = true)
+                TranslationSearchQuery.findMatches(db, tr, trimmed, suraNumber, searchType)
+                    .map { match ->
+                        val suraName = suraNames.getOrElse(match.sura - 1) { "" }
+                        buildAyahRow(
+                            tr = tr,
+                            suraNo = match.sura,
+                            verseNo = match.ayah,
+                            title = "${match.sura}:${match.ayah} $suraName",
+                            text = match.text,
+                            viewMode = Constants.SEARCH_VIEW_MODE,
+                            searchWord = trimmed
+                        )
+                    }
+            }
+        } finally {
+            unloadIfUnused(context, tr, deleteFile = false)
         }
-
-        if (!tr.isActive && tr.id != info.activeTranslationForRead) {
-            unloadTranslationDb(context, tr.dbFileName, deleteFile = false)
-        }
-
-        result
     }
 
     suspend fun autoCorrectSearchQuery(
@@ -702,8 +739,12 @@ object QuranDatabaseManager {
         ensureInitialized(context)
         if (rawQuery.isBlank()) return@withContext rawQuery
         val locale = resolveLocaleForLanguage(tr.language)
-        val index = getOrBuildWordIndex(context, tr, locale)
-        TranslationAutoCorrector.correctQuery(rawQuery, locale, index)
+        try {
+            val index = getOrBuildWordIndex(context, tr, locale)
+            TranslationAutoCorrector.correctQuery(rawQuery, locale, index)
+        } finally {
+            unloadIfUnused(context, tr, deleteFile = false)
+        }
     }
 
     private fun getOrBuildWordIndex(context: Context, tr: TranslationDO, locale: Locale): TranslationWordIndex {

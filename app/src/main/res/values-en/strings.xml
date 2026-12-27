@@ -96,11 +96,6 @@
     <string name="cmp_order_reset_dialog_confirm">Reset</string>
     <string name="cmp_order_reset_dialog_cancel">Cancel</string>
 
-    <string name="msg_bookmarked">Added to favorites</string>
-    <string name="msg_unbookmarked">Removed from favorites</string>
-    <string name="msg_copied">Copied to clipboard</string>
-    <string name="msg_last_read_saved">Last read point saved</string>
-    <string name="msg_enter_search_word">Please enter a search word</string>
     <string name="msg_no_bookmarks">No favorite verses yet</string>
     <string name="msg_searching">Searching…</string>
 
@@ -124,7 +119,6 @@
     <string name="goto_quick_hint">2:255, Baqarah, Yasin…</string>
     <string name="goto_quick_help">Enter numbers as digits or words, in any order:\n5:6 or 5 6\nsurah 5 ayah 6 / 5 surah 6 ayah\nayah 6 surah 5 / 6 ayah 5 surah\nfive six = surah 5, ayah 6\nsurah five ayah six / ayah six surah five\ntwenty five ayah six</string>
     <string name="goto_open_ayah_btn">Open verse</string>
-    <string name="msg_verse_not_found">Surah or verse not found</string>
     <string name="dialog_colors_scope_note">Main screen and reading screen</string>
     <string name="ui_theme_section_title">Search and go to verse</string>
 </resources>

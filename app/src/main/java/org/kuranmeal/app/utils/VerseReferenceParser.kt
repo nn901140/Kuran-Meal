@@ -67,7 +67,7 @@ object VerseReferenceParser {
         "семнадцать" to 17, "восемнадцать" to 18, "девятнадцать" to 19,
         "двадцать" to 20, "тридцать" to 30, "сорок" to 40, "пятьдесят" to 50,
         "шестьдесят" to 60, "семьдесят" to 70, "восемьдесят" to 80, "девяносто" to 90,
-        "сто" to 100
+        "сто" to 100, "двести" to 200
     )
     private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)(?:[\\s\\-]*(?:sten|ste|ten|te|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü|th|st|nd|rd|ая|ый|ий|ой|я|й|е)\\b|\\.(?=\\s|$))", RegexOption.IGNORE_CASE)
     private val FILLER_REGEX = Regex("\\b(?:" + (SURA_LABELS + AYAH_LABELS + EXTRA_FILLERS).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")\\b")
@@ -418,29 +418,22 @@ object VerseReferenceParser {
         return validRef(sura, ayah)
     }
 
-    private fun validRef(sura: Int, ayah: Int): ParsedVerseRef? {
-        if (sura !in 1..Constants.SURAS_COUNT) return null
-        val maxAyah = QuranInfo.getNumAyahs(sura)
-        return if (ayah in 1..maxAyah) ParsedVerseRef(sura, ayah) else null
+    private fun validRef(sura: Int, ayah: Int): ParsedVerseRef {
+        val clampedSura = sura.coerceIn(1, Constants.SURAS_COUNT)
+        val maxAyah = QuranInfo.getNumAyahs(clampedSura)
+        return ParsedVerseRef(clampedSura, ayah.coerceIn(1, maxAyah))
     }
 
     private fun parseDirectNumeric(text: String): ParsedVerseRef? {
         REF_PAIR_REGEX.matchEntire(text)?.let { m ->
             val sura = m.groupValues[1].toIntOrNull() ?: return null
             val ayah = m.groupValues[2].toIntOrNull() ?: return null
-            if (sura in 1..Constants.SURAS_COUNT) {
-                val maxAyah = QuranInfo.getNumAyahs(sura)
-                if (ayah in 1..maxAyah) return ParsedVerseRef(sura, ayah)
-            }
-            return null
+            return validRef(sura, ayah)
         }
 
         SURA_ONLY_REGEX.matchEntire(text)?.let { m ->
             val sura = m.groupValues[1].toIntOrNull() ?: return null
-            if (sura in 1..Constants.SURAS_COUNT) {
-                return ParsedVerseRef(sura, 1)
-            }
-            return null
+            return validRef(sura, 1)
         }
         return null
     }
@@ -464,13 +457,13 @@ object VerseReferenceParser {
             .replace("'", "")
             .replace("’", "")
             .replace("-", " ")
-            .replace(Regex("\\s+"), " ")
+            .replace(WHITESPACE_REGEX, " ")
             .trim()
 
     private fun stripFillersAndPrefix(value: String): String =
         normalizeBasic(value)
             .replace(FILLER_REGEX, " ")
-            .replace(Regex("\\s+"), " ")
+            .replace(WHITESPACE_REGEX, " ")
             .trim()
             .replace(PREFIX_REGEX, "")
             .trim()
@@ -481,6 +474,7 @@ object VerseReferenceParser {
         return if (stripped.length >= 3) stripped else value
     }
 
+    private val WHITESPACE_REGEX = Regex("\\s+")
     private val ARABIC_DIACRITICS_REGEX = Regex("\\p{M}+")
 
     private fun normalizeArabic(value: String): String =

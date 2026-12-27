@@ -48,20 +48,34 @@ internal object TranslationAutoCorrector {
             target.length <= 14 -> 5.0
             else -> 6.0
         }
-        return index.wordsByLength.asSequence()
-            .filter { (length, _) -> kotlin.math.abs(length - target.length) <= maxDistance }
-            .flatMap { it.value.asSequence() }
-            .mapNotNull { candidate ->
-                if (candidate.normalized == target) return@mapNotNull null
+        val targetFirstChar = target.firstOrNull()
+        var bestWord: IndexedWord? = null
+        var bestDistance = Double.POSITIVE_INFINITY
+        var bestFirstCharMatch = false
+        var bestFrequency = Int.MIN_VALUE
+
+        for ((length, bucket) in index.wordsByLength) {
+            if (kotlin.math.abs(length - target.length) > maxDistance) continue
+            for (candidate in bucket) {
+                if (candidate.normalized == target) continue
                 val distance = WeightedDamerau.distance(target, candidate.normalized, lang, maxDistance)
-                if (distance <= maxDistance) candidate to distance else null
+                if (distance > maxDistance) continue
+                val firstCharMatch = candidate.normalized.firstOrNull() == targetFirstChar
+                val isBetter = when {
+                    bestWord == null -> true
+                    distance != bestDistance -> distance < bestDistance
+                    firstCharMatch != bestFirstCharMatch -> firstCharMatch
+                    else -> candidate.frequency > bestFrequency
+                }
+                if (isBetter) {
+                    bestWord = candidate
+                    bestDistance = distance
+                    bestFirstCharMatch = firstCharMatch
+                    bestFrequency = candidate.frequency
+                }
             }
-            .sortedWith(
-                compareBy<Pair<IndexedWord, Double>> { it.second }
-                    .thenByDescending { it.first.normalized.firstOrNull() == target.firstOrNull() }
-                    .thenByDescending { it.first.frequency }
-            )
-            .firstOrNull()?.first
+        }
+        return bestWord
     }
 
     private fun findByStem(target: String, lang: String, index: TranslationWordIndex): IndexedWord? {
@@ -75,9 +89,8 @@ internal object TranslationAutoCorrector {
     }
 
     fun stem(word: String, lang: String): String {
-        val suffix = suffixes[lang].orEmpty().asSequence()
-            .filter { word.endsWith(it) && word.length - it.length >= 3 }
-            .maxByOrNull(String::length)
+        val suffix = suffixes[lang].orEmpty()
+            .firstOrNull { word.endsWith(it) && word.length - it.length >= 3 }
         return if (suffix == null) word else word.dropLast(suffix.length)
     }
 }

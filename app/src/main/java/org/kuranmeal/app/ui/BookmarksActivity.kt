@@ -44,15 +44,21 @@ class BookmarksActivity : AppCompatActivity() {
     private fun loadBookmarks() {
         lifecycleScope.launch {
             val suraNames = resources.getStringArray(R.array.sura_names)
+            val translationsById = QuranDatabaseManager.getAllTranslations(this@BookmarksActivity)
+                .associateBy { it.id }
             val bookmarks = QuranDatabaseManager.getBookmarks(this@BookmarksActivity)
             val rows = bookmarks.map { b ->
                 val suraName = suraNames.getOrElse(b.suraNo - 1) { "" }
+                val dbFileName = translationsById[b.translatorId]?.dbFileName
                 AyahRow(
                     title = "${b.suraNo}:${b.verseNo} $suraName / ${b.translator}",
                     text = b.text,
-                    isArabic = false,
+                    isArabic = dbFileName == Constants.ARABIC_ORIGINAL_DB_NAME,
                     suraNo = b.suraNo,
                     verseNo = b.verseNo,
+                    isTransliteration = dbFileName == Constants.TURKISH_TRANSLITERATION_DB_NAME,
+                    isEnglishWordByWord = dbFileName == Constants.ENGLISH_WORDBYWORD_TRANSLATION_DB_NAME,
+                    isTurkishWordByWord = dbFileName == Constants.TURKISH_WORDBYWORD_TRANSLATION_DB_NAME,
                     viewMode = Constants.BOOKMARK_VIEW_MODE,
                     translatorId = b.translatorId,
                     translator = b.translator,

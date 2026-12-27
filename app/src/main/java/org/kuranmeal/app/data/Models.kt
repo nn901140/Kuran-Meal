@@ -2,7 +2,7 @@ package org.kuranmeal.app.data
 
 data class AyahRow(
     val title: String = "",
-    var text: String = "",
+    val text: String = "",
     val isArabic: Boolean = false,
     val suraNo: Int = 1,
     val verseNo: Int = 1,

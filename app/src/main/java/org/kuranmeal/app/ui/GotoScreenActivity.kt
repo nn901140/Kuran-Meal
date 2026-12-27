@@ -3,7 +3,6 @@ package org.kuranmeal.app.ui
 import android.content.res.Configuration
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
@@ -153,7 +152,6 @@ class GotoScreenActivity : BaseThemedActivity() {
                     )
                 }
                 if (parsed == null) {
-                    Toast.makeText(this@GotoScreenActivity, R.string.msg_verse_not_found, Toast.LENGTH_SHORT).show()
                     return@launch
                 }
                 applyParsedSelection(parsed.sura, parsed.ayah)

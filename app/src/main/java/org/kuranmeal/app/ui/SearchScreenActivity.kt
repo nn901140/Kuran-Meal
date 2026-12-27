@@ -3,7 +3,6 @@ package org.kuranmeal.app.ui
 import android.content.Intent
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
-import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.lifecycle.lifecycleScope
@@ -113,13 +112,11 @@ class SearchScreenActivity : BaseThemedActivity() {
     private fun triggerSearch() {
         val query = binding.searchedWordsTextInput.text.toString().trim()
         if (query.isEmpty()) {
-            Toast.makeText(this, R.string.msg_enter_search_word, Toast.LENGTH_SHORT).show()
             return
         }
 
         val tr = selectedTranslator()
         if (tr == null) {
-            Toast.makeText(this, R.string.msg_searching, Toast.LENGTH_SHORT).show()
             return
         }
         val sura = suraDropdown.getSelectedIndex()

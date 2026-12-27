@@ -6,7 +6,6 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentStatePagerAdapter
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
@@ -15,7 +14,6 @@ import org.kuranmeal.app.databinding.ReadTabMainBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranPageNavigation
 import org.kuranmeal.app.ui.helper.PagerTitleStyleHelper
-import kotlinx.coroutines.launch
 
 class ReadVerseTabActivity : AppCompatActivity() {
 
@@ -45,26 +43,10 @@ class ReadVerseTabActivity : AppCompatActivity() {
         shouldScrollToInitial = savedInstanceState?.getBoolean(STATE_SCROLL, false)
             ?: intent.getBooleanExtra(QuranPageNavigation.EXTRA_LAST_READ_SELECTED, false)
 
-        val cachedInfo = QuranDatabaseManager.getCachedInfoRow()
-        if (cachedInfo != null &&
-            QuranDatabaseManager.getCachedWholeSura(
-                initialSuraNumber,
-                cachedInfo.activeTranslationForRead
-            ) != null
-        ) {
-            activeTranslationId = cachedInfo.activeTranslationForRead
-            setupPager()
-        } else {
-            lifecycleScope.launch {
-                val info = QuranDatabaseManager.getInfoRow(this@ReadVerseTabActivity)
-                activeTranslationId = info.activeTranslationForRead
-                QuranDatabaseManager.prewarmWholeSura(
-                    this@ReadVerseTabActivity,
-                    initialSuraNumber
-                )
-                setupPager()
-            }
-        }
+        activeTranslationId = savedInstanceState?.getInt(STATE_TRANSLATOR_ID)?.takeIf { it > 0 }
+            ?: QuranDatabaseManager.getCachedInfoRow()?.activeTranslationForRead
+            ?: 0
+        setupPager()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -79,12 +61,14 @@ class ReadVerseTabActivity : AppCompatActivity() {
         outState.putInt(STATE_AYAH, initialAyahNumber)
         outState.putBoolean(STATE_GOTO_BASMALA, if (hasPager) false else initialGotoBasmala)
         outState.putBoolean(STATE_SCROLL, if (hasPager) false else shouldScrollToInitial)
+        outState.putInt(STATE_TRANSLATOR_ID, activeTranslationId)
     }
     companion object {
         private const val STATE_SURA = "state_sura"
         private const val STATE_AYAH = "state_ayah"
         private const val STATE_GOTO_BASMALA = "state_goto_basmala"
         private const val STATE_SCROLL = "state_scroll"
+        private const val STATE_TRANSLATOR_ID = "state_translator_id"
     }
 
     override fun onResume() {

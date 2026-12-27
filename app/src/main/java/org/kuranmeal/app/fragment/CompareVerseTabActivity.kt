@@ -8,12 +8,9 @@ import android.view.MenuItem
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentStatePagerAdapter
-import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
-import kotlinx.coroutines.launch
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
-import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.databinding.CompareTabMainBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranInfo
@@ -58,18 +55,7 @@ class CompareVerseTabActivity : AppCompatActivity() {
         val initialAyah = if (hasBasmala) initialPos else initialPos + 1
         currentInitialAyah = initialAyah
 
-        if (QuranDatabaseManager.getCachedComparison(this, suraNumber, initialAyah) != null) {
-            setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
-        } else {
-            lifecycleScope.launch {
-                QuranDatabaseManager.loadComparisonForVerse(
-                    this@CompareVerseTabActivity,
-                    suraNumber,
-                    initialAyah
-                )
-                setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
-            }
-        }
+        setupPager(suraNumber, hasBasmala, totalAyahs, pageCount, initialPos)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

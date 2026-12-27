@@ -10,6 +10,7 @@ import android.text.style.UnderlineSpan
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.database.QuranDatabaseManager
 import org.kuranmeal.app.database.SearchTextNormalizer
+import java.util.Locale
 
 /** Text-only formatting used by [AyahAdapter]. */
 internal class AyahTextFormatter {
@@ -52,38 +53,57 @@ internal class AyahTextFormatter {
         language: String
     ) {
         val locale = QuranDatabaseManager.resolveLocaleForLanguage(language)
-        val queryWords = SearchTextNormalizer.normalize(query, locale)
+        for ((start, end) in findHighlightRanges(text, query, searchType, locale)) {
+            text.setSpan(
+                ForegroundColorSpan(Color.RED),
+                start,
+                end,
+                Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
+            )
+        }
+    }
+
+    internal fun findHighlightRanges(
+        text: CharSequence,
+        query: String,
+        searchType: Constants.SearchTypes,
+        locale: Locale
+    ): List<Pair<Int, Int>> {
+        val rawQueryWords = SearchTextNormalizer.normalize(query, locale)
             .split(WHITESPACE_REGEX)
             .filter(String::isNotEmpty)
-            .distinct()
-        if (queryWords.isEmpty()) return
+        if (rawQueryWords.isEmpty()) return emptyList()
+
+        val queryWords = if (searchType == Constants.SearchTypes.EXACT_PHRASE) {
+            rawQueryWords
+        } else {
+            rawQueryWords.distinct()
+        }
 
         val tokens = WORD_REGEX.findAll(text).map { match ->
             Triple(match.range.first, match.range.last + 1, SearchTextNormalizer.normalize(match.value, locale))
         }.toList()
+        val ranges = mutableListOf<Pair<Int, Int>>()
         if (searchType == Constants.SearchTypes.EXACT_PHRASE && queryWords.size > 1) {
+            val lastOffset = queryWords.lastIndex
             for (start in 0..tokens.size - queryWords.size) {
-                if (queryWords.indices.all { offset -> tokens[start + offset].third == queryWords[offset] }) {
-                    text.setSpan(
-                        ForegroundColorSpan(Color.RED),
-                        tokens[start].first,
-                        tokens[start + queryWords.lastIndex].second,
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
+                val firstMatches = tokens[start].third.endsWith(queryWords[0])
+                val middleMatches = (1 until lastOffset).all { offset ->
+                    tokens[start + offset].third == queryWords[offset]
+                }
+                val lastMatches = tokens[start + lastOffset].third.startsWith(queryWords[lastOffset])
+                if (firstMatches && middleMatches && lastMatches) {
+                    ranges += tokens[start].first to tokens[start + lastOffset].second
                 }
             }
         } else {
             for ((start, end, word) in tokens) {
                 if (queryWords.any { term -> word.contains(term) }) {
-                    text.setSpan(
-                        ForegroundColorSpan(Color.RED),
-                        start,
-                        end,
-                        Spannable.SPAN_EXCLUSIVE_EXCLUSIVE
-                    )
+                    ranges += start to end
                 }
             }
         }
+        return ranges
     }
 
     private fun replacementFor(character: Char): Char = when (character.code) {

@@ -77,17 +77,24 @@ class ReadVerseFragment : Fragment() {
     }
 
     private fun loadSura() {
-        val cached = QuranDatabaseManager.getCachedWholeSura(
-            suraNumber,
-            translatorId
-        )
-        if (cached != null) {
-            bindSuraRows(cached)
-            return
+        if (translatorId > 0) {
+            val cached = QuranDatabaseManager.getCachedWholeSura(
+                suraNumber,
+                translatorId
+            )
+            if (cached != null) {
+                bindSuraRows(cached)
+                return
+            }
         }
         viewLifecycleOwner.lifecycleScope.launch {
             val ctx = requireContext()
-            val tr = QuranDatabaseManager.getTranslationById(ctx, translatorId)
+            val resolvedTranslatorId = if (translatorId > 0) {
+                translatorId
+            } else {
+                QuranDatabaseManager.getInfoRow(ctx).activeTranslationForRead
+            }
+            val tr = QuranDatabaseManager.getTranslationById(ctx, resolvedTranslatorId)
                 ?: QuranDatabaseManager.getAllTranslations(ctx).firstOrNull()
                 ?: return@launch
 

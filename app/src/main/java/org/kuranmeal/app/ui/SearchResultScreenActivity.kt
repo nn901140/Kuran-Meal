@@ -12,7 +12,9 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.kuranmeal.app.R
 import org.kuranmeal.app.common.Constants
 import org.kuranmeal.app.data.AyahRow
@@ -119,36 +121,42 @@ class SearchResultScreenActivity : AppCompatActivity() {
     private suspend fun queryWithAutocorrection(
         translation: TranslationDO
     ): SearchOutcome {
-        val suraNames = resources.getStringArray(R.array.sura_names)
-        val initialQuery = correctedQuery ?: queryText
-        val initialRows = QuranDatabaseManager.searchWord(
-            context = this,
-            tr = translation,
-            rawQuery = initialQuery,
-            suraNumber = searchedSura,
-            searchType = searchType,
-            suraNames = suraNames
-        )
-        if (initialRows.isNotEmpty() || correctedQuery != null) {
-            return SearchOutcome(initialRows, initialQuery, correctedQuery)
-        }
+        try {
+            val suraNames = resources.getStringArray(R.array.sura_names)
+            val initialQuery = correctedQuery ?: queryText
+            val initialRows = QuranDatabaseManager.searchWord(
+                context = this,
+                tr = translation,
+                rawQuery = initialQuery,
+                suraNumber = searchedSura,
+                searchType = searchType,
+                suraNames = suraNames
+            )
+            if (initialRows.isNotEmpty() || correctedQuery != null) {
+                return SearchOutcome(initialRows, initialQuery, correctedQuery)
+            }
 
-        val correction = QuranDatabaseManager.autoCorrectSearchQuery(this, translation, queryText)
-        if (correction.equals(queryText, ignoreCase = true)) {
-            return SearchOutcome(initialRows, initialQuery, null)
-        }
-        val correctedRows = QuranDatabaseManager.searchWord(
-            context = this,
-            tr = translation,
-            rawQuery = correction,
-            suraNumber = searchedSura,
-            searchType = searchType,
-            suraNames = suraNames
-        )
-        return if (correctedRows.isNotEmpty()) {
-            SearchOutcome(correctedRows, initialQuery, correction)
-        } else {
-            SearchOutcome(initialRows, initialQuery, null)
+            val correction = QuranDatabaseManager.autoCorrectSearchQuery(this, translation, queryText)
+            if (correction.equals(queryText, ignoreCase = true)) {
+                return SearchOutcome(initialRows, initialQuery, null)
+            }
+            val correctedRows = QuranDatabaseManager.searchWord(
+                context = this,
+                tr = translation,
+                rawQuery = correction,
+                suraNumber = searchedSura,
+                searchType = searchType,
+                suraNames = suraNames
+            )
+            return if (correctedRows.isNotEmpty()) {
+                SearchOutcome(correctedRows, initialQuery, correction)
+            } else {
+                SearchOutcome(initialRows, initialQuery, null)
+            }
+        } finally {
+            withContext(NonCancellable) {
+                QuranDatabaseManager.releaseUnusedTranslation(applicationContext, translation)
+            }
         }
     }
 

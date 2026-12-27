@@ -105,11 +105,6 @@
     <string name="cmp_order_reset_dialog_confirm">Sıfırla</string>
     <string name="cmp_order_reset_dialog_cancel">İptal</string>
 
-    <string name="msg_bookmarked">Favorilere eklendi</string>
-    <string name="msg_unbookmarked">Favorilerden çıkarıldı</string>
-    <string name="msg_copied">Panoya kopyalandı</string>
-    <string name="msg_last_read_saved">Kaldığınız yer kaydedildi</string>
-    <string name="msg_enter_search_word">Aranacak kelimeyi giriniz</string>
     <string name="msg_no_bookmarks">Henüz favori ayet eklenmemiş</string>
     <string name="msg_searching">Aranıyor…</string>
 
@@ -133,7 +128,6 @@
     <string name="goto_quick_hint">2:255, Bakara, Yasin…</string>
     <string name="goto_quick_help">Sayıları rakamla veya yazıyla, istediğiniz sırada girin:\n5:6 veya 5 6\nsure 5 ayet 6 / 5 sure 6 ayet\nayet 6 sure 5 / 6 ayet 5 sure\nbeş altı = sure 5, ayet 6\nsure beş ayet altı / ayet altı sure beş\nyirmi beş ayet altı</string>
     <string name="goto_open_ayah_btn">Ayeti aç</string>
-    <string name="msg_verse_not_found">Sure veya ayet bulunamadı</string>
     <string name="dialog_colors_scope_note">Ana ekran ve okuma ekranı</string>
     <string name="ui_theme_section_title">Arama ve ayete gitme</string>
 </resources>

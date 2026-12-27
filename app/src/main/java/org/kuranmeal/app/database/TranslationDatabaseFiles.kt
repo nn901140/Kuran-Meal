@@ -15,6 +15,7 @@ internal object TranslationDatabaseFiles {
     private const val PREFS_VERIFIED_DBS = "kuranmeal_verified_dbs"
     private const val KEY_VERIFIED_SET = "verified_db_names"
     private val extractionLocks = ConcurrentHashMap<String, Any>()
+    private val prefsLock = Any()
     private val verifiedDbs = ConcurrentHashMap.newKeySet<String>()
 
     fun getDatabaseDir(context: Context): File {
@@ -27,8 +28,10 @@ internal object TranslationDatabaseFiles {
 
     fun clearPersistedIndexes(context: Context) {
         verifiedDbs.clear()
-        context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
-            .edit().remove(KEY_VERIFIED_SET).apply()
+        synchronized(prefsLock) {
+            context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
+                .edit().remove(KEY_VERIFIED_SET).apply()
+        }
     }
 
     fun onDatabaseClosed(context: Context?, dbName: String, deleteFile: Boolean) {
@@ -42,16 +45,21 @@ internal object TranslationDatabaseFiles {
     fun prepareTranslationDb(context: Context, dbName: String) {
         if (verifiedDbs.contains(dbName)) return
         val dbDir = getDatabaseDir(context)
-        val target = File(dbDir, dbName)
-        if (target.exists() && target.length() > 0L) {
-            if (!isIndexPersisted(context, dbName)) {
-                ensureVerseIndex(context, dbName)
-                markIndexPersisted(context, dbName)
+        val lock = extractionLocks.getOrPut(dbName) { Any() }
+        synchronized(lock) {
+            if (verifiedDbs.contains(dbName)) return
+            val target = File(dbDir, dbName)
+            if (target.exists() && target.length() > 0L) {
+                if (!isIndexPersisted(context, dbName)) {
+                    ensureVerseIndex(context, dbName)
+                    markIndexPersisted(context, dbName)
+                }
+                verifiedDbs.add(dbName)
+                return
             }
-            verifiedDbs.add(dbName)
-            return
         }
         extractBatchFromZip(context, dbDir, setOf(dbName))
+        val target = File(dbDir, dbName)
         if (!target.exists() || target.length() == 0L) {
             throw IllegalStateException("Database '$dbName' not found inside $MEALS_ZIP_ASSET")
         }
@@ -145,17 +153,21 @@ internal object TranslationDatabaseFiles {
     }
 
     private fun markIndexPersisted(context: Context, dbName: String) {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
-        val current = prefs.getStringSet(KEY_VERIFIED_SET, emptySet())?.toMutableSet() ?: mutableSetOf()
-        if (current.add(dbName)) prefs.edit().putStringSet(KEY_VERIFIED_SET, current).apply()
+        synchronized(prefsLock) {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
+            val current = prefs.getStringSet(KEY_VERIFIED_SET, emptySet())?.toMutableSet() ?: mutableSetOf()
+            if (current.add(dbName)) prefs.edit().putStringSet(KEY_VERIFIED_SET, current).apply()
+        }
     }
 
     private fun unmarkIndexPersisted(context: Context, dbName: String) {
-        val prefs = context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
-        val current = prefs.getStringSet(KEY_VERIFIED_SET, emptySet()) ?: return
-        if (dbName in current) {
-            val updated = current.toMutableSet().apply { remove(dbName) }
-            prefs.edit().putStringSet(KEY_VERIFIED_SET, updated).apply()
+        synchronized(prefsLock) {
+            val prefs = context.applicationContext.getSharedPreferences(PREFS_VERIFIED_DBS, Context.MODE_PRIVATE)
+            val current = prefs.getStringSet(KEY_VERIFIED_SET, emptySet()) ?: return
+            if (dbName in current) {
+                val updated = current.toMutableSet().apply { remove(dbName) }
+                prefs.edit().putStringSet(KEY_VERIFIED_SET, updated).apply()
+            }
         }
     }
 

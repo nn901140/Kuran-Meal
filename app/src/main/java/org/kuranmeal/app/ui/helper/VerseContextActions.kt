@@ -10,7 +10,6 @@ import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.Toast
 import androidx.appcompat.widget.PopupMenu
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleCoroutineScope
@@ -168,7 +167,6 @@ object VerseContextActions {
                 }
                 ID_COPY -> {
                     copyToClipboard(activity, formatVerseText(activity, row))
-                    Toast.makeText(activity, R.string.msg_copied, Toast.LENGTH_SHORT).show()
                     true
                 }
                 ID_SHARE -> {
@@ -189,7 +187,6 @@ object VerseContextActions {
                             QuranDatabaseManager.insertBookmark(appCtx, row)
                         }
                         if (!activity.isFinishing && !activity.isDestroyed) {
-                            Toast.makeText(appCtx, R.string.msg_bookmarked, Toast.LENGTH_SHORT).show()
                             onBookmarkChanged?.invoke()
                         }
                     }
@@ -202,7 +199,6 @@ object VerseContextActions {
                             QuranDatabaseManager.removeBookmark(appCtx, row)
                         }
                         if (!activity.isFinishing && !activity.isDestroyed) {
-                            Toast.makeText(appCtx, R.string.msg_unbookmarked, Toast.LENGTH_SHORT).show()
                             onBookmarkChanged?.invoke()
                         }
                     }
@@ -220,9 +216,6 @@ object VerseContextActions {
                             )
                             QuranDatabaseManager.updateInfoRow(appCtx, updated)
                         }
-                        if (!activity.isFinishing && !activity.isDestroyed) {
-                            Toast.makeText(appCtx, R.string.msg_last_read_saved, Toast.LENGTH_SHORT).show()
-                        }
                     }
                     true
                 }
@@ -233,11 +226,33 @@ object VerseContextActions {
         val suraNames = context.resources.getStringArray(R.array.sura_names)
         val suraName = suraNames.getOrElse(row.suraNo - 1) { "" }
         val reference = if (row.verseNo <= 0) suraName else "$suraName ${row.suraNo}:${row.verseNo}"
-        return if (row.translator.isNotBlank()) {
-            "${row.text} ($reference, ${row.translator})"
-        } else {
-            "${row.text} ($reference)"
+        val cleanText = when {
+            row.isEnglishWordByWord -> formatWordByWordText(row.text, "\n")
+            row.isTurkishWordByWord -> formatWordByWordText(row.text, "@")
+            else -> row.text
         }
+        return if (row.translator.isNotBlank()) {
+            "$cleanText ($reference, ${row.translator})"
+        } else {
+            "$cleanText ($reference)"
+        }
+    }
+
+    private fun formatWordByWordText(raw: String, delimiter: String): String {
+        val tokens = raw.split(delimiter)
+        val parts = ArrayList<String>(tokens.size / 2 + 1)
+        var i = 0
+        while (i + 1 < tokens.size) {
+            val arabic = tokens[i].trim()
+            val meaning = tokens[i + 1].trim()
+            i += 2
+            when {
+                arabic.isNotEmpty() && meaning.isNotEmpty() -> parts.add("$arabic ($meaning)")
+                arabic.isNotEmpty() -> parts.add(arabic)
+                meaning.isNotEmpty() -> parts.add(meaning)
+            }
+        }
+        return if (parts.isNotEmpty()) parts.joinToString(" ") else raw.replace(delimiter, " ").trim()
     }
 
     private fun copyToClipboard(context: Context, text: String) {

@@ -86,7 +86,8 @@ class AyahAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = AyahRowBinding.inflate(LayoutInflater.from(parent.context), parent, false)
-        return ViewHolder(binding, screenWidthPx)
+        val containerWidth = if (parent.measuredWidth > 0) parent.measuredWidth else screenWidthPx
+        return ViewHolder(binding, containerWidth)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -145,7 +146,7 @@ class AyahAdapter(
 
     class ViewHolder(
         private val binding: AyahRowBinding,
-        screenWidthPx: Int
+        private val fallbackWidthPx: Int
     ) : RecyclerView.ViewHolder(binding.root) {
 
         private var lastRawX = 0f
@@ -157,7 +158,6 @@ class AyahAdapter(
         private val density = binding.root.resources.displayMetrics.density
         private val marginH = (2 * density).toInt()
         private val marginV = (3 * density).toInt()
-        private val maxWidth = (screenWidthPx - (16 * density).toInt()).coerceAtLeast(300)
 
         // Пулы view для пословного перевода: переиспользуем вместо создания заново.
         private val freePairs = ArrayList<PairViews>()
@@ -330,6 +330,8 @@ class AyahAdapter(
             textFormatter: AyahTextFormatter
         ) {
             val ctx = binding.root.context
+            val availableWidth = binding.wordByWordContainer.width.takeIf { it > 0 } ?: fallbackWidthPx
+            val maxWidth = (availableWidth - (16 * density).toInt()).coerceAtLeast(300)
             val tokens = row.wordByWordTokens ?: row.text.split(delimiter)
             val meaningSize = (st.textSize - 2.5f).coerceAtLeast(10f)
             val isSearch = row.viewMode == Constants.SEARCH_VIEW_MODE
