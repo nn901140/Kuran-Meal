@@ -121,4 +121,30 @@
     <string name="goto_open_ayah_btn">Vers öffnen</string>
     <string name="dialog_colors_scope_note">Startbildschirm und Lesebildschirm</string>
     <string name="ui_theme_section_title">Suche und Gehe zu Vers</string>
+
+    <string name="prefs_import_export_title">Import &amp; Export</string>
+    <string name="prefs_import_export_summary">Einstellungen und Lesezeichen in .txt speichern und übertragen</string>
+    <string name="import_export_screen">Import &amp; Export</string>
+    <string name="ie_section_export">IN DATEI EXPORTIEREN</string>
+    <string name="ie_section_import">AUS DATEI IMPORTIEREN</string>
+    <string name="ie_option_ui_title">Oberflächeneinstellungen</string>
+    <string name="ie_option_ui_summary">Sprache, Design, Stil, Schriftarten, Lesemodus</string>
+    <string name="ie_option_translations_title">Übersetzungen</string>
+    <string name="ie_option_translations_summary">Ausgewählte, Reihenfolge und Standardübersetzung</string>
+    <string name="ie_option_last_read_title">Zuletzt gelesene Stelle</string>
+    <string name="ie_option_last_read_summary">Sure, Vers und Anzeigemodus</string>
+    <string name="ie_option_bookmarks_title">Lieblingsverse</string>
+    <string name="ie_option_bookmarks_summary">Lesezeichen in gespeicherter Reihenfolge</string>
+    <string name="ie_btn_export">Als .txt exportieren</string>
+    <string name="ie_import_hint">Es werden nur die in der Datei angegebenen Bereiche übernommen. Ungültige Werte werden übersprungen.</string>
+    <string name="ie_option_replace_bookmarks_title">Aktuelle Lesezeichen ersetzen</string>
+    <string name="ie_option_replace_bookmarks_summary">Alte Favoriten vor dem Import löschen, wenn die Datei Lesezeichen enthält</string>
+    <string name="ie_btn_choose_file">.txt-Datei auswählen</string>
+    <string name="ie_progress_exporting">Exportiere… %1$d / %2$d</string>
+    <string name="ie_progress_importing">Importiere… %1$d / %2$d</string>
+    <string name="ie_status_export_done">Export abgeschlossen (%1$d Zeilen)</string>
+    <string name="ie_status_import_done">Import abgeschlossen: %1$d übernommen, %2$d übersprungen</string>
+    <string name="ie_status_select_section">Mindestens einen Bereich zum Exportieren auswählen</string>
+    <string name="ie_status_empty_file">Datei ist leer oder enthält keine gültigen Daten</string>
+    <string name="ie_status_error">Datei konnte nicht gelesen oder geschrieben werden</string>
 </resources>

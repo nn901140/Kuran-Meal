@@ -10,8 +10,8 @@ android {
         applicationId = "org.kuranmeal.app"
         minSdk = 26
         targetSdk = 37
-        versionCode = 13
-        versionName = "2.0.5"
+        versionCode = 14
+        versionName = "2.0.6"
     }
 
     buildTypes {

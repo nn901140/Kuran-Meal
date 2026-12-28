@@ -48,4 +48,18 @@ class AyahTextFormatterTest {
         )
         assertEquals(listOf("Во", "имя", "во", "имя"), ranges.map { (s, e) -> text.substring(s, e) })
     }
+
+    @Test
+    fun findHighlightRanges_arabicWithDiacritics_matchesUnvocalizedQuery() {
+        val text = "بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ"
+        val ranges = formatter.findHighlightRanges(
+            text = text,
+            query = "بسم",
+            searchType = Constants.SearchTypes.ALL_WORDS,
+            locale = Locale.forLanguageTag("ar")
+        )
+        assertEquals(1, ranges.size)
+        val (start, end) = ranges.single()
+        assertEquals("بِسْمِ", text.substring(start, end))
+    }
 }

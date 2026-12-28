@@ -121,4 +121,30 @@
     <string name="goto_open_ayah_btn">Открыть аят</string>
     <string name="dialog_colors_scope_note">Главный экран и экран чтения</string>
     <string name="ui_theme_section_title">Поиск и переход к аяту</string>
+
+    <string name="prefs_import_export_title">Импорт и экспорт</string>
+    <string name="prefs_import_export_summary">Сохранение и перенос настроек и закладок в .txt</string>
+    <string name="import_export_screen">Импорт и экспорт</string>
+    <string name="ie_section_export">ЭКСПОРТ В ФАЙЛ</string>
+    <string name="ie_section_import">ИМПОРТ ИЗ ФАЙЛА</string>
+    <string name="ie_option_ui_title">Настройки интерфейса</string>
+    <string name="ie_option_ui_summary">Язык, тема, стиль, шрифты, режим чтения</string>
+    <string name="ie_option_translations_title">Переводы</string>
+    <string name="ie_option_translations_summary">Выбранные, порядок и перевод по умолчанию</string>
+    <string name="ie_option_last_read_title">Последнее место чтения</string>
+    <string name="ie_option_last_read_summary">Сура, аят и режим отображения</string>
+    <string name="ie_option_bookmarks_title">Избранные аяты</string>
+    <string name="ie_option_bookmarks_summary">Закладки в сохранённом порядке</string>
+    <string name="ie_btn_export">Экспортировать в .txt</string>
+    <string name="ie_import_hint">Применяются только разделы, указанные в файле. Некорректные значения пропускаются.</string>
+    <string name="ie_option_replace_bookmarks_title">Заменить текущие закладки</string>
+    <string name="ie_option_replace_bookmarks_summary">Удалить старые избранные перед импортом, если в файле есть закладки</string>
+    <string name="ie_btn_choose_file">Выбрать файл .txt</string>
+    <string name="ie_progress_exporting">Экспорт… %1$d / %2$d</string>
+    <string name="ie_progress_importing">Импорт… %1$d / %2$d</string>
+    <string name="ie_status_export_done">Экспорт завершён (%1$d строк)</string>
+    <string name="ie_status_import_done">Импорт завершён: применено %1$d, пропущено %2$d</string>
+    <string name="ie_status_select_section">Выберите хотя бы один раздел для экспорта</string>
+    <string name="ie_status_empty_file">Файл пуст или не содержит корректных данных</string>
+    <string name="ie_status_error">Не удалось прочитать или записать файл</string>
 </resources>

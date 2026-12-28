@@ -130,4 +130,31 @@
     <string name="goto_open_ayah_btn">Ayeti aç</string>
     <string name="dialog_colors_scope_note">Ana ekran ve okuma ekranı</string>
     <string name="ui_theme_section_title">Arama ve ayete gitme</string>
+
+    <string name="prefs_import_export" translatable="false">prefs_import_export</string>
+    <string name="prefs_import_export_title">İçe ve dışa aktar</string>
+    <string name="prefs_import_export_summary">Ayarları ve favorileri .txt dosyasına kaydet ve aktar</string>
+    <string name="import_export_screen">İçe ve dışa aktar</string>
+    <string name="ie_section_export">DOSYAYA DIŞA AKTAR</string>
+    <string name="ie_section_import">DOSYADAN İÇE AKTAR</string>
+    <string name="ie_option_ui_title">Arayüz ayarları</string>
+    <string name="ie_option_ui_summary">Dil, tema, stil, yazı tipleri, okuma modu</string>
+    <string name="ie_option_translations_title">Çeviriler</string>
+    <string name="ie_option_translations_summary">Seçilenler, sıralama ve varsayılan çeviri</string>
+    <string name="ie_option_last_read_title">Son okunan yer</string>
+    <string name="ie_option_last_read_summary">Sure, ayet ve görünüm modu</string>
+    <string name="ie_option_bookmarks_title">Favori ayetler</string>
+    <string name="ie_option_bookmarks_summary">Kayıtlı sırayla yer imleri</string>
+    <string name="ie_btn_export">.txt olarak dışa aktar</string>
+    <string name="ie_import_hint">Yalnızca dosyada belirtilen bölümler uygulanır. Geçersiz değerler atlanır.</string>
+    <string name="ie_option_replace_bookmarks_title">Mevcut favorileri değiştir</string>
+    <string name="ie_option_replace_bookmarks_summary">Dosyada yer imleri varsa içe aktarmadan önce eskilerini sil</string>
+    <string name="ie_btn_choose_file">.txt dosyası seç</string>
+    <string name="ie_progress_exporting">Dışa aktarılıyor… %1$d / %2$d</string>
+    <string name="ie_progress_importing">İçe aktarılıyor… %1$d / %2$d</string>
+    <string name="ie_status_export_done">Dışa aktarma tamamlandı (%1$d satır)</string>
+    <string name="ie_status_import_done">İçe aktarma tamamlandı: %1$d uygulandı, %2$d atlandı</string>
+    <string name="ie_status_select_section">Dışa aktarmak için en az bir bölüm seçin</string>
+    <string name="ie_status_empty_file">Dosya boş veya geçerli veri içermiyor</string>
+    <string name="ie_status_error">Dosya okunamadı veya yazılamadı</string>
 </resources>

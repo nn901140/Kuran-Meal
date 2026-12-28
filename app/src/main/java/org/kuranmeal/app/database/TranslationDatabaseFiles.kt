@@ -96,15 +96,19 @@ internal object TranslationDatabaseFiles {
         val missing = mutableSetOf<String>()
         for (name in dbNames) {
             if (verifiedDbs.contains(name)) continue
-            val target = File(dbDir, name)
-            if (target.exists() && target.length() > 0L) {
-                if (!isIndexPersisted(context, name)) {
-                    ensureVerseIndex(context, name)
-                    markIndexPersisted(context, name)
+            val lock = extractionLocks.getOrPut(name) { Any() }
+            synchronized(lock) {
+                if (verifiedDbs.contains(name)) return@synchronized
+                val target = File(dbDir, name)
+                if (target.exists() && target.length() > 0L) {
+                    if (!isIndexPersisted(context, name)) {
+                        ensureVerseIndex(context, name)
+                        markIndexPersisted(context, name)
+                    }
+                    verifiedDbs.add(name)
+                } else {
+                    missing.add(name)
                 }
-                verifiedDbs.add(name)
-            } else {
-                missing.add(name)
             }
         }
         if (missing.isEmpty()) return

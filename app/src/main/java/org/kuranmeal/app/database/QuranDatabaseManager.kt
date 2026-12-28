@@ -775,6 +775,16 @@ object QuranDatabaseManager {
         BookmarkQueries.insertIfMissing(db, row)
     }
 
+    suspend fun insertBookmarks(
+        context: Context,
+        rows: List<AyahRow>,
+        replaceExisting: Boolean = false
+    ): Int = withContext(Dispatchers.IO) {
+        ensureInitialized(context)
+        val db = openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false)
+        BookmarkQueries.insertAllIfMissing(db, rows, replaceExisting)
+    }
+
     suspend fun removeBookmark(context: Context, row: AyahRow) = withContext(Dispatchers.IO) {
         ensureInitialized(context)
         val db = openDb(context, Constants.BOOKMARK_DB_NAME, readOnly = false)

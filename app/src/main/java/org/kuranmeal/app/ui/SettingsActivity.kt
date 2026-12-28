@@ -15,6 +15,8 @@ import org.kuranmeal.app.databinding.ActivitySettingsBinding
 import org.kuranmeal.app.utils.EdgeToEdgeHelper
 import org.kuranmeal.app.utils.QuranPageNavigation
 import org.kuranmeal.app.utils.QuranSettings
+import org.kuranmeal.app.widgets.ColorThemeDialogPreference
+import org.kuranmeal.app.widgets.FontSizeSeekBarPreference
 
 class SettingsActivity : AppCompatActivity() {
 
@@ -60,12 +62,36 @@ class SettingsActivity : AppCompatActivity() {
                     startActivity(Intent(requireContext(), CmpTranslationOrderActivity::class.java))
                     true
                 }
+
+            findPreference<Preference>(getString(R.string.prefs_import_export))
+                ?.setOnPreferenceClickListener {
+                    startActivity(Intent(requireContext(), ImportExportActivity::class.java))
+                    true
+                }
         }
 
         override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
             super.onViewCreated(view, savedInstanceState)
             listView.clipToPadding = false
             EdgeToEdgeHelper.applyBottomPaddingOnly(listView)
+        }
+
+        override fun onResume() {
+            super.onResume()
+            val prefs = preferenceManager.sharedPreferences ?: return
+            listOf(
+                R.string.prefs_read_mode,
+                R.string.prefs_sura_order,
+                R.string.prefs_app_language
+            ).forEach { keyRes ->
+                val pref = findPreference<ListPreference>(getString(keyRes)) ?: return@forEach
+                val saved = prefs.getString(pref.key, null)
+                if (saved != null && pref.value != saved) {
+                    pref.value = saved
+                }
+            }
+            findPreference<ColorThemeDialogPreference>(getString(R.string.prefs_color_style))?.updateSummary()
+            findPreference<FontSizeSeekBarPreference>(getString(R.string.prefs_translation_text_size))?.updateSummary()
         }
 
         override fun onDisplayPreferenceDialog(preference: Preference) {

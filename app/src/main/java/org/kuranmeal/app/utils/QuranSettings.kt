@@ -193,10 +193,10 @@ object QuranSettings {
         return raw.split(",").mapNotNull { it.trim().toIntOrNull() }
     }
 
-    fun setCmpTranslationOrder(context: Context, orderedIds: List<Int>) {
-        prefs(context).edit()
+    fun setCmpTranslationOrder(context: Context, orderedIds: List<Int>, commit: Boolean = false) {
+        val editor = prefs(context).edit()
             .putString(KEY_CMP_TRANSLATION_ORDER, orderedIds.joinToString(","))
-            .apply()
+        if (commit) editor.commit() else editor.apply()
     }
 
     fun sortTranslations(context: Context, list: List<TranslationDO>): List<TranslationDO> {

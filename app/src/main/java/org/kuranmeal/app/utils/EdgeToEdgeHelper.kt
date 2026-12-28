@@ -110,7 +110,7 @@ object EdgeToEdgeHelper {
             ) {
                 view.setPadding(left, top, right, bottom)
             }
-            WindowInsetsCompat.CONSUMED
+            if (!applyBottom) windowInsets else WindowInsetsCompat.CONSUMED
         }
         requestApplyInsetsWhenAttached(insetTarget)
     }

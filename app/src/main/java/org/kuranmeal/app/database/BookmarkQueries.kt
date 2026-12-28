@@ -69,6 +69,67 @@ internal object BookmarkQueries {
         }
     }
 
+    fun insertAllIfMissing(
+        db: SQLiteDatabase,
+        rows: List<AyahRow>,
+        replaceExisting: Boolean = false
+    ): Int {
+        if (rows.isEmpty()) return 0
+        var inserted = 0
+        db.beginTransaction()
+        try {
+            val existingKeys = HashSet<String>(256)
+            if (replaceExisting) {
+                db.delete(Constants.TABLE_BOOKMARK, null, null)
+            } else {
+                db.query(
+                    Constants.TABLE_BOOKMARK,
+                    arrayOf(Constants.COL_SURA, Constants.COL_AYAH, Constants.COL_TRANSLATOR_ID),
+                    null,
+                    null,
+                    null,
+                    null,
+                    null
+                ).use { cursor ->
+                    while (cursor.moveToNext()) {
+                        existingKeys.add("${cursor.getInt(0)}:${cursor.getInt(1)}@${cursor.getInt(2)}")
+                    }
+                }
+            }
+
+            for (row in filterAndDeduplicateBookmarks(rows, existingKeys)) {
+                val values = ContentValues().apply {
+                    put(Constants.COL_AYAH, row.verseNo)
+                    put(Constants.COL_SURA, row.suraNo)
+                    put(Constants.COL_TEXT, row.text)
+                    put(Constants.COL_TRANSLATOR_ID, row.translatorId)
+                    put(Constants.COL_TRANSLATOR, row.translator)
+                    put(Constants.COL_LANGUAGE, row.language)
+                }
+                db.insert(Constants.TABLE_BOOKMARK, null, values)
+                inserted++
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+        return inserted
+    }
+
+    internal fun filterAndDeduplicateBookmarks(
+        rows: List<AyahRow>,
+        existingKeys: MutableSet<String>
+    ): List<AyahRow> {
+        val result = ArrayList<AyahRow>(rows.size)
+        for (row in rows) {
+            val key = "${row.suraNo}:${row.verseNo}@${row.translatorId}"
+            if (existingKeys.add(key)) {
+                result += row
+            }
+        }
+        return result
+    }
+
     fun remove(db: SQLiteDatabase, row: AyahRow) {
         db.delete(
             Constants.TABLE_BOOKMARK,

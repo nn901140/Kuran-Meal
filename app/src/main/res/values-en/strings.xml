@@ -121,4 +121,30 @@
     <string name="goto_open_ayah_btn">Open verse</string>
     <string name="dialog_colors_scope_note">Main screen and reading screen</string>
     <string name="ui_theme_section_title">Search and go to verse</string>
+
+    <string name="prefs_import_export_title">Import &amp; Export</string>
+    <string name="prefs_import_export_summary">Save and transfer settings and bookmarks to .txt</string>
+    <string name="import_export_screen">Import &amp; Export</string>
+    <string name="ie_section_export">EXPORT TO FILE</string>
+    <string name="ie_section_import">IMPORT FROM FILE</string>
+    <string name="ie_option_ui_title">Interface settings</string>
+    <string name="ie_option_ui_summary">Language, theme, style, fonts, reading mode</string>
+    <string name="ie_option_translations_title">Translations</string>
+    <string name="ie_option_translations_summary">Selected, order, and default translation</string>
+    <string name="ie_option_last_read_title">Last read position</string>
+    <string name="ie_option_last_read_summary">Surah, ayah, and display mode</string>
+    <string name="ie_option_bookmarks_title">Favorite verses</string>
+    <string name="ie_option_bookmarks_summary">Bookmarks in saved order</string>
+    <string name="ie_btn_export">Export to .txt</string>
+    <string name="ie_import_hint">Only sections present in the file are applied. Invalid values are skipped.</string>
+    <string name="ie_option_replace_bookmarks_title">Replace current bookmarks</string>
+    <string name="ie_option_replace_bookmarks_summary">Delete old favorites before import if the file contains bookmarks</string>
+    <string name="ie_btn_choose_file">Choose .txt file</string>
+    <string name="ie_progress_exporting">Exporting… %1$d / %2$d</string>
+    <string name="ie_progress_importing">Importing… %1$d / %2$d</string>
+    <string name="ie_status_export_done">Export complete (%1$d lines)</string>
+    <string name="ie_status_import_done">Import complete: %1$d applied, %2$d skipped</string>
+    <string name="ie_status_select_section">Select at least one section to export</string>
+    <string name="ie_status_empty_file">File is empty or contains no valid data</string>
+    <string name="ie_status_error">Failed to read or write file</string>
 </resources>

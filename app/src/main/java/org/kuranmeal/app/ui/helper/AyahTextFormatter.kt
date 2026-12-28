@@ -127,6 +127,6 @@ internal class AyahTextFormatter {
     private companion object {
         const val NO_CHAR = '\u0000'
         val WHITESPACE_REGEX = Regex("\\s+")
-        val WORD_REGEX = Regex("[\\p{L}\\p{N}]+")
+        val WORD_REGEX = Regex("[\\p{L}\\p{M}\\p{N}]+")
     }
 }

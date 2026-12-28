@@ -2,6 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     android:installLocation="auto">
 
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
     <application
         android:name=".KuranMealApplication"
         android:allowBackup="false"
@@ -98,6 +104,12 @@
             android:name=".ui.CmpTranslationOrderActivity"
             android:exported="false"
             android:label="@string/cmp_translation_order_screen"
+            android:theme="@style/Theme.KuranMealleri.Settings" />
+
+        <activity
+            android:name=".ui.ImportExportActivity"
+            android:exported="false"
+            android:label="@string/import_export_screen"
             android:theme="@style/Theme.KuranMealleri.Settings" />
     </application>
 </manifest>

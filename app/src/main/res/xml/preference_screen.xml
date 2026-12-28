@@ -65,4 +65,10 @@
         android:title="@string/prefs_cmp_translation_order_title"
         app:iconSpaceReserved="false" />
 
+    <Preference
+        android:key="@string/prefs_import_export"
+        android:summary="@string/prefs_import_export_summary"
+        android:title="@string/prefs_import_export_title"
+        app:iconSpaceReserved="false" />
+
 </PreferenceScreen>

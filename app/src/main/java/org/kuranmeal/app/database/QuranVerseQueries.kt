@@ -8,7 +8,8 @@ internal data class VerseText(val ayah: Int, val text: String)
 
 /** SQL reads for verse text and word-search vocabulary. */
 internal object QuranVerseQueries {
-    private val wordRegex = Regex("\\p{L}{2,}")
+    private val wordRegex = Regex("[\\p{L}\\p{M}]{2,}")
+    private val letterRegex = Regex("\\p{L}")
 
     fun readSura(db: SQLiteDatabase, sura: Int): List<VerseText> = readRange(db, sura, null, null)
 
@@ -61,6 +62,7 @@ internal object QuranVerseQueries {
                 val line = cursor.getString(0) ?: continue
                 for (match in wordRegex.findAll(line)) {
                     val original = match.value
+                    if (!letterRegex.containsMatchIn(original)) continue
                     val normalized = SearchTextNormalizer.normalize(original, locale)
                     if (normalized.isEmpty()) continue
                     counts[normalized] = (counts[normalized] ?: 0) + 1

@@ -121,4 +121,30 @@
     <string name="goto_open_ayah_btn">Ayəni aç</string>
     <string name="dialog_colors_scope_note">Əsas ekran və oxuma ekranı</string>
     <string name="ui_theme_section_title">Axtarış və ayəyə keçid</string>
+
+    <string name="prefs_import_export_title">İdxal və ixrac</string>
+    <string name="prefs_import_export_summary">Ayarları və seçilmişləri .txt faylına saxla və köçür</string>
+    <string name="import_export_screen">İdxal və ixrac</string>
+    <string name="ie_section_export">FAYLA İXRAC</string>
+    <string name="ie_section_import">FAYLDAN İDXAL</string>
+    <string name="ie_option_ui_title">İnterfeys ayarları</string>
+    <string name="ie_option_ui_summary">Dil, tema, üslub, şriftlər, oxu rejimi</string>
+    <string name="ie_option_translations_title">Tərcümələr</string>
+    <string name="ie_option_translations_summary">Seçilmişlər, sıra və standart tərcümə</string>
+    <string name="ie_option_last_read_title">Son oxunan yer</string>
+    <string name="ie_option_last_read_summary">Surə, ayə və görünüş rejimi</string>
+    <string name="ie_option_bookmarks_title">Seçilmiş ayələr</string>
+    <string name="ie_option_bookmarks_summary">Əlfəcinlər saxlanılmış sıra ilə</string>
+    <string name="ie_btn_export">.txt faylına ixrac et</string>
+    <string name="ie_import_hint">Yalnız faylda göstərilən bölmələr tətbiq olunur. Yanlış dəyərlər ötürülür.</string>
+    <string name="ie_option_replace_bookmarks_title">Cari seçilmişləri əvəz et</string>
+    <string name="ie_option_replace_bookmarks_summary">Faylda əlfəcinlər varsa, idxaldan əvvəl köhnələri sil</string>
+    <string name="ie_btn_choose_file">.txt faylı seç</string>
+    <string name="ie_progress_exporting">İxrac edilir… %1$d / %2$d</string>
+    <string name="ie_progress_importing">İdxal edilir… %1$d / %2$d</string>
+    <string name="ie_status_export_done">İxrac tamamlandı (%1$d sətir)</string>
+    <string name="ie_status_import_done">İdxal tamamlandı: %1$d tətbiq edildi, %2$d ötürüldü</string>
+    <string name="ie_status_select_section">İxrac üçün ən azı bir bölmə seçin</string>
+    <string name="ie_status_empty_file">Fayl boşdur və ya düzgün məlumat yoxdur</string>
+    <string name="ie_status_error">Fayl oxunmadı və ya yazılmadı</string>
 </resources>
