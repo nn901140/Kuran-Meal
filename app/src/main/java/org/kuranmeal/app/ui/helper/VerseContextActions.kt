@@ -175,9 +175,11 @@ object VerseContextActions {
                         putExtra(Intent.EXTRA_SUBJECT, "")
                         putExtra(Intent.EXTRA_TEXT, formatVerseText(activity, row))
                     }
-                    activity.startActivity(
-                        Intent.createChooser(shareIntent, activity.getString(R.string.context_menu_share))
-                    )
+                    runCatching {
+                        activity.startActivity(
+                            Intent.createChooser(shareIntent, activity.getString(R.string.context_menu_share))
+                        )
+                    }
                     true
                 }
                 ID_BOOKMARK -> {

@@ -74,21 +74,25 @@ internal object TranslationDatabaseFiles {
         val target = File(dbDir, assetName)
         if (target.exists() && !overwrite && target.length() > 0L) return
         val tmpFile = File(dbDir, "$assetName.tmp")
-        context.assets.open(assetName).use { input ->
-            FileOutputStream(tmpFile).use { output ->
-                val buffer = ByteArray(32 * 1024)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    output.write(buffer, 0, read)
+        try {
+            context.assets.open(assetName).use { input ->
+                FileOutputStream(tmpFile).use { output ->
+                    val buffer = ByteArray(32 * 1024)
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                    }
+                    output.flush()
                 }
-                output.flush()
             }
-        }
-        deleteDbFiles(dbDir, assetName)
-        if (!tmpFile.renameTo(target)) {
+            deleteDbFiles(dbDir, assetName)
+            if (!tmpFile.renameTo(target)) {
+                throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+            }
+        } catch (e: IOException) {
             tmpFile.delete()
-            throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+            throw e
         }
     }
 
@@ -125,18 +129,22 @@ internal object TranslationDatabaseFiles {
                             val target = File(dbDir, entryName)
                             if (!target.exists() || target.length() == 0L) {
                                 val tmpFile = File(dbDir, "$entryName.tmp")
-                                FileOutputStream(tmpFile).use { output ->
-                                    while (true) {
-                                        val read = zis.read(buffer)
-                                        if (read < 0) break
-                                        output.write(buffer, 0, read)
+                                try {
+                                    FileOutputStream(tmpFile).use { output ->
+                                        while (true) {
+                                            val read = zis.read(buffer)
+                                            if (read < 0) break
+                                            output.write(buffer, 0, read)
+                                        }
+                                        output.flush()
                                     }
-                                    output.flush()
-                                }
-                                deleteDbFiles(dbDir, entryName)
-                                if (!tmpFile.renameTo(target)) {
+                                    deleteDbFiles(dbDir, entryName)
+                                    if (!tmpFile.renameTo(target)) {
+                                        throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+                                    }
+                                } catch (e: IOException) {
                                     tmpFile.delete()
-                                    throw IOException("Failed to rename ${tmpFile.name} to ${target.name}")
+                                    throw e
                                 }
                                 ensureVerseIndex(context, entryName)
                                 markIndexPersisted(context, entryName)

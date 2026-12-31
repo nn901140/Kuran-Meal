@@ -57,7 +57,9 @@ data class TranslationDO(
     val translator: String,
     val dbFileName: String,
     var isActive: Boolean,
-    val language: String
+    val language: String,
+    val code: String = "",
+    val sortOrder: Int = 0
 ) {
     val translationTitle: String
         get() = "$language - $translator"

@@ -12,7 +12,7 @@ data class BackupExportOptions(
 data class BookmarkRef(
     val sura: Int,
     val ayah: Int,
-    val translatorId: Int
+    val translatorCode: String
 )
 
 data class BackupData(
@@ -27,9 +27,9 @@ data class BackupData(
     val arSize: Int? = null,
     val arAuto: Boolean? = null,
     val searchType: Constants.SearchTypes? = null,
-    val trOrder: List<Int>? = null,
-    val trSelected: List<Int>? = null,
-    val trRead: Int? = null,
+    val trOrder: List<String>? = null,
+    val trSelected: List<String>? = null,
+    val trRead: String? = null,
     val lastReadSura: Int? = null,
     val lastReadAyah: Int? = null,
     val lastReadViewMode: Int? = null,
@@ -45,10 +45,11 @@ data class ParsedBackupResult(
 object BackupCodec {
 
     private val SUPPORTED_LANGS = setOf("system", "tr", "ru", "en", "az", "de")
+    private val CODE_REGEX = Regex("^[a-z0-9_]+$")
 
     fun encode(data: BackupData, options: BackupExportOptions): List<String> {
         val lines = ArrayList<String>(32)
-        lines += "v=1"
+        lines += "v=2"
         if (options.includeUi) {
             data.lang?.let { lines += "lang=$it" }
             data.uiTheme?.let { lines += "ui=$it" }
@@ -76,7 +77,7 @@ object BackupCodec {
         }
         if (options.includeBookmarks) {
             for (b in data.bookmarks) {
-                lines += "b=${b.sura}:${b.ayah}@${b.translatorId}"
+                lines += "b=${b.sura}:${b.ayah}@${b.translatorCode}"
             }
         }
         return lines
@@ -94,9 +95,9 @@ object BackupCodec {
         var arSize: Int? = null
         var arAuto: Boolean? = null
         var searchType: Constants.SearchTypes? = null
-        var trOrder: List<Int>? = null
-        var trSelected: List<Int>? = null
-        var trRead: Int? = null
+        var trOrder: List<String>? = null
+        var trSelected: List<String>? = null
+        var trRead: String? = null
         var lastReadSura: Int? = null
         var lastReadAyah: Int? = null
         var lastReadViewMode: Int? = null
@@ -125,7 +126,11 @@ object BackupCodec {
 
             when (key) {
                 "v" -> {
-                    if (value == "1") valid++ else skipped++
+                    if (value == "2") {
+                        valid++
+                    } else {
+                        throw IllegalArgumentException("Unsupported backup version: $value")
+                    }
                 }
                 "lang" -> if (value in SUPPORTED_LANGS) {
                     lang = value; valid++
@@ -183,21 +188,20 @@ object BackupCodec {
                     } else skipped++
                 }
                 "trOrder" -> {
-                    val parsed = parseIdList(value)
+                    val parsed = parseCodeList(value)
                     if (parsed != null) {
                         trOrder = parsed; valid++
                     } else skipped++
                 }
                 "trSelected" -> {
-                    val parsed = parseIdList(value)
+                    val parsed = parseCodeList(value)
                     if (parsed != null) {
                         trSelected = parsed; valid++
                     } else skipped++
                 }
                 "trRead" -> {
-                    val v = value.toIntOrNull()
-                    if (v != null && v > 0) {
-                        trRead = v; valid++
+                    if (CODE_REGEX.matches(value)) {
+                        trRead = value; valid++
                     } else skipped++
                 }
                 "lr" -> {
@@ -221,16 +225,16 @@ object BackupCodec {
                 "b" -> {
                     val atIdx = value.indexOf('@')
                     val refPart = if (atIdx > 0) value.substring(0, atIdx) else ""
-                    val trId = if (atIdx > 0) value.substring(atIdx + 1).toIntOrNull() else null
+                    val trCode = if (atIdx > 0) value.substring(atIdx + 1).trim() else ""
                     val refParts = refPart.split(":")
                     val s = refParts.getOrNull(0)?.toIntOrNull()
                     val a = refParts.getOrNull(1)?.toIntOrNull()
                     if (refParts.size == 2 &&
                         s != null && s in 1..Constants.SURAS_COUNT &&
                         a != null && a in 1..QuranInfo.getNumAyahs(s) &&
-                        trId != null && trId > 0
+                        CODE_REGEX.matches(trCode)
                     ) {
-                        bookmarks += BookmarkRef(s, a, trId)
+                        bookmarks += BookmarkRef(s, a, trCode)
                         valid++
                     } else {
                         skipped++
@@ -266,13 +270,14 @@ object BackupCodec {
         )
     }
 
-    private fun parseIdList(value: String): List<Int>? {
+    private fun parseCodeList(value: String): List<String>? {
         if (value.isEmpty()) return emptyList()
-        val result = ArrayList<Int>()
+        val result = ArrayList<String>()
         for (part in value.split(",")) {
-            val id = part.trim().toIntOrNull() ?: return null
-            if (id <= 0) return null
-            result += id
+            val code = part.trim().lowercase(java.util.Locale.ROOT)
+            if (code.isEmpty()) continue
+            if (!CODE_REGEX.matches(code)) return null
+            result += code
         }
         return result
     }

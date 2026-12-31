@@ -104,6 +104,12 @@ object QuranDatabaseManager {
 
     private fun closeAndOptionallyDelete(context: Context?, dbName: String, deleteFile: Boolean) {
         synchronized(dbLockFor(dbName)) {
+            if ((activeDbUses[dbName]?.get() ?: 0) > 0) {
+                if (deleteFile) {
+                    pendingUnloads.add(dbName)
+                }
+                return
+            }
             synchronized(dbPool) {
                 listOf("$dbName:true", "$dbName:false").forEach { key ->
                     dbPool.remove(key)?.let { db ->
@@ -190,9 +196,20 @@ object QuranDatabaseManager {
 
                 var info = getInfoRowSync(appCtx)
                 if (info.firstDbCheck != Constants.DB_FILE_VERSION) {
-                    val oldTranslations = runCatching { getAllTranslationsSync(appCtx) }.getOrDefault(emptyList())
+                    val savedSura = info.lastReadPointSura.takeIf { it in 1..Constants.SURAS_COUNT }
+                    val savedVerse = if (savedSura != null && info.lastReadPointVerse in 1..org.kuranmeal.app.utils.QuranInfo.getNumAyahs(savedSura)) {
+                        info.lastReadPointVerse
+                    } else null
+                    val savedViewMode = info.lastReadPointViewMode.takeIf {
+                        it == Constants.COMPARE_VIEW_MODE || it == Constants.READ_VIEW_MODE
+                    }
+
                     closeInfoPoolEntry()
-                    oldTranslations.forEach { unloadTranslationDb(appCtx, it.dbFileName, deleteFile = true) }
+                    dbDir.listFiles { file ->
+                        file.isFile && file.name.startsWith("meal_") && file.name.endsWith(".db") && file.name != Constants.INFO_DB_NAME
+                    }?.forEach { file ->
+                        unloadTranslationDb(appCtx, file.name, deleteFile = true)
+                    }
 
                     TranslationDatabaseFiles.copyAssetIfMissing(appCtx, dbDir, Constants.INFO_DB_NAME, overwrite = true)
                     cachedInfo = null
@@ -205,9 +222,13 @@ object QuranDatabaseManager {
                     wholeSuraCache.evictAll()
                     wordVocabCache.evictAll()
                     TranslationDatabaseFiles.clearPersistedIndexes(appCtx)
-                    info = getInfoRowSync(appCtx).copy(
+                    val newInfo = getInfoRowSync(appCtx)
+                    info = newInfo.copy(
                         firstDbCheck = Constants.DB_FILE_VERSION,
-                        activeTranslationForRead = Constants.ACTIVE_TR_FOR_READ
+                        activeTranslationForRead = Constants.ACTIVE_TR_FOR_READ,
+                        lastReadPointSura = savedSura ?: newInfo.lastReadPointSura,
+                        lastReadPointVerse = savedVerse ?: newInfo.lastReadPointVerse,
+                        lastReadPointViewMode = savedViewMode ?: newInfo.lastReadPointViewMode
                     )
                     updateInfoRowSync(appCtx, info)
                 }
@@ -319,29 +340,35 @@ object QuranDatabaseManager {
     fun updateActiveTranslationForReadAsync(context: Context, translatorId: Int) {
         val appCtx = context.applicationContext
         lastAppContext = appCtx
+        val prevTranslatorId = cachedInfo?.activeTranslationForRead
         cachedInfo = cachedInfo?.copy(activeTranslationForRead = translatorId)
         synchronized(pendingSettingsLock) {
             val prevJob = pendingSettingsJob
             pendingSettingsJob = applicationScope.launch {
                 prevJob?.join()
                 settingsMutex.withLock {
-                    updateActiveTranslationForRead(appCtx, translatorId)
+                    updateActiveTranslationForRead(appCtx, translatorId, prevTranslatorId)
                 }
             }
         }
     }
 
-    suspend fun updateActiveTranslationForRead(context: Context, translatorId: Int) =
+    suspend fun updateActiveTranslationForRead(
+        context: Context,
+        translatorId: Int,
+        prevTranslatorIdOverride: Int? = null
+    ) =
         withContext(Dispatchers.IO) {
             ensureInitialized(context)
             val prevInfo = getInfoRowSync(context)
+            val oldTranslatorId = prevTranslatorIdOverride ?: prevInfo.activeTranslationForRead
             val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
             QuranSettingsQueries.writeActiveTranslation(db, translatorId)
             cachedInfo = prevInfo.copy(activeTranslationForRead = translatorId)
 
-            if (prevInfo.activeTranslationForRead != translatorId) {
+            if (oldTranslatorId != translatorId) {
                 val all = getAllTranslationsSync(context)
-                val oldTr = all.firstOrNull { it.id == prevInfo.activeTranslationForRead }
+                val oldTr = all.firstOrNull { it.id == oldTranslatorId }
                 if (oldTr != null && !oldTr.isActive) {
                     unloadTranslationDb(context, oldTr.dbFileName, deleteFile = true)
                 }

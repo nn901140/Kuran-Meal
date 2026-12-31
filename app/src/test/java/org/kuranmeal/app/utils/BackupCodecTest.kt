@@ -21,16 +21,17 @@ class BackupCodecTest {
             arSize = 20,
             arAuto = true,
             searchType = Constants.SearchTypes.ALL_WORDS,
-            trOrder = listOf(4, 12, 7),
-            trSelected = listOf(4, 12, 7),
-            trRead = 4,
+            trOrder = listOf("ar_1", "ru_1", "az_1"),
+            trSelected = listOf("ar_1", "ru_1", "az_1"),
+            trRead = "ru_1",
             lastReadSura = 2,
             lastReadAyah = 86,
             lastReadViewMode = 1,
-            bookmarks = listOf(BookmarkRef(2, 255, 4), BookmarkRef(2, 86, 12))
+            bookmarks = listOf(BookmarkRef(2, 255, "ru_1"), BookmarkRef(2, 86, "az_1"))
         )
 
         val encoded = BackupCodec.encode(original, BackupExportOptions())
+        assertEquals("v=2", encoded.first())
         val parsed = BackupCodec.decode(encoded.asSequence())
 
         assertEquals(0, parsed.skippedEntries)
@@ -40,14 +41,15 @@ class BackupCodecTest {
     @Test
     fun decode_skipsInvalidValuesAndAppliesValidOnes() {
         val lines = listOf(
-            "v=1",
+            "v=2",
             "lang=xx",
             "ui=dark",
             "color=99",
             "trSize=22",
             "lr=999:1:1",
-            "b=2:255@4",
-            "b=1:999@4",
+            "b=2:255@ru_1",
+            "b=1:999@ru_1",
+            "b=2:255@INVALID!",
             "unknown=123"
         )
         val parsed = BackupCodec.decode(lines.asSequence())
@@ -56,25 +58,25 @@ class BackupCodecTest {
         assertNull(parsed.data.lang)
         assertNull(parsed.data.colorStyle)
         assertNull(parsed.data.lastReadSura)
-        assertEquals(listOf(BookmarkRef(2, 255, 4)), parsed.data.bookmarks)
-        assertEquals(5, parsed.skippedEntries)
+        assertEquals(listOf(BookmarkRef(2, 255, "ru_1")), parsed.data.bookmarks)
+        assertEquals(6, parsed.skippedEntries)
     }
 
     @Test
     fun decode_preservesBookmarkOrderAcrossTranslatorsAndKeepsInputList() {
         val lines = listOf(
-            "b=2:255@4",
-            "b=2:86@12",
-            "b=1:1@4",
-            "b=2:255@4"
+            "b=2:255@ru_1",
+            "b=2:86@az_1",
+            "b=1:1@ru_1",
+            "b=2:255@ru_1"
         )
         val parsed = BackupCodec.decode(lines.asSequence())
         assertEquals(
             listOf(
-                BookmarkRef(2, 255, 4),
-                BookmarkRef(2, 86, 12),
-                BookmarkRef(1, 1, 4),
-                BookmarkRef(2, 255, 4)
+                BookmarkRef(2, 255, "ru_1"),
+                BookmarkRef(2, 86, "az_1"),
+                BookmarkRef(1, 1, "ru_1"),
+                BookmarkRef(2, 255, "ru_1")
             ),
             parsed.data.bookmarks
         )
@@ -97,7 +99,7 @@ class BackupCodecTest {
         var sura = 1
         var ayah = 1
         for (i in 0 until 6236) {
-            allRefs += BookmarkRef(sura, ayah, if (i % 2 == 0) 4 else 12)
+            allRefs += BookmarkRef(sura, ayah, if (i % 2 == 0) "ru_1" else "az_1")
             ayah++
             if (ayah > QuranInfo.getNumAyahs(sura)) {
                 sura++
@@ -115,7 +117,7 @@ class BackupCodecTest {
                 includeBookmarks = true
             )
         )
-        assertEquals(6237, encoded.size) // v=1 + 6236 bookmarks
+        assertEquals(6237, encoded.size) // v=2 + 6236 bookmarks
         val parsed = BackupCodec.decode(encoded.asSequence())
         assertEquals(6236, parsed.data.bookmarks.size)
         assertEquals(allRefs, parsed.data.bookmarks)
@@ -124,11 +126,11 @@ class BackupCodecTest {
 
     @Test
     fun decode_stripsUtf8BomOnFirstLine() {
-        val lines = listOf("\uFEFFv=1", "lang=de", "b=1:1@4")
+        val lines = listOf("\uFEFFv=2", "lang=de", "b=1:1@de_1")
         val parsed = BackupCodec.decode(lines.asSequence())
         assertEquals(3, parsed.validEntries)
         assertEquals(0, parsed.skippedEntries)
         assertEquals("de", parsed.data.lang)
-        assertEquals(listOf(BookmarkRef(1, 1, 4)), parsed.data.bookmarks)
+        assertEquals(listOf(BookmarkRef(1, 1, "de_1")), parsed.data.bookmarks)
     }
 }

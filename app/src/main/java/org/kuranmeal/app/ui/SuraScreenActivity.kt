@@ -88,6 +88,9 @@ class SuraScreenActivity : AppCompatActivity() {
                     QuranPageNavigation.openGotoReadPoint(
                         this@SuraScreenActivity, suraNo, 1, readMode, gotoBasmala = true
                     )
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Exception) {
                 } finally {
                     isOpeningSura = false
                 }
@@ -101,9 +104,15 @@ class SuraScreenActivity : AppCompatActivity() {
     private fun initializeDatabasesAndShow() {
         binding.progressContainer.visibility = View.VISIBLE
         lifecycleScope.launch {
-            QuranDatabaseManager.ensureInitialized(this@SuraScreenActivity)
-            dbReady = true
-            binding.progressContainer.visibility = View.GONE
+            try {
+                QuranDatabaseManager.ensureInitialized(this@SuraScreenActivity)
+                dbReady = true
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            } finally {
+                binding.progressContainer.visibility = View.GONE
+            }
             showSuraList()
         }
     }
@@ -163,13 +172,18 @@ class SuraScreenActivity : AppCompatActivity() {
             }
             R.id.goto_lastreadpoint_menu_item -> {
                 lifecycleScope.launch {
-                    val info = QuranDatabaseManager.getInfoRow(this@SuraScreenActivity)
-                    QuranPageNavigation.openGotoReadPoint(
-                        this@SuraScreenActivity,
-                        info.lastReadPointSura,
-                        info.lastReadPointVerse,
-                        info.lastReadPointViewMode
-                    )
+                    try {
+                        val info = QuranDatabaseManager.getInfoRow(this@SuraScreenActivity)
+                        QuranPageNavigation.openGotoReadPoint(
+                            this@SuraScreenActivity,
+                            info.lastReadPointSura,
+                            info.lastReadPointVerse,
+                            info.lastReadPointViewMode
+                        )
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                    }
                 }
                 true
             }

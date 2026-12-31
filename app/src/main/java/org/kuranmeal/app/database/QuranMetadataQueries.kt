@@ -16,7 +16,9 @@ internal object QuranMetadataQueries {
                 Constants.COL_TRANSLATOR,
                 Constants.COL_DB_FILE_NAME,
                 Constants.COL_IS_ACTIVE,
-                Constants.COL_LANGUAGE
+                Constants.COL_LANGUAGE,
+                Constants.COL_CODE,
+                Constants.COL_SORT_ORDER
             ),
             "${Constants.COL_ID} > 0",
             null,
@@ -27,10 +29,12 @@ internal object QuranMetadataQueries {
             while (cursor.moveToNext()) {
                 translations += TranslationDO(
                     id = cursor.getInt(0),
-                    translator = cursor.getString(1),
-                    dbFileName = cursor.getString(2),
+                    translator = cursor.getString(1).orEmpty(),
+                    dbFileName = cursor.getString(2).orEmpty(),
                     isActive = cursor.getInt(3) == 1,
-                    language = cursor.getString(4)
+                    language = cursor.getString(4).orEmpty(),
+                    code = cursor.getString(5).orEmpty(),
+                    sortOrder = cursor.getInt(6)
                 )
             }
         }

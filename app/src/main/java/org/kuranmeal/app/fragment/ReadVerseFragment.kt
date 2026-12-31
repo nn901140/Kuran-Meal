@@ -88,19 +88,24 @@ class ReadVerseFragment : Fragment() {
             }
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            val ctx = requireContext()
-            val resolvedTranslatorId = if (translatorId > 0) {
-                translatorId
-            } else {
-                QuranDatabaseManager.getInfoRow(ctx).activeTranslationForRead
-            }
-            val tr = QuranDatabaseManager.getTranslationById(ctx, resolvedTranslatorId)
-                ?: QuranDatabaseManager.getAllTranslations(ctx).firstOrNull()
-                ?: return@launch
+            try {
+                val ctx = requireContext()
+                val resolvedTranslatorId = if (translatorId > 0) {
+                    translatorId
+                } else {
+                    QuranDatabaseManager.getInfoRow(ctx).activeTranslationForRead
+                }
+                val tr = QuranDatabaseManager.getTranslationById(ctx, resolvedTranslatorId)
+                    ?: QuranDatabaseManager.getAllTranslations(ctx).firstOrNull()
+                    ?: return@launch
 
-            val rows = QuranDatabaseManager.loadWholeSura(ctx, tr, suraNumber)
-            if (_binding == null) return@launch
-            bindSuraRows(rows)
+                val rows = QuranDatabaseManager.loadWholeSura(ctx, tr, suraNumber)
+                if (_binding == null) return@launch
+                bindSuraRows(rows)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+            }
         }
     }
 

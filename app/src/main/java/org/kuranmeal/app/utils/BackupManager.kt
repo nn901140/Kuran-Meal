@@ -41,14 +41,16 @@ object BackupManager {
         } else {
             null
         }
-        val translations = if (options.includeTranslations) {
+        val translations = if (options.includeTranslations || options.includeBookmarks) {
             QuranDatabaseManager.getAllTranslations(appCtx)
         } else {
             emptyList()
         }
+        val codeById = translations.associate { it.id to it.code }
         val bookmarks = if (options.includeBookmarks) {
-            QuranDatabaseManager.getBookmarks(appCtx).map {
-                BookmarkRef(it.suraNo, it.verseNo, it.translatorId)
+            QuranDatabaseManager.getBookmarks(appCtx).mapNotNull { b ->
+                val code = codeById[b.translatorId]?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
+                BookmarkRef(b.suraNo, b.verseNo, code)
             }
         } else {
             emptyList()
@@ -66,9 +68,15 @@ object BackupManager {
             arSize = if (options.includeUi) QuranSettings.getRawArabicTextSize(appCtx) else null,
             arAuto = if (options.includeUi) QuranSettings.isArabicFontAdaptive(appCtx) else null,
             searchType = if (options.includeUi) QuranSettings.getSearchType(appCtx) else null,
-            trOrder = if (options.includeTranslations) QuranSettings.getCmpTranslationOrder(appCtx) else null,
-            trSelected = if (options.includeTranslations) translations.filter { it.isActive }.map { it.id } else null,
-            trRead = if (options.includeTranslations) info?.activeTranslationForRead else null,
+            trOrder = if (options.includeTranslations) {
+                QuranSettings.getCmpTranslationOrder(appCtx).mapNotNull { codeById[it]?.takeIf { c -> c.isNotEmpty() } }
+            } else null,
+            trSelected = if (options.includeTranslations) {
+                translations.filter { it.isActive && it.code.isNotEmpty() }.map { it.code }
+            } else null,
+            trRead = if (options.includeTranslations) {
+                info?.activeTranslationForRead?.let { codeById[it]?.takeIf { c -> c.isNotEmpty() } }
+            } else null,
             lastReadSura = if (options.includeLastRead) info?.lastReadPointSura else null,
             lastReadAyah = if (options.includeLastRead) info?.lastReadPointVerse else null,
             lastReadViewMode = if (options.includeLastRead) info?.lastReadPointViewMode else null,
@@ -188,10 +196,10 @@ object BackupManager {
 
         if (data.trOrder != null || data.trSelected != null || data.trRead != null) {
             val allTranslations = QuranDatabaseManager.getAllTranslations(appCtx)
-            val validIds = allTranslations.map { it.id }.toSet()
+            val translationsByCode = allTranslations.filter { it.code.isNotEmpty() }.associateBy { it.code }
 
             if (data.trOrder != null) {
-                val filteredOrder = data.trOrder.filter { it in validIds }.distinct()
+                val filteredOrder = data.trOrder.mapNotNull { translationsByCode[it]?.id }.distinct()
                 if (filteredOrder.isNotEmpty() || data.trOrder.isEmpty()) {
                     QuranSettings.setCmpTranslationOrder(appCtx, filteredOrder, commit = true)
                     applied++
@@ -201,7 +209,7 @@ object BackupManager {
             }
 
             if (data.trSelected != null) {
-                val selectedSet = data.trSelected.filter { it in validIds }.toSet()
+                val selectedSet = data.trSelected.mapNotNull { translationsByCode[it]?.id }.toSet()
                 if (selectedSet.isNotEmpty()) {
                     val updated = allTranslations.map { tr -> tr.copy(isActive = tr.id in selectedSet) }
                     QuranDatabaseManager.updateActiveTranslations(appCtx, updated)
@@ -211,8 +219,9 @@ object BackupManager {
                 }
             }
             if (data.trRead != null) {
-                if (data.trRead in validIds) {
-                    QuranDatabaseManager.updateActiveTranslationForRead(appCtx, data.trRead)
+                val readId = translationsByCode[data.trRead]?.id
+                if (readId != null) {
+                    QuranDatabaseManager.updateActiveTranslationForRead(appCtx, readId)
                     applied++
                 } else {
                     skipped++
@@ -238,15 +247,28 @@ object BackupManager {
         onProgress(currentStep, totalSteps)
 
         if (data.bookmarks.isNotEmpty()) {
-            val translationsById = QuranDatabaseManager.getAllTranslations(appCtx).associateBy { it.id }
+            val translationsByCode = QuranDatabaseManager.getAllTranslations(appCtx)
+                .filter { it.code.isNotEmpty() }
+                .associateBy { it.code }
             val rowsByKey = HashMap<BookmarkRef, AyahRow>(data.bookmarks.size)
-            val refsByTranslator = data.bookmarks.groupBy { it.translatorId }
-            val openedTranslations = mutableListOf<Int>()
+            val refsByTranslator = data.bookmarks.groupBy { it.translatorCode }
+            val openedTranslations = mutableListOf<String>()
 
             try {
-                for ((trId, refs) in refsByTranslator) {
-                    val tr = translationsById[trId] ?: continue
-                    openedTranslations += trId
+                val neededDbNames = refsByTranslator.keys
+                    .mapNotNull { translationsByCode[it]?.dbFileName }
+                    .toSet()
+                if (neededDbNames.isNotEmpty()) {
+                    org.kuranmeal.app.database.TranslationDatabaseFiles.extractBatchFromZip(appCtx, neededDbNames)
+                }
+                for ((trCode, refs) in refsByTranslator) {
+                    val tr = translationsByCode[trCode]
+                    if (tr == null) {
+                        currentStep += refs.size
+                        onProgress(currentStep.coerceAtMost(totalSteps), totalSteps)
+                        continue
+                    }
+                    openedTranslations += trCode
                     for (batch in refs.chunked(50)) {
                         val spec = batch.asSequence()
                             .distinct()
@@ -259,7 +281,7 @@ object BackupManager {
                             viewMode = Constants.BOOKMARK_VIEW_MODE
                         )
                         for (row in loadedRows) {
-                            rowsByKey[BookmarkRef(row.suraNo, row.verseNo, trId)] = row
+                            rowsByKey[BookmarkRef(row.suraNo, row.verseNo, trCode)] = row
                         }
                         currentStep += batch.size
                         onProgress(currentStep.coerceAtMost(totalSteps), totalSteps)
@@ -284,8 +306,8 @@ object BackupManager {
                 skipped += (orderedRows.size - inserted)
             } finally {
                 withContext(NonCancellable) {
-                    for (trId in openedTranslations) {
-                        translationsById[trId]?.let { QuranDatabaseManager.releaseUnusedTranslation(appCtx, it) }
+                    for (trCode in openedTranslations) {
+                        translationsByCode[trCode]?.let { QuranDatabaseManager.releaseUnusedTranslation(appCtx, it) }
                     }
                 }
             }

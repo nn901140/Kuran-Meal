@@ -7,7 +7,7 @@ object Constants {
     const val BASMALA_VIEW_MODE = 0
     const val BOOKMARK_VIEW_MODE = 3
     const val COMPARE_VIEW_MODE = 1
-    const val DB_FILE_VERSION = 6
+    const val DB_FILE_VERSION = 7
     const val INDEX_VIEW_MODE = 5
     const val MAX_TEXT_SIZE = 45
     const val MIN_TEXT_SIZE = 15
@@ -38,6 +38,8 @@ object Constants {
     const val COL_DB_FILE_NAME = "db_file_name"
     const val COL_ID = "id"
     const val COL_IS_ACTIVE = "is_active"
+    const val COL_CODE = "code"
+    const val COL_SORT_ORDER = "sort_order"
 
     const val TABLE_INFO = "info"
     const val COL_ACTIVE_TRANSLATION_FOR_READ = "active_tr_for_read"

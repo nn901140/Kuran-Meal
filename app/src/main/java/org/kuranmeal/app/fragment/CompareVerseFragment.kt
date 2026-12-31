@@ -75,13 +75,18 @@ class CompareVerseFragment : Fragment() {
             return
         }
         viewLifecycleOwner.lifecycleScope.launch {
-            val rows = QuranDatabaseManager.loadComparisonForVerse(
-                requireContext(),
-                suraNumber,
-                ayahNumber
-            )
-            if (_binding != null) {
-                adapter.submitList(rows)
+            try {
+                val rows = QuranDatabaseManager.loadComparisonForVerse(
+                    requireContext(),
+                    suraNumber,
+                    ayahNumber
+                )
+                if (_binding != null) {
+                    adapter.submitList(rows)
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
             }
         }
     }
