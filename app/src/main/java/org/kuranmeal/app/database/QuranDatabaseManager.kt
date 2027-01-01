@@ -207,6 +207,21 @@ object QuranDatabaseManager {
                         it == Constants.COMPARE_VIEW_MODE || it == Constants.READ_VIEW_MODE
                     }
 
+                    var savedReadCode: String? = null
+                    var savedActiveCodes: Set<String> = emptySet()
+                    try {
+                        val oldTranslations = getAllTranslationsSync(appCtx)
+                        savedReadCode = oldTranslations
+                            .firstOrNull { it.id == info.activeTranslationForRead }
+                            ?.code
+                            ?.takeIf { it.isNotEmpty() }
+                        savedActiveCodes = oldTranslations
+                            .filter { it.isActive && it.code.isNotEmpty() }
+                            .map { it.code }
+                            .toSet()
+                    } catch (_: Exception) {
+                    }
+
                     closeInfoPoolEntry()
                     dbDir.listFiles { file ->
                         file.isFile && file.name.startsWith("meal_") && file.name.endsWith(".db") && file.name != Constants.INFO_DB_NAME
@@ -225,10 +240,24 @@ object QuranDatabaseManager {
                     wholeSuraCache.evictAll()
                     wordVocabCache.evictAll()
                     TranslationDatabaseFiles.clearPersistedIndexes(appCtx)
+                    val newTranslations = getAllTranslationsSync(appCtx)
+                    val restoredReadId = savedReadCode
+                        ?.let { code -> newTranslations.firstOrNull { it.code == code }?.id }
+                        ?: Constants.ACTIVE_TR_FOR_READ
+                    if (savedActiveCodes.isNotEmpty() && newTranslations.any { it.code in savedActiveCodes }) {
+                        val updatedTranslations = newTranslations.map { tr ->
+                            tr.copy(isActive = tr.code in savedActiveCodes)
+                        }
+                        val db = openDb(appCtx, Constants.INFO_DB_NAME, readOnly = false)
+                        QuranSettingsQueries.writeTranslationActivation(db, updatedTranslations)
+                        cachedTranslations = null
+                        cachedTranslationsById = null
+                    }
+
                     val newInfo = getInfoRowSync(appCtx)
                     info = newInfo.copy(
                         firstDbCheck = Constants.DB_FILE_VERSION,
-                        activeTranslationForRead = Constants.ACTIVE_TR_FOR_READ,
+                        activeTranslationForRead = restoredReadId,
                         lastReadPointSura = savedSura ?: newInfo.lastReadPointSura,
                         lastReadPointVerse = savedVerse ?: newInfo.lastReadPointVerse,
                         lastReadPointViewMode = savedViewMode ?: newInfo.lastReadPointViewMode
