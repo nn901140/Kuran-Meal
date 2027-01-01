@@ -222,7 +222,15 @@ class AyahAdapter(
                 if (row.isArabic) {
                     binding.tvTranslationText.setTextSize(TypedValue.COMPLEX_UNIT_SP, st.arabicTextSize)
                     binding.tvTranslationText.setLineSpacing(0f, 1.3f)
+                    binding.tvTranslationText.textDirection = View.TEXT_DIRECTION_RTL
                 } else {
+                    binding.tvTranslationText.typeface = android.graphics.Typeface.DEFAULT
+                    binding.tvTranslationText.letterSpacing = 0f
+                    binding.tvTranslationText.textDirection = if (row.language == "ئۇيغۇرچە") {
+                        View.TEXT_DIRECTION_RTL
+                    } else {
+                        View.TEXT_DIRECTION_FIRST_STRONG
+                    }
                     binding.tvTranslationText.setTextSize(TypedValue.COMPLEX_UNIT_SP, st.textSize)
                     binding.tvTranslationText.setLineSpacing(0f, 1.0f)
                 }

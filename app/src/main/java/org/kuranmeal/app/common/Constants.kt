@@ -7,7 +7,7 @@ object Constants {
     const val BASMALA_VIEW_MODE = 0
     const val BOOKMARK_VIEW_MODE = 3
     const val COMPARE_VIEW_MODE = 1
-    const val DB_FILE_VERSION = 7
+    const val DB_FILE_VERSION = 8
     const val INDEX_VIEW_MODE = 5
     const val MAX_TEXT_SIZE = 45
     const val MIN_TEXT_SIZE = 15
