@@ -1,6 +1,7 @@
 package org.kuranmeal.app.utils
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 class VerseReferenceParserTest {
@@ -85,5 +86,46 @@ class VerseReferenceParserTest {
         assertEquals(ParsedVerseRef(2, 255), parse("255 vers al-baqara"))
         assertEquals(ParsedVerseRef(18, 1), parse("Die Höhle"))
         assertEquals(ParsedVerseRef(112, 1), parse("Al-Ichlas"))
+    }
+
+    @Test
+    fun parseForGoto_auditCases_numberWordsCommandsAndEdgeCases() {
+        assertEquals(ParsedVerseRef(2, 6), parse("Аль-Бакара шесть"))
+        assertEquals(ParsedVerseRef(2, 6), parse("Bakara altı"))
+        assertEquals(ParsedVerseRef(2, 6), parse("Bəqərə altı"))
+        assertEquals(ParsedVerseRef(2, 6), parse("Al-Baqarah six"))
+        assertEquals(ParsedVerseRef(2, 6), parse("Al-Baqara sechs"))
+        assertEquals(ParsedVerseRef(2, 6), parse("6 бакара"))
+        assertEquals(ParsedVerseRef(2, 6), parse("шесть бакара"))
+        assertEquals(ParsedVerseRef(2, 6), parse("altı bakara"))
+        assertEquals(ParsedVerseRef(1, 1), parse("сура Фатиха"))
+        assertEquals(ParsedVerseRef(2, 1), parse("открой суру бакара"))
+        assertEquals(ParsedVerseRef(2, 6), parse("6-cı ayə bəqərə"))
+        assertEquals(ParsedVerseRef(2, 6), parse("2-я сура 6-й аят"))
+        assertEquals(ParsedVerseRef(2, 6), parse("шестой аят бакары"))
+        assertEquals(ParsedVerseRef(2, 255), parse("2-я сура 255"))
+        assertEquals(ParsedVerseRef(2, 255), parse("2:255 сура бакара"))
+        assertEquals(ParsedVerseRef(2, 255), parse("2:255,"))
+        assertEquals(ParsedVerseRef(2, 255), parse("Аль-Бакара двести 55"))
+        assertEquals(ParsedVerseRef(2, 110), parse("Аль-Бакара сто десять"))
+        assertEquals(ParsedVerseRef(110, 3), parse("сто десять пять"))
+        assertEquals(ParsedVerseRef(2, 255), parse("Аль-Бакара 2 255"))
+        assertEquals(ParsedVerseRef(2, 255), parse("Al-Baqarah two hundred and fifty five"))
+        assertEquals(ParsedVerseRef(2, 255), parse("Al-Baqara zweihundert fünf und fünfzig"))
+        assertEquals(ParsedVerseRef(2, 6), parse("два шесть"))
+        assertEquals(ParsedVerseRef(26, 1), parse("двадцать шесть"))
+        assertEquals(ParsedVerseRef(2, 100), parse("два сто"))
+        assertEquals(ParsedVerseRef(112, 1), parse("İhlâs"))
+        assertNull(parse("a"))
+        assertNull(parse("-5"))
+        assertNull(parse("-2:5"))
+        assertNull(parse("2:-5"))
+        assertEquals(ParsedVerseRef(2, 5), parse("2-5"))
+        assertEquals(ParsedVerseRef(2, 255), parse("https://acikkuran.com/2/bakara/255"))
+        assertEquals(ParsedVerseRef(2, 255), parse("https://quran.com/2?startingVerse=255"))
+        assertEquals(ParsedVerseRef(2, 255), parse("https://quran.com/2?translations=20&startingVerse=255"))
+        assertNull(parse("https://quran.com/not-a-surah/255"))
+        assertEquals(ParsedVerseRef(18, 1), parse("восемнадцатая сура"))
+        assertEquals(ParsedVerseRef(1, 1), parse("erste sure"))
     }
 }

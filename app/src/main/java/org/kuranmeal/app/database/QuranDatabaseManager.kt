@@ -102,6 +102,9 @@ object QuranDatabaseManager {
     @Volatile
     private var lastAppContext: Context? = null
 
+    @Volatile
+    private var initPrewarmJob: kotlinx.coroutines.Job? = null
+
     private fun closeAndOptionallyDelete(context: Context?, dbName: String, deleteFile: Boolean) {
         synchronized(dbLockFor(dbName)) {
             if ((activeDbUses[dbName]?.get() ?: 0) > 0) {
@@ -242,14 +245,19 @@ object QuranDatabaseManager {
                     primaryTr?.dbFileName?.let { add(it) }
                     activeTrs.forEach { add(it.dbFileName) }
                 }
-                applicationScope.launch {
+                initPrewarmJob = applicationScope.launch(start = kotlinx.coroutines.CoroutineStart.LAZY) {
                     if (bgDbs.isNotEmpty()) {
                         runCatching { TranslationDatabaseFiles.extractBatchFromZip(appCtx, bgDbs) }
-                            .onFailure { e -> Log.e(TAG, "Failed to extract background DBs", e) }
+                            .onFailure { e ->
+                                if (e is kotlinx.coroutines.CancellationException) throw e
+                                Log.e(TAG, "Failed to extract background DBs", e)
+                            }
                     }
                     // Pre-open SQLite connections for all active translations + primary read DB
                     activeTrs.forEach { tr ->
+                        if (this.coroutineContext[kotlinx.coroutines.Job]?.isActive != true) return@launch
                         runCatching { openDb(appCtx, tr.dbFileName, readOnly = true) }
+                            .onFailure { e -> if (e is kotlinx.coroutines.CancellationException) throw e }
                     }
                     if (primaryTr != null && !primaryTr.isActive) {
                         runCatching { openDb(appCtx, primaryTr.dbFileName, readOnly = true) }
@@ -282,6 +290,7 @@ object QuranDatabaseManager {
                         }
                     }
                 }
+                initPrewarmJob?.start()
             }
         }
     }
@@ -360,6 +369,7 @@ object QuranDatabaseManager {
     ) =
         withContext(Dispatchers.IO) {
             ensureInitialized(context)
+            initPrewarmJob?.let { it.cancel(); it.join() }
             val prevInfo = getInfoRowSync(context)
             val oldTranslatorId = prevTranslatorIdOverride ?: prevInfo.activeTranslationForRead
             val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
@@ -425,6 +435,7 @@ object QuranDatabaseManager {
     suspend fun updateActiveTranslations(context: Context, translations: List<TranslationDO>) =
         withContext(Dispatchers.IO) {
             ensureInitialized(context)
+            initPrewarmJob?.let { it.cancel(); it.join() }
             val info = getInfoRowSync(context)
             val db = openDb(context, Constants.INFO_DB_NAME, readOnly = false)
             QuranSettingsQueries.writeTranslationActivation(db, translations)

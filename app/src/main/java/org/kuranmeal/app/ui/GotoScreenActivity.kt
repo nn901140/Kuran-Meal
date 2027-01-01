@@ -100,6 +100,13 @@ class GotoScreenActivity : BaseThemedActivity() {
                 false
             }
         }
+        binding.etGotoQuickInput.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                binding.etGotoQuickInput.error = null
+            }
+            override fun afterTextChanged(s: android.text.Editable?) {}
+        })
 
         initializeSelectors(currentOrder)
     }
@@ -130,38 +137,52 @@ class GotoScreenActivity : BaseThemedActivity() {
     private fun loadAllLanguageSuraMeanings(): List<Array<String>> =
         loadAllLanguageArrays(R.array.sura_meanings)
 
+    private var isOpening = false
+
+    override fun onResume() {
+        super.onResume()
+        isOpening = false
+    }
+
     private fun openSelectedVerse() {
+        if (isOpening) return
         val query = binding.etGotoQuickInput.text?.toString()?.trim().orEmpty()
         if (query.isNotEmpty()) {
+            isOpening = true
             lifecycleScope.launch {
-                val names = cachedAllSuraNames ?: withContext(Dispatchers.IO) {
-                    loadAllLanguageSuraNames().also { cachedAllSuraNames = it }
-                }
-                val meanings = cachedAllSuraMeanings ?: withContext(Dispatchers.IO) {
-                    loadAllLanguageSuraMeanings().also { cachedAllSuraMeanings = it }
-                }
-                allSuraNames = names
-                allSuraMeanings = meanings
-                val parsed = withContext(Dispatchers.Default) {
-                    VerseReferenceParser.parseForGoto(
-                        query,
-                        suraNamesTr,
-                        meanings,
-                        suraNamesArabic,
-                        names
+                try {
+                    val names = cachedAllSuraNames ?: withContext(Dispatchers.IO) {
+                        loadAllLanguageSuraNames().also { cachedAllSuraNames = it }
+                    }
+                    val meanings = cachedAllSuraMeanings ?: withContext(Dispatchers.IO) {
+                        loadAllLanguageSuraMeanings().also { cachedAllSuraMeanings = it }
+                    }
+                    allSuraNames = names
+                    allSuraMeanings = meanings
+                    val parsed = withContext(Dispatchers.Default) {
+                        VerseReferenceParser.parseForGoto(
+                            query,
+                            suraNamesTr,
+                            meanings,
+                            suraNamesArabic,
+                            names
+                        )
+                    }
+                    if (parsed == null) {
+                        binding.etGotoQuickInput.error = getString(R.string.go_to_screen)
+                        return@launch
+                    }
+                    applyParsedSelection(parsed.sura, parsed.ayah)
+                    binding.etGotoQuickInput.setText("")
+                    QuranPageNavigation.openGotoReadPoint(
+                        this@GotoScreenActivity,
+                        selectedSuraNumber,
+                        selectedVerseNumber,
+                        selectedReadMode
                     )
+                } finally {
+                    isOpening = false
                 }
-                if (parsed == null) {
-                    return@launch
-                }
-                applyParsedSelection(parsed.sura, parsed.ayah)
-                binding.etGotoQuickInput.setText("")
-                QuranPageNavigation.openGotoReadPoint(
-                    this@GotoScreenActivity,
-                    selectedSuraNumber,
-                    selectedVerseNumber,
-                    selectedReadMode
-                )
             }
             return
         }

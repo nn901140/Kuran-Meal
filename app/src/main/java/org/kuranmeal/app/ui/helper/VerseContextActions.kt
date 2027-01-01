@@ -70,11 +70,18 @@ object VerseContextActions {
         }
         if (anchor.temporary) {
             anchor.view.post {
-                if (!activity.isFinishing && !activity.isDestroyed) popup.show()
-                else anchor.remove()
+                if (!activity.isFinishing && !activity.isDestroyed && anchor.view.isAttachedToWindow) {
+                    runCatching { popup.show() }.onFailure { anchor.remove() }
+                } else {
+                    anchor.remove()
+                }
             }
         } else {
-            popup.show()
+            if (!activity.isFinishing && !activity.isDestroyed && anchor.view.isAttachedToWindow) {
+                runCatching { popup.show() }.onFailure { anchor.remove() }
+            } else {
+                anchor.remove()
+            }
         }
     }
 

@@ -190,7 +190,9 @@ object BackupManager {
             editor.putString("prefs_search_type", data.searchType.name)
             applied++
         }
-        editor.commit()
+        withContext(NonCancellable) {
+            editor.commit()
+        }
         currentStep++
         onProgress(currentStep, totalSteps)
 

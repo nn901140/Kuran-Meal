@@ -41,14 +41,7 @@ class ImportExportActivity : AppCompatActivity() {
             includeLastRead = binding.cbOptionLastRead.isChecked,
             includeBookmarks = binding.cbOptionBookmarks.isChecked
         )
-        runOperation(isExport = true) {
-            val summary = BackupManager.exportToUri(this, uri, options) { current, total ->
-                withContext(Dispatchers.Main) {
-                    binding.tvIeProgress.text = getString(R.string.ie_progress_exporting, current, total)
-                }
-            }
-            showStatus(STATUS_EXPORT_DONE, summary.lineCount)
-        }
+        BackupCoordinator.startExport(applicationContext, uri, options)
     }
 
     private val openDocumentLauncher = registerForActivityResult(
@@ -56,23 +49,7 @@ class ImportExportActivity : AppCompatActivity() {
     ) { uri ->
         if (uri == null) return@registerForActivityResult
         val replaceBookmarks = binding.cbOptionReplaceBookmarks.isChecked
-        runOperation(isExport = false) {
-            val summary = BackupManager.importFromUri(this, uri, replaceBookmarks) { current, total ->
-                withContext(Dispatchers.Main) {
-                    binding.tvIeProgress.text = getString(R.string.ie_progress_importing, current, total)
-                }
-            }
-            if (replaceBookmarks) {
-                binding.cbOptionReplaceBookmarks.isChecked = false
-            }
-            if (summary.appliedCount == 0 && summary.skippedCount == 0) {
-                showStatus(STATUS_EMPTY)
-            } else {
-                showStatus(STATUS_IMPORT_DONE, summary.appliedCount, summary.skippedCount)
-            }
-            summary.appliedUiTheme?.let { QuranSettings.applyUiTheme(it) }
-            summary.appliedLang?.let { QuranSettings.applyAppLanguage(it) }
-        }
+        BackupCoordinator.startImport(applicationContext, uri, replaceBookmarks)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,6 +91,31 @@ class ImportExportActivity : AppCompatActivity() {
 
         onBackPressedDispatcher.addCallback(this, backPressedCallback)
 
+        lastHandledEventId = savedInstanceState?.getLong(STATE_HANDLED_EVENT_ID)
+            ?: BackupCoordinator.state.value.resultEventId
+
+        lifecycleScope.launch {
+            BackupCoordinator.state.collect { op ->
+                setBusy(op.isBusy, op.isExport)
+                if (op.isBusy) {
+                    binding.tvIeProgress.text = if (op.isExport) {
+                        getString(R.string.ie_progress_exporting, op.current, op.total)
+                    } else {
+                        getString(R.string.ie_progress_importing, op.current, op.total)
+                    }
+                }
+                if (op.resultEventId != lastHandledEventId && !op.isBusy) {
+                    lastHandledEventId = op.resultEventId
+                    if (op.clearReplaceCheckbox) {
+                        binding.cbOptionReplaceBookmarks.isChecked = false
+                    }
+                    op.statusCode?.let { showStatus(it, op.arg1, op.arg2) }
+                    op.appliedUiTheme?.let { QuranSettings.applyUiTheme(it) }
+                    op.appliedLang?.let { QuranSettings.applyAppLanguage(it) }
+                }
+            }
+        }
+
         val savedCode = savedInstanceState?.getString(STATE_STATUS_CODE)
         if (!savedCode.isNullOrEmpty()) {
             showStatus(
@@ -126,6 +128,7 @@ class ImportExportActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        outState.putLong(STATE_HANDLED_EVENT_ID, lastHandledEventId)
         statusCode?.let { code ->
             outState.putString(STATE_STATUS_CODE, code)
             outState.putInt(STATE_STATUS_ARG1, statusArg1)
@@ -141,17 +144,92 @@ class ImportExportActivity : AppCompatActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun runOperation(isExport: Boolean, block: suspend () -> Unit) {
-        setBusy(true, isExport)
-        lifecycleScope.launch {
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                showStatus(STATUS_ERROR)
-            } finally {
-                setBusy(false, isExport)
+    private var lastHandledEventId = 0L
+
+    private object BackupCoordinator {
+        data class OpState(
+            val isBusy: Boolean = false,
+            val isExport: Boolean = false,
+            val current: Int = 0,
+            val total: Int = 1,
+            val resultEventId: Long = 0L,
+            val statusCode: String? = null,
+            val arg1: Int = 0,
+            val arg2: Int = 0,
+            val clearReplaceCheckbox: Boolean = false,
+            val appliedUiTheme: String? = null,
+            val appliedLang: String? = null
+        )
+
+        private val scope = kotlinx.coroutines.CoroutineScope(
+            kotlinx.coroutines.SupervisorJob() + Dispatchers.Main.immediate
+        )
+        private val _state = kotlinx.coroutines.flow.MutableStateFlow(OpState())
+        val state: kotlinx.coroutines.flow.StateFlow<OpState> = _state
+        private var eventCounter = 0L
+
+        fun startExport(appCtx: android.content.Context, uri: android.net.Uri, options: org.kuranmeal.app.utils.BackupExportOptions) {
+            if (_state.value.isBusy) return
+            _state.value = OpState(isBusy = true, isExport = true, current = 0, total = 1)
+            scope.launch {
+                try {
+                    val summary = BackupManager.exportToUri(appCtx, uri, options) { current, total ->
+                        _state.value = _state.value.copy(current = current, total = total.coerceAtLeast(1))
+                    }
+                    _state.value = OpState(
+                        isBusy = false,
+                        isExport = true,
+                        resultEventId = ++eventCounter,
+                        statusCode = STATUS_EXPORT_DONE,
+                        arg1 = summary.lineCount
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    _state.value = OpState(
+                        isBusy = false,
+                        isExport = true,
+                        resultEventId = ++eventCounter,
+                        statusCode = STATUS_ERROR
+                    )
+                }
+            }
+        }
+
+        fun startImport(appCtx: android.content.Context, uri: android.net.Uri, replaceBookmarks: Boolean) {
+            if (_state.value.isBusy) return
+            _state.value = OpState(isBusy = true, isExport = false, current = 0, total = 1)
+            scope.launch {
+                try {
+                    val summary = BackupManager.importFromUri(appCtx, uri, replaceBookmarks) { current, total ->
+                        _state.value = _state.value.copy(current = current, total = total.coerceAtLeast(1))
+                    }
+                    val code = if (summary.appliedCount == 0 && summary.skippedCount == 0) {
+                        STATUS_EMPTY
+                    } else {
+                        STATUS_IMPORT_DONE
+                    }
+                    _state.value = OpState(
+                        isBusy = false,
+                        isExport = false,
+                        resultEventId = ++eventCounter,
+                        statusCode = code,
+                        arg1 = summary.appliedCount,
+                        arg2 = summary.skippedCount,
+                        clearReplaceCheckbox = replaceBookmarks,
+                        appliedUiTheme = summary.appliedUiTheme,
+                        appliedLang = summary.appliedLang
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    _state.value = OpState(
+                        isBusy = false,
+                        isExport = false,
+                        resultEventId = ++eventCounter,
+                        statusCode = STATUS_ERROR
+                    )
+                }
             }
         }
     }
@@ -196,6 +274,7 @@ class ImportExportActivity : AppCompatActivity() {
     }
 
     private companion object {
+        const val STATE_HANDLED_EVENT_ID = "state_handled_event_id"
         const val STATE_STATUS_CODE = "state_status_code"
         const val STATE_STATUS_ARG1 = "state_status_arg1"
         const val STATE_STATUS_ARG2 = "state_status_arg2"

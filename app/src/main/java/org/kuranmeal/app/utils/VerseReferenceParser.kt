@@ -26,15 +26,18 @@ object VerseReferenceParser {
     private val AYAH_LABEL_PATTERN = AYAH_LABELS.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
     private val REF_PAIR_REGEX = Regex("^\\s*(\\d{1,3})\\s*[:\\-.,;/\\\\\\s]+\\s*(\\d{1,3})\\s*$")
     private val SURA_ONLY_REGEX = Regex("^\\s*(\\d{1,3})\\s*$")
-    private val ACIKKURAN_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?acikkuran\\.com/(?:[a-z]{2}/)?([^/?#\\s]+)(?:[/#](\\d{1,3}))?", RegexOption.IGNORE_CASE)
-    private val QURAN_COM_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?quran\\.com/(?:[a-z]{2}/)?([^/?#:\\s]+)(?:[:/#](\\d{1,3}))?", RegexOption.IGNORE_CASE)
-    private val NAME_PAIR_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*[:\\-.,;/\\\\]+\\s*(\\d{1,3})\\s*$")
+    private val ACIKKURAN_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?acikkuran\\.com/(?:[a-z]{2}/)?([^/?#\\s]+)(?:/[^/?#\\d\\s][^/?#\\s]*)?(?:[/#](\\d{1,3}))?", RegexOption.IGNORE_CASE)
+    private val QURAN_COM_URL_REGEX = Regex("(?:https?://)?(?:www\\.)?quran\\.com/(?:[a-z]{2}/)?([^/?#:\\s]+)(?:(?:[:/#]|\\?(?:[^#\\s]*&)?startingVerse=)(\\d{1,3}))?", RegexOption.IGNORE_CASE)
+    private val INLINE_COLON_PAIR_REGEX = Regex("(?:^|\\s)(\\d{1,3})\\s*[:/\\\\]\\s*(\\d{1,3})(?=\\s|$|[,;:.!?])")
+    private val NEGATIVE_AYAH_AFTER_SEP_REGEX = Regex("(?:^|\\s)-\\s*\\d+|\\d+\\s*[:/\\\\-]\\s*-\\s*\\d+")
+    private val NAME_PAIR_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*[:\\-.,;/\\\\\\s]+\\s*(\\d{1,3})\\s*$")
     private val NAME_AND_AYAH_REGEX = Regex("^\\s*(.+?)\\s+(\\d{1,3})\\s*(?:$AYAH_LABEL_PATTERN)?\\s*$")
     private val AYAH_FIRST_NAME_REGEX = Regex("^\\s*(?:$AYAH_LABEL_PATTERN)\\s*(\\d{1,3})\\s+(.+?)\\s*$")
     private val NUMBER_AYAH_LABEL_NAME_REGEX = Regex("^\\s*(\\d{1,3})\\s+(?:$AYAH_LABEL_PATTERN)\\s+(.+?)\\s*$")
+    private val NUMBER_FIRST_NAME_REGEX = Regex("^\\s*(\\d{1,3})\\s+(.+?)\\s*$")
     private val NUMBER_OR_LABEL_TOKEN_REGEX = Regex("[\\p{L}]+|\\d+")
     private val NUMBER_WORDS = mapOf(
-        "zero" to 0, "oh" to 0, "one" to 1, "a" to 1, "two" to 2, "three" to 3, "four" to 4,
+        "zero" to 0, "oh" to 0, "one" to 1, "two" to 2, "three" to 3, "four" to 4,
         "five" to 5, "six" to 6, "seven" to 7, "eight" to 8, "nine" to 9, "ten" to 10,
         "eleven" to 11, "twelve" to 12, "thirteen" to 13, "fourteen" to 14, "fifteen" to 15,
         "sixteen" to 16, "seventeen" to 17, "eighteen" to 18, "nineteen" to 19,
@@ -67,12 +70,59 @@ object VerseReferenceParser {
         "семнадцать" to 17, "восемнадцать" to 18, "девятнадцать" to 19,
         "двадцать" to 20, "тридцать" to 30, "сорок" to 40, "пятьдесят" to 50,
         "шестьдесят" to 60, "семьдесят" to 70, "восемьдесят" to 80, "девяносто" to 90,
-        "сто" to 100, "двести" to 200
+        "сто" to 100, "двести" to 200,
+        "first" to 1, "second" to 2, "third" to 3, "fourth" to 4, "fifth" to 5,
+        "sixth" to 6, "seventh" to 7, "eighth" to 8, "ninth" to 9, "tenth" to 10,
+        "eleventh" to 11, "twelfth" to 12, "thirteenth" to 13, "fourteenth" to 14, "fifteenth" to 15,
+        "sixteenth" to 16, "seventeenth" to 17, "eighteenth" to 18, "nineteenth" to 19,
+        "twentieth" to 20, "thirtieth" to 30, "fortieth" to 40, "fiftieth" to 50,
+        "sixtieth" to 60, "seventieth" to 70, "eightieth" to 80, "ninetieth" to 90, "hundredth" to 100,
+        "yedinci" to 7, "sekizinci" to 8, "dokuzuncu" to 9, "yirminci" to 20,
+        "kirkinci" to 40, "doksaninci" to 90, "ikiyuzuncu" to 200,
+        "первый" to 1, "первая" to 1, "первое" to 1, "первого" to 1, "первому" to 1, "первую" to 1, "первом" to 1,
+        "второй" to 2, "вторая" to 2, "второе" to 2, "второго" to 2, "второму" to 2, "вторую" to 2, "втором" to 2,
+        "третий" to 3, "третья" to 3, "третье" to 3, "третьего" to 3, "третьему" to 3, "третью" to 3, "третьем" to 3,
+        "четвертый" to 4, "четвертая" to 4, "четвертое" to 4, "четвертого" to 4, "четвертому" to 4, "четвертую" to 4, "четвертом" to 4,
+        "пятый" to 5, "пятая" to 5, "пятое" to 5, "пятого" to 5, "пятому" to 5, "пятую" to 5, "пятом" to 5,
+        "шестой" to 6, "шестая" to 6, "шестое" to 6, "шестого" to 6, "шестому" to 6, "шестую" to 6, "шестом" to 6,
+        "седьмой" to 7, "седьмая" to 7, "седьмое" to 7, "седьмого" to 7, "седьмому" to 7, "седьмую" to 7, "седьмом" to 7,
+        "восьмой" to 8, "восьмая" to 8, "восьмое" to 8, "восьмого" to 8, "восьмому" to 8, "восьмую" to 8, "восьмом" to 8,
+        "девятый" to 9, "девятая" to 9, "девятое" to 9, "девятого" to 9, "девятому" to 9, "девятую" to 9, "девятом" to 9,
+        "десятый" to 10, "десятая" to 10, "десятое" to 10, "десятого" to 10, "десятому" to 10, "десятую" to 10, "десятом" to 10,
+        "одиннадцатый" to 11, "двенадцатый" to 12, "тринадцатый" to 13, "четырнадцатый" to 14, "пятнадцатый" to 15,
+        "шестнадцатый" to 16, "семнадцатый" to 17, "восемнадцатый" to 18, "девятнадцатый" to 19,
+        "двадцатый" to 20, "тридцатый" to 30, "сороковой" to 40, "пятидесятый" to 50,
+        "шестидесятый" to 60, "семидесятый" to 70, "восьмидесятый" to 80, "девяностый" to 90,
+        "сотый" to 100, "двухсотый" to 200,
+        "erste" to 1, "erster" to 1, "ersten" to 1, "erstem" to 1, "erstes" to 1,
+        "dritte" to 3, "dritter" to 3, "dritten" to 3, "drittem" to 3, "drittes" to 3,
+        "siebte" to 7, "siebter" to 7, "siebten" to 7, "siebtem" to 7, "siebtes" to 7,
+        "achte" to 8, "achter" to 8, "achten" to 8, "achtem" to 8, "achtes" to 8,
+        "одиннадцатая" to 11, "одиннадцатое" to 11, "одиннадцатого" to 11, "одиннадцатой" to 11, "одиннадцатом" to 11, "одиннадцатую" to 11,
+        "двенадцатая" to 12, "двенадцатое" to 12, "двенадцатого" to 12, "двенадцатой" to 12, "двенадцатом" to 12, "двенадцатую" to 12,
+        "тринадцатая" to 13, "тринадцатое" to 13, "тринадцатого" to 13, "тринадцатой" to 13, "тринадцатом" to 13, "тринадцатую" to 13,
+        "четырнадцатая" to 14, "четырнадцатое" to 14, "четырнадцатого" to 14, "четырнадцатой" to 14, "четырнадцатом" to 14, "четырнадцатую" to 14,
+        "пятнадцатая" to 15, "пятнадцатое" to 15, "пятнадцатого" to 15, "пятнадцатой" to 15, "пятнадцатом" to 15, "пятнадцатую" to 15,
+        "шестнадцатая" to 16, "шестнадцатое" to 16, "шестнадцатого" to 16, "шестнадцатой" to 16, "шестнадцатом" to 16, "шестнадцатую" to 16,
+        "семнадцатая" to 17, "семнадцатое" to 17, "семнадцатого" to 17, "семнадцатой" to 17, "семнадцатом" to 17, "семнадцатую" to 17,
+        "восемнадцатая" to 18, "восемнадцатое" to 18, "восемнадцатого" to 18, "восемнадцатой" to 18, "восемнадцатом" to 18, "восемнадцатую" to 18,
+        "девятнадцатая" to 19, "девятнадцатое" to 19, "девятнадцатого" to 19, "девятнадцатой" to 19, "девятнадцатом" to 19, "девятнадцатую" to 19,
+        "двадцатая" to 20, "двадцатое" to 20, "двадцатого" to 20, "двадцатой" to 20, "двадцатом" to 20, "двадцатую" to 20,
+        "тридцатая" to 30, "тридцатое" to 30, "тридцатого" to 30, "тридцатой" to 30, "тридцатом" to 30, "тридцатую" to 30,
+        "сороковая" to 40, "сороковое" to 40, "сорокового" to 40, "сороковой" to 40, "сороковом" to 40, "сороковую" to 40,
+        "пятидесятая" to 50, "пятидесятое" to 50, "пятидесятого" to 50, "пятидесятой" to 50, "пятидесятом" to 50, "пятидесятую" to 50,
+        "шестидесятая" to 60, "шестидесятое" to 60, "шестидесятого" to 60, "шестидесятой" to 60, "шестидесятом" to 60, "шестидесятую" to 60,
+        "семидесятая" to 70, "семидесятое" to 70, "семидесятого" to 70, "семидесятой" to 70, "семидесятом" to 70, "семидесятую" to 70,
+        "восьмидесятая" to 80, "восьмидесятое" to 80, "восьмидесятого" to 80, "восьмидесятой" to 80, "восьмидесятом" to 80, "восьмидесятую" to 80,
+        "девяностая" to 90, "девяностое" to 90, "девяностого" to 90, "девяностой" to 90, "девяностом" to 90, "девяностую" to 90,
+        "сотая" to 100, "сотое" to 100, "сотого" to 100, "сотой" to 100, "сотом" to 100, "сотую" to 100,
+        "двухсотая" to 200, "двухсотое" to 200, "двухсотого" to 200, "двухсотой" to 200, "двухсотом" to 200, "двухсотую" to 200
     )
-    private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)(?:[\\s\\-]*(?:sten|ste|ten|te|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü|th|st|nd|rd|ая|ый|ий|ой|я|й|е)\\b|\\.(?=\\s|$))", RegexOption.IGNORE_CASE)
-    private val FILLER_REGEX = Regex("\\b(?:" + (SURA_LABELS + AYAH_LABELS + EXTRA_FILLERS).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")\\b")
-    private val PREFIX_REGEX = Regex("^(?:аль|ал|эль|эл|аш|ар|ас|ан|ат|ад|аз|asch|ash|adh|al|el|ar|as|an|at|ad|az|ə[lşrsntdz])[\\s\\-]+")
-    private val SUFFIX_REGEX = Regex("(?:lar|lər|dan|dən|tan|tən|nda|ndə|nı|ni|nu|nü|sı|si|su|sü|da|də|ta|tə|ya|yə|a|ə|ı|i|u|ü|у|ю|ы|и|е|ой|ом|а|я)$")
+    private val ORDINAL_DIGIT_SUFFIX = Regex("(\\d+)(?:[\\s\\-]*(?:stem|stes|ster|sten|ste|ter|tem|tes|ten|te|inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü|ci|cı|cu|cü|th|st|nd|rd|ого|ому|ую|ей|ое|ые|ие|ых|их|ом|го|му|ая|ый|ий|ой|я|й|е|м)(?![\\p{L}\\p{N}])|\\.(?=\\s|$))", RegexOption.IGNORE_CASE)
+    private val FILLER_REGEX = Regex("(?<![\\p{L}\\p{N}])(?:" + (SURA_LABELS + AYAH_LABELS + EXTRA_FILLERS).sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) } + ")(?![\\p{L}\\p{N}])")
+    private val LEADING_COMMAND_REGEX = Regex("^(?:открой|покажи|прочитай|читай|open|show|read|zeige|zeig|offne|lies|ac|goster|oku|oxu|kec)(?![\\p{L}\\p{N}])\\s*")
+    private val PREFIX_REGEX = Regex("^(?:аль|ал|эль|эл|аш|ар|ас|ан|ат|ад|аз|asch|ash|adh|al|el|ar|as|an|at|ad|az|e[lsrntdz])[\\s\\-]+")
+    private val SUFFIX_REGEX = Regex("(?:lar|ler|dan|den|tan|ten|nda|nde|ni|nu|si|su|da|de|ta|te|ya|ye|a|e|i|u|у|ю|ы|и|е|ой|ом|а|я)$")
 
     // Unique colloquial aliases, case forms, alternative translations, and common typos
     private val SURAH_ALIASES = mapOf(
@@ -166,24 +216,34 @@ object VerseReferenceParser {
                 val ayah = m.groupValues[2].toIntOrNull() ?: 1
                 val sura = seg1.toIntOrNull()?.takeIf { it in 1..Constants.SURAS_COUNT }
                     ?: findSuraFuzzy(seg1.replace('-', ' '), suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
-                if (sura != null) {
-                    return validRef(sura, ayah)
-                }
+                return sura?.let { validRef(it, ayah) }
             }
         }
 
+        if (NEGATIVE_AYAH_AFTER_SEP_REGEX.containsMatchIn(text)) return null
+
         val cleanedText = ORDINAL_DIGIT_SUFFIX.replace(text, "$1")
-        val lower = normalizeBasic(cleanedText)
+        val normalized = normalizeBasic(cleanedText).replace(LEADING_COMMAND_REGEX, "").trim()
+
+        // 0.5 Explicit inline "sura:ayah" inside a phrase (e.g. "2:255 сура бакара", "2:255,")
+        INLINE_COLON_PAIR_REGEX.find(cleanedText)?.let { m ->
+            val sura = m.groupValues[1].toIntOrNull()
+            val ayah = m.groupValues[2].toIntOrNull()
+            if (sura != null && ayah != null) {
+                return validRef(sura, ayah)
+            }
+        }
+
+        val lower = replaceNumberWords(normalized)
 
         // 1. Direct numeric formats: "2:255", "2.3", "2,8", "2/8", "2"
-        parseDirectNumeric(cleanedText)?.let { return it }
+        parseDirectNumeric(lower)?.let { return it }
 
-        // 2. Number words & labelled orders: "сура 6 аят 5", "аят 5 сура 6", "6 сура", "пять шесть"
-        parseNumberWords(cleanedText)?.let { return it }
-        parseLabelledNumberOrder(cleanedText)?.let { return it }
+        // 2. Labelled orders: "сура 6 аят 5", "аят 5 сура 6", "6 сура", "2-я сура 255"
+        parseLabelledNumberOrder(lower)?.let { return it }
 
-        // 3. Name + "2:255" (e.g. "бакара 2:255")
-        NAME_PAIR_REGEX.matchEntire(cleanedText)?.let { m ->
+        // 3. Name + "2:255" or "2 255" (e.g. "бакара 2:255", "Аль-Бакара 2 255")
+        NAME_PAIR_REGEX.matchEntire(lower)?.let { m ->
             val sura = m.groupValues[2].toIntOrNull()
             val ayah = m.groupValues[3].toIntOrNull()
             if (sura != null && ayah != null && sura in 1..Constants.SURAS_COUNT) {
@@ -222,6 +282,16 @@ object VerseReferenceParser {
                 }
             }
         }
+        NUMBER_FIRST_NAME_REGEX.matchEntire(lower)?.let { m ->
+            val ayah = m.groupValues[1].toIntOrNull()
+            val namePart = m.groupValues[2].trim()
+            if (namePart.isNotEmpty() && ayah != null) {
+                val sura = findSuraFuzzy(namePart, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
+                if (sura != null) {
+                    return validRef(sura, ayah)
+                }
+            }
+        }
 
         // 5. Name only (with typo tolerance / aliases / case endings across all 5 languages)
         val sura = findSuraFuzzy(lower, suraNamesTr, allSuraMeanings, suraNamesArabic, allSuraNames)
@@ -230,6 +300,13 @@ object VerseReferenceParser {
 
     private fun parseGermanCompoundNumber(token: String): Int? {
         NUMBER_WORDS[token]?.let { return it }
+        for (suffix in listOf("stes", "stem", "sten", "ster", "ste", "tes", "tem", "ten", "ter", "te")) {
+            if (token.length > suffix.length + 2 && token.endsWith(suffix)) {
+                val base = token.removeSuffix(suffix)
+                val baseVal = parseGermanCompoundNumber(base)
+                if (baseVal != null && baseVal >= 1) return baseVal
+            }
+        }
         var hundreds = 0
         var rest = token
         when {
@@ -270,34 +347,34 @@ object VerseReferenceParser {
         return null
     }
 
-    private fun parseNumberWords(raw: String): ParsedVerseRef? {
-        val tokens = NUMBER_OR_LABEL_TOKEN_REGEX.findAll(normalizeBasic(raw)).map { it.value }.toList()
-        if (tokens.none { parseGermanCompoundNumber(it) != null }) return null
+    private fun replaceNumberWords(normalized: String): String {
+        val tokens = normalized.split(WHITESPACE_REGEX).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) return normalized
+        val hundredWords = setOf("hundred", "hundert", "yuz")
+        val joinWords = setOf("and", "und", "и", "ve")
+        val tensSet = setOf(20, 30, 40, 50, 60, 70, 80, 90)
         val converted = mutableListOf<String>()
         var i = 0
         while (i < tokens.size) {
-            val value = tokens[i].toIntOrNull()
-            if (value != null) {
-                converted.add(value.toString())
+            val token = tokens[i]
+            val digitVal = token.toIntOrNull()
+            if (digitVal != null) {
+                converted.add(token)
                 i++
                 continue
             }
-            val first = parseGermanCompoundNumber(tokens[i])
-            if (first == null) {
-                converted.add(tokens[i++])
-                continue
-            }
-            var number = first
-            var consumed = 1
-            // Compose common forms such as "twenty five", "двадцать пять", "yirmi beş",
-            // "yüz əlli beş", "fünf und zwanzig", and "one hundred fourteen" without joining two standalone numbers.
-            if (first == 100 || first == 200) {
+            if (token == "a" && i + 1 < tokens.size && tokens[i + 1] == "hundred") {
+                var number = 100
+                var consumed = 2
+                if (i + consumed < tokens.size && tokens[i + consumed] in joinWords) {
+                    consumed++
+                }
                 if (i + consumed < tokens.size) {
-                    val next = parseGermanCompoundNumber(tokens[i + consumed])
+                    val next = tokens[i + consumed].toIntOrNull() ?: parseGermanCompoundNumber(tokens[i + consumed])
                     if (next != null && next in 1..99) {
                         number += next
                         consumed++
-                        if ((next == 10 || next in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + consumed < tokens.size) {
+                        if (next in tensSet && i + consumed < tokens.size) {
                             val unit = parseGermanCompoundNumber(tokens[i + consumed])
                             if (unit != null && unit in 1..9) {
                                 number += unit
@@ -306,15 +383,63 @@ object VerseReferenceParser {
                         }
                     }
                 }
-            } else if (i + consumed < tokens.size && parseGermanCompoundNumber(tokens[i + consumed]) == 100) {
-                number = (if (first == 1) 1 else first) * 100
-                consumed++
-                if (i + consumed < tokens.size) {
-                    val next = parseGermanCompoundNumber(tokens[i + consumed])
+                converted.add(number.toString())
+                i += consumed
+                continue
+            }
+            val first = parseGermanCompoundNumber(token)
+            if (first == null) {
+                converted.add(tokens[i++])
+                continue
+            }
+            var number = first
+            var consumed = 1
+            if (first == 100 || first == 200) {
+                var afterJoin = consumed
+                if (i + afterJoin < tokens.size && tokens[i + afterJoin] in joinWords) {
+                    afterJoin++
+                }
+                if (i + afterJoin < tokens.size) {
+                    val nextTok = tokens[i + afterJoin]
+                    val next = nextTok.toIntOrNull() ?: parseGermanCompoundNumber(nextTok)
                     if (next != null && next in 1..99) {
                         number += next
-                        consumed++
-                        if ((next == 10 || next in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + consumed < tokens.size) {
+                        consumed = afterJoin + 1
+                        if (next in 1..9 && i + consumed + 1 < tokens.size && tokens[i + consumed] == "und") {
+                            val tens = NUMBER_WORDS[tokens[i + consumed + 1]]
+                            if (tens != null && tens in tensSet) {
+                                number = first + tens + next
+                                consumed += 2
+                            }
+                        } else if ((next in tensSet || (next == 10 && nextTok == "on")) && i + consumed < tokens.size) {
+                            val unit = parseGermanCompoundNumber(tokens[i + consumed])
+                            if (unit != null && unit in 1..9) {
+                                number += unit
+                                consumed++
+                            }
+                        }
+                    }
+                }
+            } else if (first in 1..2 && i + 1 < tokens.size && tokens[i + 1] in hundredWords) {
+                number = first * 100
+                consumed = 2
+                var afterJoin = consumed
+                if (i + afterJoin < tokens.size && tokens[i + afterJoin] in joinWords) {
+                    afterJoin++
+                }
+                if (i + afterJoin < tokens.size) {
+                    val nextTok = tokens[i + afterJoin]
+                    val next = nextTok.toIntOrNull() ?: parseGermanCompoundNumber(nextTok)
+                    if (next != null && next in 1..99) {
+                        number += next
+                        consumed = afterJoin + 1
+                        if (next in 1..9 && i + consumed + 1 < tokens.size && tokens[i + consumed] == "und") {
+                            val tens = NUMBER_WORDS[tokens[i + consumed + 1]]
+                            if (tens != null && tens in tensSet) {
+                                number = first * 100 + tens + next
+                                consumed += 2
+                            }
+                        } else if ((next in tensSet || (next == 10 && nextTok == "on")) && i + consumed < tokens.size) {
                             val unit = parseGermanCompoundNumber(tokens[i + consumed])
                             if (unit != null && unit in 1..9) {
                                 number += unit
@@ -325,16 +450,13 @@ object VerseReferenceParser {
                 }
             } else if (first in 1..9 && i + 2 < tokens.size && tokens[i + 1] == "und") {
                 val tens = NUMBER_WORDS[tokens[i + 2]]
-                if (tens != null && tens in setOf(20, 30, 40, 50, 60, 70, 80, 90)) {
+                if (tens != null && tens in tensSet) {
                     number = tens + first
                     consumed = 3
                 }
-            } else if ((first == 10 || first in setOf(20, 30, 40, 50, 60, 70, 80, 90)) && i + 1 < tokens.size) {
+            } else if ((first in tensSet || (first == 10 && token == "on")) && i + 1 < tokens.size) {
                 val unit = NUMBER_WORDS[tokens[i + 1]]
-                if (unit != null && unit in 1..9 && first != 10) {
-                    number += unit
-                    consumed++
-                } else if (first == 10 && unit != null && unit in 1..9 && tokens[i] == "on") {
+                if (unit != null && unit in 1..9) {
                     number += unit
                     consumed++
                 }
@@ -342,17 +464,7 @@ object VerseReferenceParser {
             converted.add(number.toString())
             i += consumed
         }
-
-        val numbers = converted.mapNotNull { it.toIntOrNull() }
-        val labels = converted.any { it in SURA_LABELS || it in AYAH_LABELS }
-        if (!labels && numbers.size == 2) {
-            val sura = numbers[0]
-            val ayah = numbers[1]
-            if (sura in 1..Constants.SURAS_COUNT) {
-                return validRef(sura, ayah)
-            }
-        }
-        return parseLabelledNumberOrder(converted.joinToString(" "))
+        return converted.joinToString(" ")
     }
 
     private fun parseLabelledNumberOrder(raw: String): ParsedVerseRef? {
@@ -390,9 +502,24 @@ object VerseReferenceParser {
             val labelIndex = maxOf(suraLabelIndex, ayahLabelIndex)
             val candidates = adjacentNumberIndices(labelIndex)
             // Prefer the number following a label; if none follows, use the preceding number.
-            val labelledNumberIndex = candidates.firstOrNull { it > labelIndex }
-                ?: candidates.firstOrNull { it < labelIndex }
-                ?: return null
+            // Exception: if suraLabel has both preceding (1..114) and following (> 114), prefer preceding (e.g. "2-я сура 255").
+            val labelledNumberIndex = if (suraLabelIndex >= 0 && candidates.size >= 2) {
+                val beforeIdx = candidates.firstOrNull { it < labelIndex }
+                val afterIdx = candidates.firstOrNull { it > labelIndex }
+                val beforeVal = beforeIdx?.let { tokens[it].toIntOrNull() }
+                val afterVal = afterIdx?.let { tokens[it].toIntOrNull() }
+                if (beforeVal != null && beforeVal in 1..Constants.SURAS_COUNT &&
+                    afterVal != null && afterVal > Constants.SURAS_COUNT
+                ) {
+                    beforeIdx
+                } else {
+                    afterIdx ?: beforeIdx ?: return null
+                }
+            } else {
+                candidates.firstOrNull { it > labelIndex }
+                    ?: candidates.firstOrNull { it < labelIndex }
+                    ?: return null
+            }
             val otherNumberIndex = tokens.indices
                 .filter { index ->
                     index != labelledNumberIndex &&
@@ -439,7 +566,10 @@ object VerseReferenceParser {
     }
 
     private fun normalizeBasic(value: String): String =
-        value.lowercase(Locale.ROOT)
+        value.replace("İ", "i")
+            .replace("I\u0307", "i")
+            .lowercase(Locale.ROOT)
+            .replace("\u0307", "")
             .replace("ё", "е")
             .replace("ə", "e")
             .replace("ş", "s")
@@ -453,10 +583,9 @@ object VerseReferenceParser {
             .replace("î", "i")
             .replace("û", "u")
             .replace("ı", "i")
-            .replace("İ", "i")
             .replace("'", "")
             .replace("’", "")
-            .replace("-", " ")
+            .replace(PUNCTUATION_REGEX, " ")
             .replace(WHITESPACE_REGEX, " ")
             .trim()
 
@@ -475,6 +604,7 @@ object VerseReferenceParser {
     }
 
     private val WHITESPACE_REGEX = Regex("\\s+")
+    private val PUNCTUATION_REGEX = Regex("[,.;:!?«»\"()—–\\-/\\\\،؛]+")
     private val ARABIC_DIACRITICS_REGEX = Regex("\\p{M}+")
 
     private fun normalizeArabic(value: String): String =
@@ -510,10 +640,14 @@ object VerseReferenceParser {
         suraNamesArabic: Array<String>,
         allSuraNames: List<Array<String>>
     ): SurahCandidateIndex {
-        val key = (System.identityHashCode(suraNamesTr) * 31 +
-            allSuraNames.size * 17 +
-            allSuraMeanings.size * 13 +
-            System.identityHashCode(suraNamesArabic))
+        var key = System.identityHashCode(suraNamesTr) * 31 +
+            System.identityHashCode(suraNamesArabic)
+        for (arr in allSuraNames) {
+            key = key * 31 + System.identityHashCode(arr)
+        }
+        for (arr in allSuraMeanings) {
+            key = key * 31 + System.identityHashCode(arr)
+        }
         cachedIndex?.let { if (cachedIndexKey == key) return it }
 
         val bySura = Array(Constants.SURAS_COUNT) { i ->
